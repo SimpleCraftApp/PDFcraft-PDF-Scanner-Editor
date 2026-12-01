@@ -1,0 +1,3 @@
+# Testing strategy
+
+Future changes should include proportionate unit and integration tests at document and engine boundaries, accessibility and UI tests, and device smoke tests. Maintain representative, legally usable corpora including large, malformed, encrypted and varied-language documents. Verify outputs with independent readers or validators, including redaction, signature and PDF/A claims. Test cancellation, interruptions, low storage and memory, and original-file preservation. Record device, build, results and limitations. Benchmark release builds as described in PERFORMANCE.md; run CI only when useful and avoid repeated runs without cause. Phase 0A contains documentation only.

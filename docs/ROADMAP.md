@@ -1,0 +1,14 @@
+# Roadmap
+
+All app capabilities below are planned, not implemented. Sequence and scope depend on feasibility, quality, security and licensing review.
+
+1. **Foundation:** Native Android build and accessible shell. Acceptance: clean build, launch, supported-device smoke test. Dependency: toolchain decisions.
+2. **Document access and reader:** Storage Access Framework, document management, large-document viewer, navigation and search. Acceptance: large and malformed samples behave safely, accessible controls, original documents remain intact. Depends on foundation and reader engine evaluation.
+3. **Page tools and markup:** merge, split, extract, reorder, rotate, crop and resize; annotations, interactive forms and handwritten signatures. Acceptance: output renders correctly in independent readers and originals remain unchanged. Depends on reader and vetted PDF engine.
+4. **Scanner and OCR:** intelligent capture, enhancement, offline multilingual recognition and searchable PDF generation. Acceptance: representative scans and languages are measured for accuracy, output is searchable, optional models work offline after installation. Depends on camera and model evaluations.
+5. **Conversion and compression:** images and Office formats, lossless and lossy compression, batch operations and background processing. Acceptance: fidelity, size, cancellation and failure recovery measured across representative inputs; lossy choices explicit. Depends on page tools and engine licensing.
+6. **Advanced editing:** true text, image and object editing, comparison, repair, validation and PDF/A support. Acceptance: changes and conformance independently verified, unsupported documents reported clearly. Depends on capable, audited engines and fidelity evaluation.
+7. **Security and workflows:** encryption/password protection, permanent redaction and sanitisation, encrypted vault, certificate-based signatures, custom automation and version history. Acceptance: independent security review, underlying redacted content cannot be recovered in tested output, signature verification and failure recovery tested. Depends on storage, crypto and compatible engines.
+8. **Polish throughout:** premium appearance, accessibility, phone/tablet layouts and multilingual localisation. Acceptance: accessibility and layout tests and translation review for supported languages.
+
+No phase promises particular engine capabilities before evaluation.

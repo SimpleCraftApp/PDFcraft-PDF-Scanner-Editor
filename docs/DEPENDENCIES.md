@@ -1,0 +1,3 @@
+# Dependency evaluation
+
+No app dependencies are integrated or selected. Evaluate PDFium (viewing and PDF operations), QPDF (structural operations), CameraX (camera), OpenCV (image processing), ML Kit and PaddleOCR (recognition) against actual Android capabilities, offline availability, supported languages, size, quality, maintenance, security, privacy, licence and commercial redistribution terms. Verify each feature independently; listing a candidate does not assert support. Audit transitive dependencies, native binaries, models and notices before integration. No project software licence has been selected.
