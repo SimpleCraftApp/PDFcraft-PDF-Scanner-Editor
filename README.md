@@ -2,7 +2,7 @@
 
 PDFcraft is SimpleCraft’s planned premium, lightweight, offline-first Android PDF scanner, reader, editor and document manager. Our goal is powerful, approachable document work with privacy and no mandatory account.
 
-**Status: Phase 0A documentation only. All application features are planned, not implemented.** No Android source, build configuration or CI exists yet.
+**Status: Phase 0B foundation.** A minimal Android launch screen is implemented; all document features remain planned.
 
 Planned capabilities include reading, true text and image editing, scanning, multilingual OCR and searchable PDFs, page organisation, compression, image and Office conversion, annotation, forms and signatures, encryption, redaction, comparison, repair, validation, PDF/A, document management, vault, batch processing, automated workflows, version history, accessibility, localisation and appearance customisation.
 
@@ -12,6 +12,6 @@ Performance targets, including a 15–30 MB base download and ideally sub-second
 
 Read the [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [performance](docs/PERFORMANCE.md), [security](docs/SECURITY.md), [dependencies](docs/DEPENDENCIES.md), [testing](docs/TESTING.md) and [design direction](docs/DESIGN_SYSTEM.md).
 
-There are no build instructions yet and no project licence has been selected.
+Build with JDK 17, Android SDK 36 and `./gradlew :app:assembleDebug` (Windows: `gradlew.bat :app:assembleDebug`). CI runs unit tests, lint and debug assembly. The Windows local validation attempt was blocked by access denied to the Gradle wrapper cache; CI and device launch are pending. APK size is not yet measured. No project licence has been selected.
 
 Made by **SimpleCraft**.
