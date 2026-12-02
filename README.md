@@ -12,6 +12,6 @@ Performance targets, including a 15–30 MB base download and ideally sub-second
 
 Read the [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [performance](docs/PERFORMANCE.md), [security](docs/SECURITY.md), [dependencies](docs/DEPENDENCIES.md), [testing](docs/TESTING.md) and [design direction](docs/DESIGN_SYSTEM.md).
 
-Build with JDK 17, Android SDK 36 and `./gradlew :app:assembleDebug` (Windows: `gradlew.bat :app:assembleDebug`). CI runs unit tests, lint and debug assembly. The Windows local validation attempt was blocked by access denied to the Gradle wrapper cache; CI and device launch are pending. APK size is not yet measured. No project licence has been selected.
+Build with JDK 17 or later, Android SDK 36 and `./gradlew :app:assembleDebug` (Windows: `gradlew.bat :app:assembleDebug`). Local unit tests, lint and debug assembly pass. The user reports installing and launching the previous debug APK on a physical device; further device validation remains pending. GitHub Actions is disabled. No project licence has been selected.
 
 Made by **SimpleCraft**.
