@@ -10,3 +10,5 @@ local.properties
 *.aab
 *.jks
 *.keystore
+
+.gradle-user-home/
