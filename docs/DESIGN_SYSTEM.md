@@ -10,8 +10,14 @@ The reduced-motion preference is exposed as `LocalReducedMotion` for future app-
 
 Install and launch the **debug** APK, then tap **Component catalogue** on the opening screen. The link is absent from release builds. Use Android's back gesture or the Back button to return. The catalogue shows buttons and states, a settings switch and text colors.
 
+## Temporary launcher icon
+
+The temporary icon uses the supplied Direction 03 Mono light palette and original document and fold paths. Adaptive foreground and monochrome layers are scaled to fit the launcher safe zone; the legacy vector retains the original rounded-square shape. The splash uses the same foreground and cream background. Launcher masks and Android themed icons are controlled by the device. These resources can be replaced independently of the appearance system.
+
 ## Validation
 
-On 2026-12-02, `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` succeeded locally (51 tasks: 13 executed, 38 up-to-date) after fixing a test compilation error. Lint reports warnings; see the generated report. Device checks remain outstanding: persistence after a full app restart, wallpaper colors on Android 12+, fallback on Android 10/11, AMOLED, contrast, large fonts, screen readers, rotation and tablet layouts.
+On 2026-12-02, `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` succeeded locally after the icon change. The user reports that the previous APK installed and launched on a physical device; the updated icon and splash have not yet been verified on a device. Checks remain outstanding for launcher masks and themed icons, persistence after a full app restart, wallpaper colors on Android 12+, fallback on Android 10/11, AMOLED, contrast, large fonts, screen readers, rotation and tablet layouts.
+
+Lint reports dependency update suggestions, a backup/data-extraction warning, a preference API style suggestion, and warnings caused by retaining a legacy launcher fallback alongside versioned adaptive and monochrome resources. Dependency upgrades and a device-transfer backup policy need separate evaluation; `allowBackup` remains false and must not be assumed to control all Android 12+ device transfers. See the generated lint report for details.
 
 No new dependencies were added. Do not claim device or accessibility verification until it has been performed.
