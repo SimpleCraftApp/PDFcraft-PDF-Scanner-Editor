@@ -11,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.simplecraft.pdfcraft.ui.theme.DocumentSpacing
 import com.simplecraft.pdfcraft.ui.theme.DocumentTypography
 
 @Composable
 fun SectionHeading(text: String) {
-    Text(text, style = DocumentTypography.section, color = MaterialTheme.colorScheme.onSurface)
+    Text(text, modifier = Modifier.semantics { heading() }, style = DocumentTypography.section, color = MaterialTheme.colorScheme.onSurface)
 }
 
 @Composable

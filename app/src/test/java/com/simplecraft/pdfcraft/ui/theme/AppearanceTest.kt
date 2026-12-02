@@ -1,10 +1,22 @@
 package com.simplecraft.pdfcraft.ui.theme
 
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppearanceTest {
+    @Test fun customAccentMeetsTextContrastOnEachSurface() {
+        val surfaces = listOf(Color(0xfffaf9f7), Color(0xff111318), Color.Black)
+        val colors = listOf(Color.White, Color.Black, Color(0xff00ff00), Color(0xffff0000), Color(0xff3457c4))
+        surfaces.forEachIndexed { index, surface ->
+            colors.forEach { raw ->
+                val accent = readableAccent(raw, surface, dark = index != 0)
+                assertTrue("Accent $accent on $surface", contrastRatio(accent, surface) >= 4.5f)
+            }
+        }
+    }
     @Test fun parsesOpaqueHexColors() {
         assertEquals(0xff12abef.toInt(), parseAccent("#12aBeF"))
         assertEquals(0xff000000.toInt(), parseAccent("000000"))

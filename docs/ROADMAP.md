@@ -1,6 +1,6 @@
 # Roadmap
 
-The Phase 0B launch screen and build configuration are present; all document capabilities below remain planned. Build and device acceptance remain unverified. Sequence and scope depend on feasibility, quality, security and licensing review.
+Stage 1B establishes the application shell, appearance settings and tool catalogue. PDFcraft can hand off a selected PDF to an installed Android viewer. The document capabilities below remain planned. Sequence and scope depend on feasibility, quality, security and licensing review.
 
 1. **Foundation:** Native Android build and accessible shell. Acceptance: clean build, launch, supported-device smoke test. Dependency: toolchain decisions.
 2. **Document access and reader:** Storage Access Framework, document management, large-document viewer, navigation and search. Acceptance: large and malformed samples behave safely, accessible controls, original documents remain intact. Depends on foundation and reader engine evaluation.

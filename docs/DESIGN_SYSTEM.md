@@ -1,14 +1,14 @@
 # Design system
 
-The appearance screen is available from the launch screen. Theme choices are system, light, dark and AMOLED; AMOLED uses black for the main background and surface. Accent choices include preset colors, a custom RGB hexadecimal value, and wallpaper colors. Wallpaper colors use Android 12's dynamic Material color schemes on Android 12 and later; older versions use the blue preset. Custom colors are adjusted for readability. Appearance settings are stored in private local preferences and restored on launch; unknown or invalid stored values fall back to defaults.
+The appearance screen is available under Settings. Theme choices are system, light, dark and AMOLED, with black as the AMOLED background and surface. Accent choices include presets, custom RGB hex and wallpaper colors. Wallpaper colors use Android dynamic Material colors on Android 12 and later. Older versions fall back to blue. Preset and custom accents are adjusted to provide 4.5:1 contrast against the main surface. Private local preferences restore these choices on launch and fall back to defaults for invalid values.
 
-Shared settings components live in `ui/components`, including accessible selectable rows and a switch row. The app uses Material buttons, and spacing and text styles are defined in `ui/theme/DesignTokens.kt`. Document-specific components remain to be designed as the product grows. Document features are not implemented.
+The shell uses a compact toolbar, section dividers, a restrained accent for active navigation and Open PDF, and local stroke vectors. Shared rows, document states, tool items, search, sort and contextual menus use the theme and typography in `ui/theme/DesignTokens.kt`. Navigation uses selected tab semantics. Section headings, labelled controls, wrapping filters, start-relative layout and mirrored directional icons support accessibility. Use Material sheets and dialogs when a live feature needs them.
 
-The reduced-motion preference is exposed as `LocalReducedMotion` for future app-owned animations. There are currently no app-owned decorative animations to suppress. Material controls may still animate according to system settings, and the preference does not override those animations. New app-owned motion must respect this preference and the system animation scale.
+The predictive back content fade respects `LocalReducedMotion` and the system animation setting. Tabs change immediately. Material control feedback follows the system motion setting.
 
 ## Debug catalogue
 
-Install and launch the **debug** APK, then tap **Component catalogue** on the opening screen. The link is absent from release builds. Use Android's back gesture or the Back button to return. The catalogue shows buttons and states, a settings switch and text colors.
+Open **Settings**, then **Component catalogue** in the debug APK. Use Android back or the toolbar Back button to return. The debug catalogue includes buttons and states, a settings switch and text colors.
 
 ## Temporary launcher icon
 
