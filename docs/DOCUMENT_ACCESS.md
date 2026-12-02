@@ -32,6 +32,6 @@ Catalogued documents remain in the index until a completed scan confirms their r
 
 The launcher activity accepts PDF `ACTION_VIEW` with a content URI and PDF `ACTION_SEND` for a single attachment. Android's grant is checked before I/O. Incoming links with file schemes, malformed URIs or no read access are rejected. PDFcraft never forwards the Intent, writes to the original or exposes paths in the interface. Details show safe display text, known size/date/type, the provider label and access status. Missing metadata is labelled unavailable. Cold and warm intents use the same validation path, and activity restoration handles the saved details route separately.
 
-## Limits and next stage
+## Limits and document management
 
-The host benchmark is reported in [Performance](PERFORMANCE.md), and device verification is outlined in [Testing](TESTING.md). Page counts, rendering, embedded metadata, security details and thumbnails become available only after an appropriate engine is integrated. Favourites management, collections, batch operations and document file operations are outside Stage 2A. PDFcraft does not upload the index, request network access or scan in the background.
+The host benchmark is reported in [Performance](PERFORMANCE.md), and device verification is outlined in [Testing](TESTING.md). [Stage 2B document management](DOCUMENT_MANAGEMENT.md) adds favourites, collections, tags, batch file actions and optional edit grants. The picker and discovery remain read-only by default. Page counts, rendering, embedded metadata, security details and thumbnails require an appropriate engine. PDFcraft does not upload its index, request network access or scan in the background.

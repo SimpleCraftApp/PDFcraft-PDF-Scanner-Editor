@@ -29,3 +29,17 @@ Run `python tools/benchmark_document_index.py` to exercise the production schema
 These measurements exclude Android provider traversal, real disk writes, app startup and UI rendering. Discovery performance on SD, USB and cloud providers remains unmeasured.
 
 The Stage 2A debug APK is 23,235,023 bytes, an increase of 396,665 bytes (+1.74%) over the measured Stage 1B debug APK of 22,838,358 bytes. The unsigned release APK with R8 and resource shrinking is 2,121,360 bytes. The increase accompanies the document UI, index and provider code. APK inspection and the unchanged dependency catalog confirm that the index uses the platform SQLite implementation. These are raw APK file sizes.
+
+## Stage 2B synthetic index benchmark
+
+The version 2 host benchmark uses the expanded search over names, folders, collections and tags. Medians use 25 iterations. Selection measures intersection with the visible page. Batch favourite changes up to 100 indexed rows in one transaction.
+
+| Documents | Insert batches | First page | Last size-sorted page | Search and count | Visible selection | Batch favourite |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.43 ms | 0.34 ms | 0.38 ms | 0.17 ms | <0.01 ms | 0.09 ms |
+| 1,000 | 4.82 ms | 0.33 ms | 0.77 ms | 1.31 ms | <0.01 ms | 0.09 ms |
+| 10,000 | 55.05 ms | 0.78 ms | 5.60 ms | 9.65 ms | <0.01 ms | 0.14 ms |
+
+This is an in-memory host test with synthetic rows. Android provider I/O, duplicate hashing throughput, UI frame timing and startup remain unmeasured.
+
+The Stage 2B raw debug APK is 24,055,887 bytes, up 820,864 bytes (+3.53%) from Stage 2A. The unsigned R8/resource-shrunk release APK is 2,321,348 bytes, up 199,988 bytes. Stage 2B uses the existing runtime dependencies. The added document-management UI, provider operations and metadata logic account for the application code growth. These sizes do not represent installed size or Play download size.

@@ -11,6 +11,7 @@ STORE = (
 ).read_text(encoding="utf-8")
 TABLES = re.findall(r'db.execSQL\("""\s*(CREATE TABLE.*?)\s*"""', STORE, re.S)
 INDEXES = re.findall(r'db.execSQL\("(CREATE INDEX[^"]+)"\)', STORE)
+ALTERATIONS = re.findall(r'db.execSQL\("(ALTER TABLE[^"]+)"\)', STORE)
 SELECT = re.search(r'const val select = """(.*?)"""', STORE, re.S).group(1)
 PRIORITY = re.search(r'const val priority = """(.*?)"""', STORE, re.S).group(1)
 SELECT = SELECT.replace("$priority", PRIORITY)
@@ -43,10 +44,19 @@ def seed(db, count):
 
 
 def query(db, search="", by_size=False, offset=0):
-    condition = " WHERE d.search_name LIKE ? ESCAPE '\\'" if search else ""
-    args = (search,) if search else ()
+    condition = " WHERE d.hidden = 0"
+    if search:
+        condition += """ AND (
+            d.search_name LIKE ? ESCAPE '\\' OR
+            EXISTS (SELECT 1 FROM tags t WHERE t.doc = d.id AND t.search_name LIKE ? ESCAPE '\\') OR
+            EXISTS (SELECT 1 FROM collection_docs c JOIN collections k ON k.id = c.collection
+                WHERE c.doc = d.id AND k.search_name LIKE ? ESCAPE '\\') OR
+            EXISTS (SELECT 1 FROM locations x JOIN folders f ON f.id = x.parent
+                WHERE x.doc = d.id AND f.search_name LIKE ? ESCAPE '\\')
+        )"""
+    args = (search,) * 4 if search else ()
     sort = "d.bytes IS NULL, d.bytes DESC, d.id" if by_size else "d.search_name ASC, d.id"
-    total = db.execute(f"SELECT count(*) FROM documents d{condition}", args).fetchone()[0]
+    total = db.execute(f"SELECT count(*), total(bytes), count(bytes) FROM documents d{condition}", args).fetchone()[0]
     rows = db.execute(f"""
         {SELECT} WHERE d.id IN (
             SELECT d.id FROM documents d{condition} ORDER BY {sort} LIMIT ? OFFSET ?
@@ -58,7 +68,7 @@ def query(db, search="", by_size=False, offset=0):
 def benchmark(count):
     with sqlite3.connect(":memory:") as db:
         db.execute("PRAGMA foreign_keys = ON")
-        for sql in TABLES + INDEXES:
+        for sql in TABLES + ALTERATIONS + INDEXES:
             db.execute(sql)
         start = perf_counter()
         seed(db, count)
@@ -66,11 +76,18 @@ def benchmark(count):
         listing = measure(lambda: query(db))
         sorting = measure(lambda: query(db, by_size=True, offset=max(0, count - PAGE)))
         search = measure(lambda: query(db, "%42%"))
-    return indexing, listing, sorting, search
+        visible = [row[0] for row in db.execute("SELECT id FROM documents ORDER BY search_name LIMIT 100")]
+        selected = set(visible[::2])
+        selection = measure(lambda: selected.intersection(visible))
+        def batch_favourite():
+            with db:
+                db.executemany("UPDATE documents SET favourite = 1 - favourite WHERE id = ?", ((id_,) for id_ in visible))
+        batch = measure(batch_favourite)
+    return indexing, listing, sorting, search, selection, batch
 
 
 if __name__ == "__main__":
     print(f"SQLite {sqlite3.sqlite_version}, in-memory synthetic rows")
-    print("Documents | Batch insertion ms | First page ms | Final size-sorted page ms | Search + count ms")
+    print("Documents | Insert ms | First page ms | Last size-sorted page ms | Search ms | Visible selection ms | Batch favourite ms")
     for size in (100, 1_000, 10_000):
         print(f"{size:>9,} | " + " | ".join(f"{value:.2f}" for value in benchmark(size)))

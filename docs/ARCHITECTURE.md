@@ -17,3 +17,5 @@ Settings uses the existing private appearance store and displays the version gen
 ## Document access
 
 `DocumentSession` links picker results and external intents to the repository through the activity’s ViewModel. The documents package separates Android providers, repository operations and the SQLite store behind testable interfaces. Discovery and metadata reads run off the main thread. Home and Files observe repository revisions. The [document access guide](DOCUMENT_ACCESS.md) describes scoped storage, grants, provider limits and index reconciliation.
+
+Stage 2B adds a versioned migration and a document-management service on the same repository. The SQLite index stores virtual organisation, hidden entries and fingerprints. Provider operations run off the main thread, coordinate with discovery during file mutations and publish refreshed index metadata. Physical operations are serial, with per-item outcomes. Duplicate checks are explicitly initiated and use bounded streams and result sets. See [document management](DOCUMENT_MANAGEMENT.md).

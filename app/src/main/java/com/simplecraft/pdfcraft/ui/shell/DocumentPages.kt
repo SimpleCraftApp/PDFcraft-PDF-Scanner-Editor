@@ -1,7 +1,11 @@
 package com.simplecraft.pdfcraft.ui.shell
 
 import android.text.format.Formatter
+import android.content.Context
+import androidx.core.content.edit
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -11,12 +15,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.simplecraft.pdfcraft.R
@@ -40,11 +47,24 @@ internal fun FilesPage(
     refresh: () -> Unit,
     enterFolder: (String) -> Unit,
     openRecord: (String) -> Unit,
+    session: DocumentSession,
+    management: ManagementUi,
+    selectedIds: List<String>,
+    selectIds: (Set<String>) -> Unit,
+    closeSearch: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val preferences = remember(context) { context.getSharedPreferences("files_view", Context.MODE_PRIVATE) }
     var mode by rememberSaveable { mutableStateOf(ViewMode.ALL) }
-    var order by rememberSaveable { mutableStateOf(DocumentOrder.NAME) }
-    var descending by rememberSaveable { mutableStateOf(false) }
-    var grid by rememberSaveable { mutableStateOf(false) }
+    var order by rememberSaveable { mutableStateOf(DocumentOrder.entries.firstOrNull { it.name == preferences.getString("order", null) } ?: DocumentOrder.NAME) }
+    var descending by rememberSaveable { mutableStateOf(preferences.getBoolean("descending", false)) }
+    var grid by rememberSaveable { mutableStateOf(preferences.getBoolean("grid", false)) }
+    var explicitSort by rememberSaveable { mutableStateOf(preferences.contains("order")) }
+    var collectionId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var filter by rememberSaveable(stateSaver = filterSaver) { mutableStateOf(DocumentFilter()) }
+    var filterOpen by remember { mutableStateOf(false) }
+    var jumpOpen by remember { mutableStateOf(false) }
+    val groups by collectResult(session.management.collections)
     var query by rememberSaveable { mutableStateOf("") }
     var debounced by remember { mutableStateOf(query) }
     var page by rememberSaveable { mutableIntStateOf(0) }
@@ -55,18 +75,21 @@ internal fun FilesPage(
     val scope = rememberCoroutineScope()
     val currentMode = if (folderId != null) ViewMode.FOLDER else mode
     val browsingRoots = currentMode == ViewMode.FOLDER && folderId == null && !search
+    val browsingCollections = currentMode == ViewMode.COLLECTION && collectionId == null && !search
     val searchTerm = if (search) debounced else ""
     val directory = if (folderId == null) "" else folderId
     val queryWithoutOffset = DocumentQuery(
-        mode = if (browsingRoots || (search && folderId == null && currentMode == ViewMode.FOLDER)) ViewMode.ALL else currentMode,
+        mode = if ((currentMode == ViewMode.FOLDER && folderId == null) ||
+            (currentMode == ViewMode.COLLECTION && collectionId == null)) ViewMode.ALL else currentMode,
         folder = directory, search = searchTerm, order = order, descending = descending,
+        collection = collectionId, filter = filter, sortedExplicitly = explicitSort,
     )
     val queryKey = "$search/$browsingRoots/$queryWithoutOffset"
     var previousQuery by rememberSaveable { mutableStateOf(queryKey) }
     val docsQuery = queryWithoutOffset.copy(offset = if (previousQuery == queryKey) page * PAGE_SIZE else 0)
 
     LaunchedEffect(query) {
-        delay(240)
+        delay(200)
         debounced = query
     }
     LaunchedEffect(queryKey) {
@@ -74,15 +97,47 @@ internal fun FilesPage(
             previousQuery = queryKey
             page = 0
             folderPage = 0
+            selectIds(emptySet())
             listState.scrollToItem(0)
         }
     }
 
-    val docs by collectResult(if (browsingRoots) null else remember(repository, docsQuery) { repository.documents(docsQuery) })
+    val docs by collectResult(if (browsingRoots || browsingCollections) null else remember(repository, docsQuery) { repository.documents(docsQuery) })
     val folders by collectResult(if (!search && currentMode == ViewMode.FOLDER) {
         remember(repository, directory, folderPage) { repository.folders(directory, folderPage * PAGE_SIZE) }
     } else null)
     val folder by collectResult(if (folderId != null) remember(repository, folderId) { repository.folder(folderId) } else null)
+    val foundFolders by collectResult(if (search && directory.isEmpty() && searchTerm.isNotBlank()) {
+        remember(session, searchTerm) { session.management.searchFolders(searchTerm) }
+    } else null)
+    val foundCollections = remember(groups, searchTerm, search, directory) {
+        if (search && directory.isEmpty() && searchTerm.isNotBlank()) {
+            val term = indexText(searchTerm.trim())
+            groups?.getOrNull().orEmpty().filter { indexText(it.name).contains(term) }.take(PAGE_SIZE)
+        } else emptyList()
+    }
+    val visible = docs?.getOrNull()?.records.orEmpty()
+    val visibleIds = remember(visible) { visible.mapTo(linkedSetOf()) { it.id } }
+    val selection = VisibleSelection(selectedIds.toSet()).visibleOnly(visibleIds)
+    LaunchedEffect(visibleIds, docsQuery, browsingRoots, browsingCollections) {
+        if (docs != null || browsingRoots || browsingCollections) {
+            if (selection.ids.size != selectedIds.size) selectIds(selection.ids)
+        }
+    }
+    val selectedGroup = groups?.getOrNull()?.firstOrNull { it.id == collectionId }
+    LaunchedEffect(groups) {
+        if (collectionId != null && groups?.isSuccess == true && selectedGroup == null) collectionId = null
+    }
+    if (filterOpen) FilterDialog(filter, { filterOpen = false }) { filter = it; filterOpen = false }
+    if (jumpOpen) {
+        val total = docs?.getOrNull()?.total ?: 0
+        JumpPageDialog(page, (total + PAGE_SIZE - 1) / PAGE_SIZE, { jumpOpen = false }) {
+            selectIds(emptySet())
+            page = it
+            jumpOpen = false
+            scope.launch { listState.scrollToItem(0) }
+        }
+    }
     LaunchedEffect(docs, folders) {
         docs?.getOrNull()?.let { if (page > 0 && page * PAGE_SIZE >= it.total) page = 0 }
         folders?.getOrNull()?.let { if (folderPage > 0 && folderPage * PAGE_SIZE >= it.total) folderPage = 0 }
@@ -97,8 +152,8 @@ internal fun FilesPage(
             val focus = remember { FocusRequester() }
             OutlinedTextField(
                 value = query,
-                onValueChange = { query = it.take(256) },
-                label = { Text("Search document names") },
+                onValueChange = { query = it.take(256); selectIds(emptySet()) },
+                label = { Text("Filename, folder, collection or tag") },
                 leadingIcon = { ShellIcon(R.drawable.ic_shell_search) },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 singleLine = true,
@@ -107,14 +162,30 @@ internal fun FilesPage(
             LaunchedEffect(Unit) { focus.requestFocus() }
         }
         item("access") {
-            if (folderId == null) {
+            if (selection.ids.isNotEmpty()) {
+                val selected = visible.filter { it.id in selection.ids }
+                val known = selected.mapNotNull { it.metadata.bytes }
+                val total = known.fold(0L) { sum, item -> if (Long.MAX_VALUE - sum < item) Long.MAX_VALUE else sum + item }
+                SectionHeading("${selected.size} selected")
+                if (known.isNotEmpty()) Text("${Formatter.formatFileSize(context, total)} across ${known.size} known sizes", style = Type.metadata)
+                SelectionActions(
+                    all = { selectIds(VisibleSelection.all(visibleIds).ids) },
+                    clear = { selectIds(emptySet()) },
+                    manage = { management.documents(selected, collectionId.takeIf { currentMode == ViewMode.COLLECTION }) },
+                )
+            } else if (folderId == null) {
                 AccessActions(openPdf, selectPdfs, addFolder)
-                Text("PDFcraft can find PDFs in folders you authorise and files you select.", style = Type.metadata,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FileModes(currentMode) { mode = it }
+                FileModes(currentMode) { mode = it; collectionId = null; selectIds(emptySet()) }
+                if (currentMode == ViewMode.RECENT) TextButton(onClick = management.clearHistory) { Text("Clear history") }
+                if (currentMode == ViewMode.LARGE) Text("PDFs with a known size of at least 10 MiB.", style = Type.metadata)
+                if (selectedGroup != null && currentMode == ViewMode.COLLECTION) {
+                    SectionHeading(selectedGroup.name)
+                    TextButton(onClick = { collectionId = null }) { Text("All collections") }
+                }
             } else {
                 val currentFolder = folder?.getOrNull()
                 SectionHeading(currentFolder?.name ?: "Selected folder")
+                if (currentFolder != null) TextButton(onClick = { management.folder(currentFolder) }) { Text("Folder actions") }
                 if (currentFolder?.availability?.let { it != Availability.AVAILABLE } == true) {
                     StateMessage("Folder access is unavailable", "Reconnect the location or use Add folder to authorise it again.") {
                         TextButton(onClick = addFolder) { Text("Add folder") }
@@ -133,37 +204,71 @@ internal fun FilesPage(
         item("list-options") {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    if (!browsingRoots && currentMode != ViewMode.RECENT) {
+                    if (!browsingRoots && !browsingCollections) {
                         TextButton(onClick = { showSort = true }) { Text("Sort") }
                         DropdownMenu(expanded = showSort, onDismissRequest = { showSort = false }) {
                             for (choice in DocumentOrder.entries) {
                                 DropdownMenuItem(
                                     text = { Text(if (choice == order) "${choice.label} (selected)" else choice.label) },
-                                    onClick = { order = choice; showSort = false },
+                                    onClick = {
+                                        order = choice; explicitSort = true; showSort = false
+                                        preferences.edit { putString("order", choice.name); putBoolean("descending", descending) }
+                                    },
                                 )
                             }
                             HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text(if (descending) "Descending · change to ascending" else "Ascending · change to descending") },
-                                onClick = { descending = !descending; showSort = false },
+                                onClick = {
+                                    descending = !descending; explicitSort = true; showSort = false
+                                    preferences.edit { putString("order", order.name); putBoolean("descending", descending) }
+                                },
                             )
                         }
-                    } else if (currentMode == ViewMode.RECENT) {
-                        Text("Most recently opened", style = Type.metadata)
                     }
                 }
-                if (!browsingRoots) IconToggleButton(checked = grid, onCheckedChange = { grid = it }) {
+                if (!browsingRoots && !browsingCollections) IconToggleButton(checked = grid, onCheckedChange = {
+                    grid = it; preferences.edit { putBoolean("grid", it) }
+                }) {
                     ShellIcon(if (grid) R.drawable.ic_shell_grid else R.drawable.ic_shell_list, "Grid layout",
                         tint = if (grid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = refresh, enabled = !status.running) { Text("Refresh") }
+                if (!browsingCollections) TextButton(onClick = refresh, enabled = !status.running) { Text("Refresh") }
             }
+            FileUtilityActions(filter != DocumentFilter(), { filterOpen = true }, management.duplicates)
+            management.operationStatus?.let { TextButton(onClick = it) { Text("Operation status") } }
             HorizontalDivider()
+        }
+
+        if (browsingCollections) {
+            item("collections-heading") {
+                TextButton(onClick = { management.collection(null) }) { Text("Create collection") }
+                if (groups?.getOrNull()?.isEmpty() == true) {
+                    StateMessage("No collections", "Create a collection to organise PDFs without moving them.")
+                }
+                if (groups?.isFailure == true) Text("Collections could not be loaded.")
+            }
+            items(groups?.getOrNull().orEmpty(), key = { "collection-${it.id}" }) { group ->
+                CollectionRow(group, { collectionId = group.id }, { management.collection(group) }, { management.collectionDelete(group) })
+            }
+        }
+        val matchingFolders = foundFolders?.getOrNull().orEmpty()
+        if (matchingFolders.isNotEmpty()) item("matching-folders") { SectionHeading("Matching folders") }
+        items(matchingFolders, key = { "search-folder-${it.id}" }) { entry ->
+            FolderRow(entry, onManage = { management.folder(entry) }) { enterFolder(entry.id) }
+        }
+        if (foundCollections.isNotEmpty()) item("matching-collections") { SectionHeading("Matching collections") }
+        items(foundCollections, key = { "search-collection-${it.id}" }) { group ->
+            CollectionRow(group, {
+                mode = ViewMode.COLLECTION
+                collectionId = group.id
+                closeSearch()
+            }, { management.collection(group) }, { management.collectionDelete(group) })
         }
 
         folders?.getOrNull()?.let { result ->
             items(result.folders, key = { "folder-${it.id}" }) { entry ->
-                FolderRow(entry) { enterFolder(entry.id) }
+                FolderRow(entry, onManage = { management.folder(entry) }) { enterFolder(entry.id) }
             }
             if (result.total > PAGE_SIZE) item("folder-pagination") {
                 Pagination("Folders", folderPage, result.total) {
@@ -184,7 +289,7 @@ internal fun FilesPage(
         }
         if (browsingRoots && folders == null) item("folder-loading") { LoadingDocuments() }
 
-        if (!browsingRoots) {
+        if (!browsingRoots && !browsingCollections) {
             val current = docs?.getOrNull()
             when {
                 docs == null -> item("loading") { LoadingDocuments() }
@@ -198,18 +303,25 @@ internal fun FilesPage(
                         searchTerm.isNotBlank() -> StateMessage("No matching PDFs", "Try a different filename.")
                         currentMode == ViewMode.RECENT -> StateMessage("No recent documents", "PDFs you open will appear here.")
                         currentMode == ViewMode.FOLDER -> StateMessage("No PDFs in this folder", "Try a subfolder or refresh this location.")
+                        currentMode == ViewMode.FAVOURITES -> StateMessage("No favourites", "Use a PDF’s actions to add it to favourites.")
+                        currentMode == ViewMode.COLLECTION -> StateMessage("This collection is empty", "Add PDFs from their document actions.")
+                        currentMode == ViewMode.LARGE -> StateMessage("No large PDFs", "This view includes PDFs of at least 10 MiB.")
                         status.running -> LoadingDocuments()
                         else -> StateMessage("No accessible PDFs", "Choose files or authorise a folder to start.")
                     }
                 }
                 else -> {
                     item("count") {
-                        Text(if (current.total == 1) "1 PDF" else "${current.total} PDFs",
+                        val size = if (current.knownSizes == 0) "" else
+                            " · ${Formatter.formatFileSize(context, current.knownBytes)} across ${current.knownSizes} known sizes"
+                        Text("${current.total} ${if (current.total == 1) "PDF" else "PDFs"}$size",
                             Modifier.padding(top = Space.compact), style = Type.metadata)
+                        if (current.total > PAGE_SIZE) TextButton(onClick = { jumpOpen = true }) { Text("Jump to page") }
                     }
-                    documentItems(current.records, grid, openRecord)
+                    documentItems(current.records, grid, selection, visibleIds, openRecord, selectIds)
                     if (current.total > PAGE_SIZE) item("file-pagination") {
                         Pagination("PDFs", page, current.total) {
+                            selectIds(emptySet())
                             page = it
                             scope.launch { listState.scrollToItem(0) }
                         }
@@ -235,12 +347,7 @@ private fun AccessActions(open: () -> Unit, select: () -> Unit, add: () -> Unit)
 private fun FileModes(mode: ViewMode, select: (ViewMode) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.compact)) {
         for (choice in ViewMode.entries) {
-            val label = when (choice) {
-                ViewMode.ALL -> "All"
-                ViewMode.RECENT -> "Recent"
-                ViewMode.FOLDER -> "Folders"
-            }
-            FilterChip(selected = mode == choice, onClick = { select(choice) }, label = { Text(label) })
+            FilterChip(selected = mode == choice, onClick = { select(choice) }, label = { Text(choice.label) })
         }
     }
 }
@@ -258,23 +365,33 @@ private fun Pagination(label: String, page: Int, total: Int, onPage: (Int) -> Un
     }
 }
 
-private fun LazyListScope.documentItems(documents: List<DocumentRecord>, grid: Boolean, open: (String) -> Unit) {
+private fun LazyListScope.documentItems(
+    documents: List<DocumentRecord>, grid: Boolean, selection: VisibleSelection, visible: Set<String>,
+    open: (String) -> Unit, select: (Set<String>) -> Unit,
+) {
+    val toggle: (String) -> Unit = { id -> select(selection.toggle(id, visible).ids) }
+    val itemClick: (String) -> Unit = if (selection.ids.isEmpty()) open else toggle
     if (grid) {
         items(documents.chunked(2), key = { "grid-${it.first().id}" }) { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.item)) {
-                pair.forEach { document -> DocumentRow(document, Modifier.weight(1f)) { open(document.id) } }
+                pair.forEach { document ->
+                    DocumentRow(document, Modifier.weight(1f), document.id in selection.ids, { toggle(document.id) }) { itemClick(document.id) }
+                }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     } else {
         items(documents, key = { "document-${it.id}" }) { document ->
-            DocumentRow(document, Modifier.fillMaxWidth()) { open(document.id) }
+            DocumentRow(document, Modifier.fillMaxWidth(), document.id in selection.ids, { toggle(document.id) }) { itemClick(document.id) }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun DocumentRow(document: DocumentRecord, modifier: Modifier, open: () -> Unit) {
+internal fun DocumentRow(document: DocumentRecord, modifier: Modifier, checked: Boolean = false,
+    longPress: (() -> Unit)? = null, open: () -> Unit,
+) {
     val context = LocalContext.current
     val metadata = remember(document.metadata, document.location.availability, context) {
         listOfNotNull(
@@ -284,39 +401,48 @@ internal fun DocumentRow(document: DocumentRecord, modifier: Modifier, open: () 
         ).joinToString(" · ")
     }
     Row(
-        modifier.heightIn(min = Space.touchTarget).clickable(role = Role.Button, onClick = open)
+        modifier.heightIn(min = Space.touchTarget)
+            .then(if (longPress != null) Modifier.combinedClickable(role = Role.Button, onClick = open,
+                onLongClick = longPress, onLongClickLabel = "Select PDF").semantics { selected = checked }
+            else Modifier.clickable(role = Role.Button, onClick = open))
             .padding(vertical = Space.compact),
         horizontalArrangement = Arrangement.spacedBy(Space.item),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShellIcon(R.drawable.ic_shell_document)
+        ShellIcon(R.drawable.ic_shell_document, tint = if (checked) MaterialTheme.colorScheme.primary else LocalContentColor.current)
         Column(Modifier.weight(1f)) {
             Text(document.metadata.name, style = Type.filename, maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (metadata.isNotEmpty()) Text(metadata, style = Type.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (checked) Text("Selected", style = Type.caption, color = MaterialTheme.colorScheme.primary)
+        else if (document.favourite) Text("Favourite", style = Type.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun FolderRow(folder: FolderRecord, open: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = Space.touchTarget).clickable(role = Role.Button, onClick = open)
+private fun FolderRow(folder: FolderRecord, onManage: () -> Unit, open: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = Space.touchTarget)
         .padding(vertical = Space.compact), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.item)) {
-        ShellIcon(R.drawable.ic_shell_folder)
-        Column(Modifier.weight(1f)) {
-            Text(folder.name, style = Type.filename)
-            if (folder.availability != Availability.AVAILABLE) {
-                Text(folder.availability.label(), style = Type.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.weight(1f).heightIn(min = Space.touchTarget).clickable(role = Role.Button, onClick = open),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.compact)) {
+            ShellIcon(R.drawable.ic_shell_folder)
+            Column(Modifier.weight(1f)) {
+                Text(folder.name, style = Type.filename)
+                if (folder.availability != Availability.AVAILABLE) {
+                    Text(folder.availability.label(), style = Type.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
-        ShellIcon(R.drawable.ic_shell_forward)
+        TextButton(onClick = onManage) { Text("Actions") }
     }
 }
 
 @Composable
-internal fun DetailsPage(id: String, repository: DocumentRepository, checking: Boolean, select: () -> Unit) {
-    val detail by collectResult(remember(repository, id) { repository.details(id) })
+internal fun DetailsPage(id: String, session: DocumentSession, checking: Boolean, select: () -> Unit, management: ManagementUi) {
+    val detail by collectResult(remember(session, id) { session.repository.details(id) })
+    val annotations by collectResult(remember(session, id) { session.management.annotations(id) })
     val document = detail?.getOrNull()
     val context = LocalContext.current
     LazyColumn(
@@ -336,9 +462,13 @@ internal fun DetailsPage(id: String, repository: DocumentRepository, checking: B
                         SectionHeading(document.metadata.name)
                     }
                     SectionDivider()
+                    TextButton(onClick = { management.documents(listOf(document), null) }) { Text("Document actions") }
                     Detail("Availability", if (checking) "Checking access…" else document.location.availability.label())
                     Detail("File size", document.metadata.bytes?.let { Formatter.formatFileSize(context, it) } ?: "Unavailable")
                     Detail("Last modified", document.metadata.modified?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")
+                    Detail("Date added", document.dateAdded?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")
+                    Detail("Last opened", document.lastOpened?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")
+                    Detail("Favourite", if (document.favourite) "Yes" else "No")
                     Detail("File type", document.metadata.mime ?: "PDF candidate")
                     Detail("Location", document.location.provider ?: "Android document provider")
                     Detail("Access", when (document.location.grant) {
@@ -348,6 +478,15 @@ internal fun DetailsPage(id: String, repository: DocumentRepository, checking: B
                     })
                     if (!checking && document.location.availability != Availability.AVAILABLE) {
                         TextButton(onClick = select) { Text("Choose PDF again") }
+                    }
+                    annotations?.getOrNull()?.let { info ->
+                        SectionDivider()
+                        Detail("Collections", if (info.collections.isEmpty()) "None" else "")
+                        info.collections.forEach { collection ->
+                            AnnotatedLabel(collection.name) { management.removeCollection(id, collection.id) }
+                        }
+                        Detail("Tags", if (info.tags.isEmpty()) "None" else "")
+                        info.tags.forEach { tag -> AnnotatedLabel(tag) { management.removeTag(id, tag) } }
                     }
                     SectionDivider()
                     Text("PDF viewing and editing are planned for a later stage.",
@@ -384,3 +523,13 @@ internal fun <T> collectResult(flow: kotlinx.coroutines.flow.Flow<Result<T>>?): 
         value = null
         flow?.collect { value = it }
     }
+
+private val filterSaver = listSaver<DocumentFilter, String>(
+    save = { f -> listOf(f.minimumBytes, f.modifiedAfter, f.addedAfter, f.openedAfter, f.favourite, f.origin, f.availability)
+        .map { it?.toString().orEmpty() } },
+    restore = { fields ->
+        DocumentFilter(fields[0].toLongOrNull(), fields[1].toLongOrNull(), fields[2].toLongOrNull(),
+            fields[3].toLongOrNull(), fields[4].toBooleanStrictOrNull(),
+            Origin.entries.firstOrNull { it.name == fields[5] }, Availability.entries.firstOrNull { it.name == fields[6] })
+    },
+)
