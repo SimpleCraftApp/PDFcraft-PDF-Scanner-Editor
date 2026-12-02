@@ -19,13 +19,17 @@ import kotlinx.coroutines.supervisorScope
 
 internal class DocumentSession(application: Application) : AndroidViewModel(application) {
     private val store = SqliteDocumentStore(application)
-    val repository = DocumentRepository(store, AndroidDocumentProviders(application))
+    private val providers = AndroidDocumentProviders(application)
+    val repository = DocumentRepository(store, providers)
+    val management = DocumentManagement(store, providers, SafFileOperations(application), repository)
     private val events = Channel<IntakeResult>(Channel.CONFLATED)
     val intake = events.receiveAsFlow()
     private val _intakeBusy = MutableStateFlow(false)
     val intakeBusy = _intakeBusy.asStateFlow()
     private var active: Job? = null
     private var inbound: Job? = null
+    private var mutation: Job? = null
+    private var duplicateScan: Job? = null
 
     init {
         viewModelScope.coroutineContext[Job]?.invokeOnCompletion { store.close() }
@@ -63,6 +67,31 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     fun addFolder(uri: String) {
         viewModelScope.launch { events.send(repository.addFolder(uri)) }
     }
+
+    fun authoriseEdits(uri: String) {
+        viewModelScope.launch { events.send(management.grantFolder(uri, allowWrite = true)) }
+    }
+
+    fun mutate(block: suspend DocumentManagement.() -> Unit) {
+        if (mutation?.isActive == true) {
+            events.trySend(IntakeResult(message = "A file operation is already running."))
+            return
+        }
+        mutation = viewModelScope.launch {
+            try { management.block() }
+            catch (e: CancellationException) { throw e }
+            catch (e: FileOperationError) { events.send(IntakeResult(message = e.message)) }
+            catch (_: Exception) { events.send(IntakeResult(message = "The file operation could not finish.")) }
+        }
+    }
+
+    fun cancelMutation() { mutation?.cancel() }
+
+    fun findDuplicates() {
+        if (duplicateScan?.isActive != true) duplicateScan = viewModelScope.launch { management.scanDuplicates() }
+    }
+
+    fun cancelDuplicates() { duplicateScan?.cancel() }
 
     fun cancelIntake() { inbound?.cancel() }
 

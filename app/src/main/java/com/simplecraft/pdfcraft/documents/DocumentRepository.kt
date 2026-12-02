@@ -48,6 +48,13 @@ internal class DocumentRepository(
     fun folders(parent: String, offset: Int = 0) = revision.mapLatest { read { store.folders(parent, PAGE_SIZE, offset) } }
     fun folder(id: String) = revision.mapLatest { read { store.folder(id) } }
     fun details(id: String) = revision.mapLatest { read { store.find(id) } }
+    fun <T> watchIndex(block: () -> T) = revision.mapLatest { read(block) }
+    fun updateIndex(foldersChanged: Boolean = false) {
+        changed()
+        if (foldersChanged) rootRevision.update { it + 1 }
+    }
+
+    suspend fun <T> maintainIndex(block: suspend () -> T): T = discovery.withLock { withContext(io) { block() } }
 
     suspend fun page(query: DocumentQuery) = read { store.query(query) }
     suspend fun folderPage(parent: String, offset: Int) = read { store.folders(parent, PAGE_SIZE, offset) }
@@ -87,7 +94,7 @@ internal class DocumentRepository(
         IntakeResult(first, message)
     }
 
-    suspend fun addFolder(uri: String): IntakeResult = withContext(io) {
+    suspend fun addFolder(uri: String, beforeScan: () -> Unit = {}): IntakeResult = withContext(io) {
         try {
             val folder = providers.root(uri)
             permissionChanges.withLock {
@@ -98,6 +105,7 @@ internal class DocumentRepository(
             }
             rootRevision.update { it + 1 }
             changed()
+            beforeScan()
             refresh(setOf(folder.source))
             IntakeResult()
         } catch (e: CancellationException) {

@@ -32,3 +32,13 @@ For physical-device acceptance, create a test folder containing several PDFs, a 
 No suitable device or emulator was available for this Stage 2A delivery. The instrumentation APK was built. Runtime provider behavior, API 29 and newer Android compatibility, and UI accessibility remain device acceptance checks.
 
 The final local build passed all 21 unit tests. Debug lint reported zero errors and nine existing warnings for dependency versions and launcher resources. Debug, unsigned release and instrumentation assembly passed. The debug APK signature verified. The packaged manifest targets SDK 36 with minSdk 29, and its only requested permission is the existing AndroidX signature receiver permission.
+
+## Stage 2B document management
+
+The host tests cover Unicode filename folding, path and filename restrictions, conflict names, rename previews, visible-page selection, streaming copy fingerprints, exact comparison, cancellation and interrupted streams. The Android instrumentation harness extends Stage 2A checks with a real version 1 to version 2 database migration, favourite and recent preservation, Unicode and metadata search, query totals, annotations, collection deletion and hash-cache invalidation.
+
+Use the same offline Gradle and instrumentation commands as Stage 2A. On Android 10 and a newer release, use only disposable PDFs in a test folder. Test read-only and editable grants, reauthorisation and revocation; verify selection resets when narrowing or paging results. Test favouriting, collection and tag edits, app restart, history removal and cross-provider copying. Reopen the original and copy to compare independent hashes. Induce collisions, a cancelled copy and removable storage disconnection. Test native moves only on a provider that advertises them. Verify that delete confirmation, index removal and eligible Android trash have distinct effects. Test native sharing, loading and errors with large fonts and TalkBack.
+
+No Android device or emulator was available for Stage 2B. The instrumentation APK compiled. Provider mutations, migration at runtime, and UI and accessibility checks remain pending on device.
+
+The final local build passed all 26 unit tests and assembled the debug, unsigned release and instrumentation APKs. Debug lint reported zero errors and nine existing dependency and launcher warnings. APK inspection confirmed the existing AndroidX signature receiver permission as the sole requested permission.

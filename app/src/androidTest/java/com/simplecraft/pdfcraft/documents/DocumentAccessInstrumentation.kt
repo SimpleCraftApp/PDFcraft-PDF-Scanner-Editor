@@ -25,6 +25,7 @@ class DocumentAccessInstrumentation : Instrumentation() {
         val results = Bundle()
         val code = try {
             checkDatabase()
+            checkManagementMigration()
             checkIncomingAndPrivateProvider()
             results.putString("stream", "\nStage 2A checks passed: SQLite persistence, search and sorting, alias deletion, intent and PDF intake.\n")
             Activity.RESULT_OK
@@ -33,6 +34,53 @@ class DocumentAccessInstrumentation : Instrumentation() {
             Activity.RESULT_CANCELED
         }
         finish(code, results)
+    }
+
+    private fun checkManagementMigration() {
+        val dbName = "migration-${UUID.randomUUID()}.db"
+        val path = File(targetContext.noBackupFilesDir, dbName)
+        val id = stableKey("legacy")
+        try {
+            SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+                db.execSQL("CREATE TABLE documents(id TEXT PRIMARY KEY, name TEXT, search_name TEXT, mime TEXT, bytes INTEGER, modified INTEGER, opened INTEGER, favourite INTEGER)")
+                db.execSQL("CREATE TABLE locations(doc TEXT REFERENCES documents(id) ON DELETE CASCADE, uri TEXT, provider TEXT, origin TEXT, grant_kind TEXT, availability TEXT, source TEXT, parent TEXT, seen TEXT, PRIMARY KEY(doc,source,uri))")
+                db.execSQL("CREATE TABLE folders(id TEXT PRIMARY KEY, uri TEXT, name TEXT, source TEXT, parent TEXT, availability TEXT, seen TEXT)")
+                db.execSQL("INSERT INTO documents VALUES (?, 'Straße.pdf', 'straße.pdf', 'application/pdf', 100, 20, 30, 1)", arrayOf(id))
+                db.execSQL("INSERT INTO locations VALUES (?, 'content://fixture/document/legacy', null, 'PICKER', 'PERSISTED', 'AVAILABLE', '', '', '')", arrayOf(id))
+                db.version = 1
+            }
+            SqliteDocumentStore(targetContext, dbName).use { store ->
+                val migrated = store.query(DocumentQuery(search = "STRASSE", mode = ViewMode.FAVOURITES)).records.single()
+                check(migrated.id == id && migrated.lastOpened == 30L && migrated.dateAdded == null)
+                store.saveCollection(null, "Work")
+                val collection = store.collections().single()
+                store.assignCollection(collection.id, listOf(id), true)
+                store.assignTag("Résumé", listOf(id), true)
+                check(store.query(DocumentQuery(search = "re\u0301sume\u0301")).total == 1)
+                check(store.query(DocumentQuery(search = "WORK", filter = DocumentFilter(minimumBytes = 100))).total == 1)
+                check(store.query(DocumentQuery(filter = DocumentFilter(minimumBytes = 101))).total == 0)
+                check(store.query(DocumentQuery(mode = ViewMode.COLLECTION, collection = collection.id)).knownBytes == 100L)
+                store.rememberHash(migrated, "first")
+                check(store.cachedHash(migrated) == "first")
+                check(store.cachedHash(migrated.copy(metadata = migrated.metadata.copy(modified = 21))) == null)
+                val replacement = record("renamed", "Renamed.pdf", 100, 22)
+                store.replaceAfterMutation(migrated.location, replacement)
+                check(store.find(id) == null)
+                check(store.find(replacement.id)?.favourite == true)
+                check(store.annotations(replacement.id).tags == listOf("Résumé"))
+                store.deleteCollection(collection.id)
+                check(store.find(replacement.id) != null)
+                check(store.annotations(replacement.id).collections.isEmpty())
+                store.clearHistory(null)
+                check(store.query(DocumentQuery(mode = ViewMode.RECENT)).total == 0)
+                store.assignTag("Résumé", listOf(replacement.id), false)
+                check(store.annotations(replacement.id).tags.isEmpty())
+                store.setFavourite(listOf(replacement.id), false)
+                check(store.query(DocumentQuery(mode = ViewMode.FAVOURITES)).total == 0)
+            }
+        } finally {
+            SQLiteDatabase.deleteDatabase(path)
+        }
     }
 
     private fun checkDatabase() {

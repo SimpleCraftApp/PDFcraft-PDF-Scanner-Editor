@@ -2,6 +2,7 @@ package com.simplecraft.pdfcraft.documents
 
 import java.security.MessageDigest
 import java.util.Locale
+import java.text.Normalizer
 
 internal const val PDF_MIME = "application/pdf"
 internal const val DIRECTORY_MIME = "vnd.android.document/directory"
@@ -12,9 +13,12 @@ internal const val PAGE_SIZE = 100
 internal enum class Origin { PICKER, SHARED, FOLDER, PRIVATE }
 internal enum class Grant { TEMPORARY, PERSISTED, PRIVATE }
 internal enum class Availability { AVAILABLE, REVOKED, MISSING, UNREACHABLE }
-internal enum class ViewMode { ALL, RECENT, FOLDER }
+internal enum class ViewMode(val label: String) {
+    ALL("All"), RECENT("Recent"), FOLDER("Folders"), FAVOURITES("Favourites"),
+    COLLECTION("Collections"), ADDED("Recently added"), LARGE("Large PDFs"),
+}
 internal enum class DocumentOrder(val label: String) {
-    NAME("Name"), MODIFIED("Last modified"), SIZE("File size"),
+    NAME("Name"), MODIFIED("Last modified"), SIZE("File size"), ADDED("Date added"), OPENED("Last opened"),
 }
 
 internal data class Metadata(
@@ -43,6 +47,7 @@ internal data class DocumentRecord(
     val pageCount: Int? = null,
     val thumbnailUri: String? = null,
     val security: String? = null,
+    val dateAdded: Long? = null,
 ) {
     val id: String get() = location.id
 }
@@ -64,9 +69,24 @@ internal data class DocumentQuery(
     val descending: Boolean = false,
     val offset: Int = 0,
     val limit: Int = PAGE_SIZE,
+    val collection: Long? = null,
+    val filter: DocumentFilter = DocumentFilter(),
+    val sortedExplicitly: Boolean = false,
 )
 
-internal data class DocumentPage(val records: List<DocumentRecord>, val total: Int)
+internal data class DocumentFilter(
+    val minimumBytes: Long? = null,
+    val modifiedAfter: Long? = null,
+    val addedAfter: Long? = null,
+    val openedAfter: Long? = null,
+    val favourite: Boolean? = null,
+    val origin: Origin? = null,
+    val availability: Availability? = null,
+)
+
+internal const val LARGE_PDF_BYTES = 10L * 1024 * 1024
+internal const val RECENTLY_ADDED_MILLIS = 30L * 24 * 60 * 60 * 1000
+internal data class DocumentPage(val records: List<DocumentRecord>, val total: Int, val knownBytes: Long = 0, val knownSizes: Int = 0)
 internal data class DirectoryPage(val folders: List<FolderRecord>, val total: Int)
 internal data class IntakeResult(val documentId: String? = null, val message: String? = null)
 internal data class DiscoveryStatus(val running: Boolean = false, val message: String? = null)
@@ -106,9 +126,12 @@ internal fun pdfSignature(prefix: ByteArray, length: Int): Boolean {
     }
 }
 
+internal fun indexText(value: String): String =
+    Normalizer.normalize(value.uppercase(Locale.ROOT).lowercase(Locale.ROOT), Normalizer.Form.NFC)
+
 internal fun searchPattern(query: String): String = buildString {
     append('%')
-    query.trim().take(256).lowercase(Locale.ROOT).forEach {
+    indexText(query.trim().take(256)).forEach {
         if (it == '%' || it == '_' || it == '\\') append('\\')
         append(it)
     }

@@ -1,9 +1,9 @@
 # Roadmap
 
-Stage 2A establishes authorised document selection, discovery, history and metadata details on top of the application shell. The remaining capabilities below are sequenced by feasibility, quality, security and licensing review.
+Stage 2B adds virtual organisation, advanced browsing, duplicate checks and provider-backed file management on the Stage 2A document index. The remaining capabilities below are sequenced by feasibility, quality, security and licensing review.
 
 1. **Foundation:** Native Android build and accessible shell. Acceptance: clean build, launch, supported-device smoke test. Dependency: toolchain decisions.
-2. **Document access and reader:** Stage 2A adds Storage Access Framework selection, folder discovery, filename search and metadata. Document organisation, favourites, collections and batch workflows follow in Stage 2B. Large-document viewing and document-content search follow reader-engine evaluation. Acceptance: large and malformed samples behave safely, accessible controls, original documents remain intact.
+2. **Document access and reader:** Stage 2A adds Storage Access Framework selection, folder discovery and metadata. Stage 2B adds favourites, collections, tags and batch workflows. Stage 3A evaluates PDF engines independently. Large-document viewing and document-content search follow engine evaluation. Acceptance: large and malformed samples behave safely, accessible controls, original documents remain intact.
 3. **Page tools and markup:** merge, split, extract, reorder, rotate, crop and resize; annotations, interactive forms and handwritten signatures. Acceptance: output renders correctly in independent readers and originals remain unchanged. Depends on reader and vetted PDF engine.
 4. **Scanner and OCR:** intelligent capture, enhancement, offline multilingual recognition and searchable PDF generation. Acceptance: representative scans and languages are measured for accuracy, output is searchable, optional models work offline after installation. Depends on camera and model evaluations.
 5. **Conversion and compression:** images and Office formats, lossless and lossy compression, batch operations and background processing. Acceptance: fidelity, size, cancellation and failure recovery measured across representative inputs; lossy choices explicit. Depends on page tools and engine licensing.
