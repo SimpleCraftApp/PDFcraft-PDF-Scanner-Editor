@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 enum class Accent { DYNAMIC, BLUE, TEAL, VIOLET, AMBER, CUSTOM }
@@ -39,8 +40,12 @@ class AppearanceStore(context: Context) {
 
     fun update(appearance: Appearance) {
         value = appearance
-        preferences.edit().putString("mode", appearance.mode.name).putString("accent", appearance.accent.name)
-            .putInt("customAccent", appearance.customAccent).putBoolean("reducedMotion", appearance.reducedMotion).apply()
+        preferences.edit {
+            putString("mode", appearance.mode.name)
+            putString("accent", appearance.accent.name)
+            putInt("customAccent", appearance.customAccent)
+            putBoolean("reducedMotion", appearance.reducedMotion)
+        }
     }
 }
 

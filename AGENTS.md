@@ -8,3 +8,4 @@
 - Avoid unnecessary background services and network requests. Maintain accessibility and responsive layouts.
 - Implement incrementally; do not proceed beyond the assigned phase or merge PRs without approval.
 - Report test results and limitations accurately. Avoid repeated CI runs and unnecessary quota consumption.
+- Reuse the local Android SDK, JDK and Gradle cache for validation. Check whether an emulator or device is available before reporting runtime results.

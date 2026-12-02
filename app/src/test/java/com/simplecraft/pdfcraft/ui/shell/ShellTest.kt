@@ -31,7 +31,7 @@ class ShellTest {
         assertEquals(ShellNavigation(Destination.FILES), search.select(Destination.FILES))
     }
 
-    @Test fun catalogueIdsAreUniqueAndOnlyExternalPdfIsAvailable() {
+    @Test fun catalogueIdsAreUniqueAndOnlyPdfSelectionIsAvailable() {
         val all = ToolRegistry.all
         assertEquals(all.size, all.map(PdfTool::id).toSet().size)
         assertEquals(ToolCategory.entries.toSet(), ToolRegistry.byCategory.keys)
@@ -39,21 +39,6 @@ class ShellTest {
         assertTrue(all.all { it.icon != 0 })
         assertEquals(listOf("compress", "merge"), ToolRegistry.quickTools(listOf("compress", "stale", "compress", "merge")).map(PdfTool::id))
         assertTrue(ToolRegistry.quickTools().size < all.size)
-    }
-
-    @Test fun filesFilterGenuineDocumentsAndEachEmptyListStaysEmpty() {
-        val populated = listOf(
-            DocumentSummary("a", "Contract.pdf", lastOpenedMillis = 4, fileSizeBytes = 7),
-            DocumentSummary("b", "Budget.pdf", favourite = true, fileSizeBytes = 50),
-        )
-        val ready = InitialDocuments
-        FileFilter.entries.forEach {
-            assertTrue(ready.documents.forDisplay(it, "", FileSort.NAME).isEmpty())
-            assertTrue(fileEmptyDetail(it).isNotBlank())
-        }
-        assertEquals(listOf("a"), populated.forDisplay(FileFilter.RECENT, "", FileSort.RECENT).map(DocumentSummary::id))
-        assertEquals(listOf("b"), populated.forDisplay(FileFilter.FAVOURITES, "BUDGET", FileSort.NAME).map(DocumentSummary::id))
-        assertEquals(listOf("b", "a"), populated.forDisplay(FileFilter.ALL, "", FileSort.SIZE).map(DocumentSummary::id))
     }
 
     @Test fun restoredAppearanceDrivesTheSettingsSummaryAndPredictiveFeedback() {

@@ -7,3 +7,28 @@ Local tests, lint, debug assembly and unsigned release assembly passed on 2026-1
 Device acceptance remains open for Stage 1B. Check tab and scroll restoration after rotation and recreation, predictive back and cancellation, Files search with the keyboard, PDF picker cancellation and viewer handoff, default and large text, screen-reader traversal, keyboard focus, RTL, light/dark/AMOLED contrast, and tablet and landscape navigation.
 
 Maintain representative, legally usable corpora for future document engines, including large, malformed, encrypted and varied-language documents. Verify output integrity and fidelity with independent readers or validators. Test cancellation, interruptions, low storage and memory, and preservation of originals. Benchmark release builds as described in PERFORMANCE.md.
+
+## Stage 2A document access
+
+The local suite exercises metadata and PDF signature checks, literal search terms, stable identity, duplicate imports, recent tracking, revoked grants, inaccessible files, incremental reconciliation and cancellation. The instrumentation APK runs Android SQLite against a separate test database and verifies persistence after reopen, alias reconciliation, search and sorting, incoming Intent parsing and a private provider. The harness creates and removes only its own synthetic fixtures.
+
+Run locally from the repository root:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --offline
+python tools/benchmark_document_index.py
+```
+
+For the instrumented checks, use a connected test device with Android 10 (API 29) or a newer Android release. Install both APKs, then look for “Stage 2A checks passed” in the output:
+
+```powershell
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w com.simplecraft.pdfcraft.test/com.simplecraft.pdfcraft.documents.DocumentAccessInstrumentation
+```
+
+For physical-device acceptance, create a test folder containing several PDFs, a nested folder, and an unrelated file. Open one PDF, select several PDFs, then add that folder. Verify one entry per reachable document, nested browsing, literal filename search, both sort directions and recent history after force-stopping and reopening PDFcraft. In a file manager, use Open with and Share to send a PDF into PDFcraft with the app closed and while it is running. Check cancelled pickers, expired grants, renamed or removed files and a disconnected provider. Where available, repeat with removable storage and an offline local folder. Check large text, split-screen and Back navigation from details.
+
+No suitable device or emulator was available for this Stage 2A delivery. The instrumentation APK was built. Runtime provider behavior, API 29 and newer Android compatibility, and UI accessibility remain device acceptance checks.
+
+The final local build passed all 21 unit tests. Debug lint reported zero errors and nine existing warnings for dependency versions and launcher resources. Debug, unsigned release and instrumentation assembly passed. The debug APK signature verified. The packaged manifest targets SDK 36 with minSdk 29, and its only requested permission is the existing AndroidX signature receiver permission.
