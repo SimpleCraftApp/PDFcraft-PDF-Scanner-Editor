@@ -1,0 +1,121 @@
+package com.simplecraft.pdfcraft.documents
+
+import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import androidx.core.content.IntentCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+
+internal class DocumentSession(application: Application) : AndroidViewModel(application) {
+    private val store = SqliteDocumentStore(application)
+    val repository = DocumentRepository(store, AndroidDocumentProviders(application))
+    private val events = Channel<IntakeResult>(Channel.CONFLATED)
+    val intake = events.receiveAsFlow()
+    private val _intakeBusy = MutableStateFlow(false)
+    val intakeBusy = _intakeBusy.asStateFlow()
+    private var active: Job? = null
+    private var inbound: Job? = null
+
+    init {
+        viewModelScope.coroutineContext[Job]?.invokeOnCompletion { store.close() }
+    }
+
+    fun start() {
+        if (active != null) return
+        active = viewModelScope.launch {
+            supervisorScope {
+                launch { tolerateProviderFailure { repository.reviewGrants() } }
+                launch { tolerateProviderFailure { repository.watchFolders() } }
+            }
+        }
+    }
+
+    fun stop() {
+        active?.cancel()
+        active = null
+        repository.cancelDiscovery()
+    }
+
+    fun receive(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW && intent.action != Intent.ACTION_SEND) return
+        val uri = incomingPdf(intent)
+        launchIntake {
+            if (uri == null) IntakeResult(message = "Share a PDF with PDFcraft and allow it to read the file.")
+            else repository.import(listOf(uri), Origin.SHARED, requestPersistence = false)
+        }
+    }
+
+    fun importPicked(uris: List<String>, readGrant: Boolean) {
+        launchIntake { repository.import(uris, Origin.PICKER, requestPersistence = readGrant) }
+    }
+
+    fun addFolder(uri: String) {
+        viewModelScope.launch { events.send(repository.addFolder(uri)) }
+    }
+
+    fun cancelIntake() { inbound?.cancel() }
+
+    private fun launchIntake(block: suspend () -> IntakeResult) {
+        inbound?.cancel()
+        inbound = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                _intakeBusy.value = true
+                events.send(block())
+            } finally {
+                if (inbound == currentCoroutineContext()[Job]) _intakeBusy.value = false
+            }
+        }
+        inbound?.start()
+    }
+
+    private suspend fun tolerateProviderFailure(block: suspend () -> Unit) {
+        try { block() }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { /* The cached index stays available and manual refresh can retry. */ }
+    }
+
+    override fun onCleared() {
+        stop()
+        super.onCleared()
+    }
+}
+
+internal fun incomingPdf(intent: Intent): String? = try {
+    if (!acceptedIncomingType(intent.action, intent.type) ||
+        intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0
+    ) {
+        null
+    } else {
+        val uri = if (intent.action == Intent.ACTION_VIEW) intent.data
+        else IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            ?: intent.clipData?.takeIf { it.itemCount == 1 }?.getItemAt(0)?.uri
+        uri?.let(::validatedUri)
+    }
+} catch (_: RuntimeException) {
+    null
+}
+
+internal fun validatedUri(uri: Uri): String? {
+    val value = uri.toString()
+    return value.takeIf { safeContentReference(uri.scheme, uri.authority, value.length, uri.encodedFragment != null) }
+}
+
+internal fun pickerUris(intent: Intent): List<String> = try {
+    val clip = intent.clipData
+    if (clip == null) listOfNotNull(intent.data?.let(::validatedUri))
+    else (0 until minOf(clip.itemCount, MAX_PICKED)).mapNotNull { clip.getItemAt(it).uri?.let(::validatedUri) }
+        .distinct().ifEmpty { listOfNotNull(intent.data?.let(::validatedUri)) }
+} catch (_: RuntimeException) {
+    emptyList()
+}

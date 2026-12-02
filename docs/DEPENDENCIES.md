@@ -1,3 +1,5 @@
 # Dependency evaluation
 
+Stage 2A uses framework SQLite and the Storage Access Framework with the existing AndroidX Core and Compose stack. Room would add a runtime and annotation-processing toolchain for an index with a small, explicit schema. Reassess when the document domain grows. No new production or testing dependencies were added.
+
 The foundation uses AGP 9.1.1, Kotlin Compose plugin 2.2.10, Compose BOM 2024.09.00, Activity Compose 1.10.1, coroutines 1.10.2, AndroidX splashscreen 1.0.1 and JUnit 4.13.2; Gradle 9.3.1 and JDK 17 build the app. Review transitive licensing before distribution. Evaluate PDFium (viewing and PDF operations), QPDF (structural operations), CameraX (camera), OpenCV (image processing), ML Kit and PaddleOCR (recognition) against actual Android capabilities, offline availability, supported languages, size, quality, maintenance, security, privacy, licence and commercial redistribution terms. Verify each feature independently; listing a candidate does not assert support. Audit transitive dependencies, native binaries, models and notices before integration. No project software licence has been selected.

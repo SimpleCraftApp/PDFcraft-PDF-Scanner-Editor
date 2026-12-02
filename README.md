@@ -2,7 +2,7 @@
 
 PDFcraft is SimpleCraft’s planned premium, lightweight, offline-first Android PDF scanner, reader, editor and document manager. Our goal is powerful, approachable document work with privacy and no mandatory account.
 
-**Status: Stage 1B application shell.** Home, Files, Tools and Settings are implemented. Open PDF hands a user-selected file to an installed Android viewer. PDFcraft’s own reader, file history, indexing and document processing remain planned.
+**Status: Stage 2A document access.** Select PDFs and folders with Android’s picker, browse and search the local index, or share a PDF to PDFcraft to see its details. Home shows recently opened documents. The in-app reader and editing remain planned.
 
 Planned capabilities include reading, true text and image editing, scanning, multilingual OCR and searchable PDFs, page organisation, compression, image and Office conversion, annotation, forms and signatures, encryption, redaction, comparison, repair, validation, PDF/A, document management, vault, batch processing, automated workflows, version history, accessibility, localisation and appearance customisation.
 
@@ -10,7 +10,7 @@ The proposed stack is native Android, Kotlin, Jetpack Compose, coroutines, Gradl
 
 Performance targets, including a 15–30 MB base download and ideally sub-second cold startup on capable devices, are provisional and unmeasured.
 
-Read the [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [performance](docs/PERFORMANCE.md), [security](docs/SECURITY.md), [dependencies](docs/DEPENDENCIES.md), [testing](docs/TESTING.md) and [design direction](docs/DESIGN_SYSTEM.md).
+Read the [document access guide](docs/DOCUMENT_ACCESS.md), [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [performance](docs/PERFORMANCE.md), [security](docs/SECURITY.md), [dependencies](docs/DEPENDENCIES.md), [testing](docs/TESTING.md) and [design direction](docs/DESIGN_SYSTEM.md).
 
 Build locally with JDK 17 or later, Android SDK 36 and `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` (use `gradlew.bat` on Windows). See the [testing notes](docs/TESTING.md) for device checks. No project licence has been selected.
 

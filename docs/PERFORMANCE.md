@@ -15,3 +15,17 @@ Local build on 2026-12-02 using Gradle 9.3.1, JDK 21 and Android SDK 36:
 | Stage 1B unsigned release APK with R8 and resource shrinking | 2,004,820 bytes |
 
 The Stage 1B debug APK is 335,474 bytes larger than the requested baseline (+1.49%). These sizes are for local APK files. Installed size, Play Store download size, startup, memory and frame timing remain unmeasured.
+
+## Stage 2A synthetic index benchmark
+
+Run `python tools/benchmark_document_index.py` to exercise the production schema in host SQLite. The table shows one local run with SQLite 3.49.1 and in-memory synthetic rows. Read timings are medians across 25 iterations and include the count query.
+
+| Documents | Index insertion in 128-row batches | First page | Final page sorted by size | Filename search |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.70 ms | 0.37 ms | 0.41 ms | 0.05 ms |
+| 1,000 | 6.16 ms | 0.36 ms | 0.81 ms | 0.18 ms |
+| 10,000 | 56.05 ms | 0.31 ms | 6.48 ms | 1.29 ms |
+
+These measurements exclude Android provider traversal, real disk writes, app startup and UI rendering. Discovery performance on SD, USB and cloud providers remains unmeasured.
+
+The Stage 2A debug APK is 23,235,023 bytes, an increase of 396,665 bytes (+1.74%) over the measured Stage 1B debug APK of 22,838,358 bytes. The unsigned release APK with R8 and resource shrinking is 2,121,360 bytes. The increase accompanies the document UI, index and provider code. APK inspection and the unchanged dependency catalog confirm that the index uses the platform SQLite implementation. These are raw APK file sizes.

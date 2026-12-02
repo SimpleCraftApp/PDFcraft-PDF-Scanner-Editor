@@ -1,0 +1,110 @@
+package com.simplecraft.pdfcraft.documents
+
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
+import android.os.Bundle
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.util.UUID
+
+/**
+ * Runs without an additional testing dependency. Its fixtures are confined to the test database
+ * and a uniquely named directory under the target application's private document storage.
+ */
+class DocumentAccessInstrumentation : Instrumentation() {
+    override fun onCreate(arguments: Bundle?) {
+        super.onCreate(arguments)
+        start()
+    }
+
+    override fun onStart() {
+        val results = Bundle()
+        val code = try {
+            checkDatabase()
+            checkIncomingAndPrivateProvider()
+            results.putString("stream", "\nStage 2A checks passed: SQLite persistence, search and sorting, alias deletion, intent and PDF intake.\n")
+            Activity.RESULT_OK
+        } catch (failure: Throwable) {
+            results.putString("stream", "\nStage 2A integration checks failed: ${failure.stackTraceToString()}\n")
+            Activity.RESULT_CANCELED
+        }
+        finish(code, results)
+    }
+
+    private fun checkDatabase() {
+        val dbName = "instrumentation-${UUID.randomUUID()}.db"
+        try {
+            val first = record("alpha", "Q4_2026%.pdf", 64, 22)
+            val second = record("beta", "Other.pdf", 12, 90)
+            val folder = FolderRecord("source", "content://fixture/tree/root", "Fixtures", "source", "")
+            val alias = first.copy(location = first.location.copy(
+                uri = "content://fixture/tree/root/document/alpha",
+                origin = Origin.FOLDER, grant = Grant.PERSISTED, source = folder.source, parent = folder.id,
+            ))
+            SqliteDocumentStore(targetContext, dbName).use { store ->
+                store.saveRoot(folder)
+                store.upsert(first, opened = 41L)
+                store.upsert(second)
+                store.saveBatch(emptyList(), listOf(alias), "walk1")
+                store.finishScan(folder.source, "walk1")
+                check(store.query(DocumentQuery()).total == 2)
+                check(store.alternatives(first.id).size == 2)
+                check(store.query(DocumentQuery(mode = ViewMode.FOLDER, folder = folder.id)).records.single().id == first.id)
+                check(store.query(DocumentQuery(search = "_2026%")).records.single().id == first.id)
+                check(store.query(DocumentQuery(order = DocumentOrder.MODIFIED, descending = true)).records.first().id == second.id)
+                check(store.query(DocumentQuery(order = DocumentOrder.SIZE, descending = true)).records.first().id == first.id)
+                check(store.query(DocumentQuery(limit = 1, offset = 1)).records.size == 1)
+            }
+            SqliteDocumentStore(targetContext, dbName).use { reopened ->
+                check(reopened.query(DocumentQuery(mode = ViewMode.RECENT)).records.single().lastOpened == 41L)
+                reopened.finishScan(folder.source, "walk2")
+                check(reopened.query(DocumentQuery(mode = ViewMode.FOLDER, folder = folder.id)).total == 0)
+                check(reopened.find(first.id)?.location?.availability == Availability.AVAILABLE)
+            }
+        } finally {
+            SQLiteDatabase.deleteDatabase(File(targetContext.noBackupFilesDir, dbName))
+        }
+    }
+
+    private fun checkIncomingAndPrivateProvider() = runBlocking {
+        val directory = File(targetContext.filesDir, "documents/instrumentation-${UUID.randomUUID()}")
+        check(directory.mkdirs())
+        val testFile = File(directory, "fixture.pdf")
+        val invalid = File(directory, "invalid.pdf")
+        try {
+            testFile.writeText("%PDF-1.7\n% Instrumentation header fixture")
+            invalid.writeText("A PDF filename alone is insufficient")
+            val authority = "${targetContext.packageName}.documents"
+            val uri = FileProvider.getUriForFile(targetContext, authority, testFile)
+            val invalidUri = FileProvider.getUriForFile(targetContext, authority, invalid)
+            val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, PDF_MIME)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            check(incomingPdf(view) == uri.toString())
+            val share = Intent(Intent.ACTION_SEND).setType(PDF_MIME).putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            check(incomingPdf(share) == uri.toString())
+            check(incomingPdf(Intent(Intent.ACTION_VIEW).setDataAndType(uri, PDF_MIME)) == null)
+            check(incomingPdf(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("file:///test.pdf"), PDF_MIME)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) == null)
+            check(incomingPdf(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/png")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) == null)
+            val provider = AndroidDocumentProviders(targetContext)
+            check(provider.inspect(uri.toString(), Origin.PRIVATE, verifyHeader = true).metadata.name == "fixture.pdf")
+            check(runCatching { provider.inspect(invalidUri.toString(), Origin.PRIVATE, verifyHeader = true) }.exceptionOrNull() is NotPdf)
+            check(runCatching { provider.inspect(uri.toString(), Origin.SHARED, verifyHeader = true) }.exceptionOrNull() is SecurityException)
+        } finally {
+            check(!testFile.exists() || testFile.delete())
+            check(!invalid.exists() || invalid.delete())
+            check(directory.delete())
+        }
+    }
+
+    private fun record(id: String, name: String, bytes: Long, modified: Long) = DocumentRecord(
+        Location(stableKey(id), "content://fixture/document/$id", "Test provider", Origin.PICKER, Grant.PERSISTED),
+        Metadata(name, PDF_MIME, bytes, modified),
+    )
+}
