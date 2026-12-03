@@ -43,3 +43,7 @@ The version 2 host benchmark uses the expanded search over names, folders, colle
 This is an in-memory host test with synthetic rows. Android provider I/O, duplicate hashing throughput, UI frame timing and startup remain unmeasured.
 
 The Stage 2B raw debug APK is 24,055,887 bytes, up 820,864 bytes (+3.53%) from Stage 2A. The unsigned R8/resource-shrunk release APK is 2,321,348 bytes, up 199,988 bytes. Stage 2B uses the existing runtime dependencies. The added document-management UI, provider operations and metadata logic account for the application code growth. These sizes do not represent installed size or Play download size.
+
+## Stage 3A PDF engine measurements
+
+The [benchmark report](PDF_ENGINE_BENCHMARKS.md) records Windows raster latency, process memory, correctness, controlled structural saves, and measured Android APK and ELF sizes. Production APK byte sizes match Stage 2B. Android device performance is pending.

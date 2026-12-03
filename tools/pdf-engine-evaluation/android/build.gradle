@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application' version '9.1.1'
+}
+
+def nativeLab = providers.gradleProperty('pdfiumLab').orNull == 'true'
+def singleAbi = providers.gradleProperty('pdfiumLabAbi').orNull
+if (singleAbi != null && !(singleAbi in ['arm64-v8a', 'armeabi-v7a', 'x86_64'])) {
+    throw new GradleException("Unsupported PDFium lab ABI: " + singleAbi)
+}
+
+android {
+    namespace 'com.simplecraft.pdfcraft.bench'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.simplecraft.pdfcraft.bench'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '3A'
+        if (nativeLab) {
+            ndk {
+                if (singleAbi == null) abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+                else abiFilters singleAbi
+            }
+            externalNativeBuild {
+                cmake { arguments "-DPDFIUM_ROOT=${file('../work/engines').absolutePath.replace('\\', '/')}", '-DANDROID_STL=c++_static' }
+            }
+        }
+    }
+    if (nativeLab) {
+        ndkVersion '28.2.13676358'
+        externalNativeBuild { cmake { path '../native/CMakeLists.txt'; version '3.22.1' } }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro'
+        }
+    }
+    packaging { jniLibs { useLegacyPackaging false } }
+}
