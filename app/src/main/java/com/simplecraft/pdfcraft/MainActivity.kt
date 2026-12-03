@@ -55,9 +55,14 @@ class MainActivity : ComponentActivity() {
         deliverDocument(intent)
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        documents.reader.trimMemory()
+    }
+
     private fun deliverDocument(source: Intent) {
         documents.receive(source)
-        // Consume this delivery once. Keep the details route in saved UI state.
+        // Consume this delivery once. Keep the reader route in saved UI state.
         setIntent(Intent(Intent.ACTION_MAIN))
     }
 }

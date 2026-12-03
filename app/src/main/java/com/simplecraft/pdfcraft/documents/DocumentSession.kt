@@ -6,6 +6,9 @@ import android.net.Uri
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.simplecraft.pdfcraft.reader.PdfSources
+import com.simplecraft.pdfcraft.reader.ReaderSession
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -22,6 +25,8 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     private val providers = AndroidDocumentProviders(application)
     val repository = DocumentRepository(store, providers)
     val management = DocumentManagement(store, providers, SafFileOperations(application), repository)
+    private val pdfSources = PdfSources(application, providers)
+    val reader = ReaderSession(application, repository, pdfSources, viewModelScope)
     private val events = Channel<IntakeResult>(Channel.CONFLATED)
     val intake = events.receiveAsFlow()
     private val _intakeBusy = MutableStateFlow(false)
@@ -36,9 +41,11 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     }
 
     fun start() {
+        reader.foreground(true)
         if (active != null) return
         active = viewModelScope.launch {
             supervisorScope {
+                launch(Dispatchers.IO) { pdfSources.reapAbandoned() }
                 launch { tolerateProviderFailure { repository.reviewGrants() } }
                 launch { tolerateProviderFailure { repository.watchFolders() } }
             }
@@ -46,6 +53,7 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     }
 
     fun stop() {
+        reader.foreground(false)
         active?.cancel()
         active = null
         repository.cancelDiscovery()
@@ -56,12 +64,12 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
         val uri = incomingPdf(intent)
         launchIntake {
             if (uri == null) IntakeResult(message = "Share a PDF with PDFcraft and allow it to read the file.")
-            else repository.import(listOf(uri), Origin.SHARED, requestPersistence = false)
+            else repository.import(listOf(uri), Origin.SHARED, requestPersistence = false, recordOpen = false)
         }
     }
 
     fun importPicked(uris: List<String>, readGrant: Boolean) {
-        launchIntake { repository.import(uris, Origin.PICKER, requestPersistence = readGrant) }
+        launchIntake { repository.import(uris, Origin.PICKER, requestPersistence = readGrant, recordOpen = false) }
     }
 
     fun addFolder(uri: String) {

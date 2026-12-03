@@ -440,7 +440,7 @@ private fun FolderRow(folder: FolderRecord, onManage: () -> Unit, open: () -> Un
 }
 
 @Composable
-internal fun DetailsPage(id: String, session: DocumentSession, checking: Boolean, select: () -> Unit, management: ManagementUi) {
+internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Unit, management: ManagementUi) {
     val detail by collectResult(remember(session, id) { session.repository.details(id) })
     val annotations by collectResult(remember(session, id) { session.management.annotations(id) })
     val document = detail?.getOrNull()
@@ -463,7 +463,7 @@ internal fun DetailsPage(id: String, session: DocumentSession, checking: Boolean
                     }
                     SectionDivider()
                     TextButton(onClick = { management.documents(listOf(document), null) }) { Text("Document actions") }
-                    Detail("Availability", if (checking) "Checking access…" else document.location.availability.label())
+                    Detail("Availability", document.location.availability.label())
                     Detail("File size", document.metadata.bytes?.let { Formatter.formatFileSize(context, it) } ?: "Unavailable")
                     Detail("Last modified", document.metadata.modified?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")
                     Detail("Date added", document.dateAdded?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")
@@ -476,7 +476,7 @@ internal fun DetailsPage(id: String, session: DocumentSession, checking: Boolean
                         Grant.PERSISTED -> if (document.location.origin == Origin.FOLDER) "Authorised folder" else "Saved file access"
                         Grant.TEMPORARY -> "Temporary read access"
                     })
-                    if (!checking && document.location.availability != Availability.AVAILABLE) {
+                    if (document.location.availability != Availability.AVAILABLE) {
                         TextButton(onClick = select) { Text("Choose PDF again") }
                     }
                     annotations?.getOrNull()?.let { info ->
@@ -488,9 +488,6 @@ internal fun DetailsPage(id: String, session: DocumentSession, checking: Boolean
                         Detail("Tags", if (info.tags.isEmpty()) "None" else "")
                         info.tags.forEach { tag -> AnnotatedLabel(tag) { management.removeTag(id, tag) } }
                     }
-                    SectionDivider()
-                    Text("PDF viewing and editing are planned for a later stage.",
-                        style = Type.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

@@ -32,6 +32,11 @@
                 <data android:mimeType="application/pdf" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".reader.PdfRenderService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":pdf_render" />
         <provider
             android:name=".documents.PrivateDocumentsProvider"
             android:authorities="${applicationId}.documents"

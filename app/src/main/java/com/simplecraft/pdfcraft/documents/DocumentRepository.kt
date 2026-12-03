@@ -59,7 +59,9 @@ internal class DocumentRepository(
     suspend fun page(query: DocumentQuery) = read { store.query(query) }
     suspend fun folderPage(parent: String, offset: Int) = read { store.folders(parent, PAGE_SIZE, offset) }
 
-    suspend fun import(uris: List<String>, origin: Origin, requestPersistence: Boolean): IntakeResult = withContext(io) {
+    suspend fun import(
+        uris: List<String>, origin: Origin, requestPersistence: Boolean, recordOpen: Boolean = true,
+    ): IntakeResult = withContext(io) {
         val unique = uris.distinct().take(MAX_PICKED)
         var first: String? = null
         var rejected = 0
@@ -73,7 +75,7 @@ internal class DocumentRepository(
                     val saved = if (requestPersistence) providers.persistRead(uri) else false
                     val grant = if (saved || uri in providers.persistedReads()) Grant.PERSISTED else Grant.TEMPORARY
                     if (grant == Grant.TEMPORARY) temporary++
-                    val opened = if (first == null) clock() else null
+                    val opened = if (recordOpen && first == null) clock() else null
                     store.upsert(document.copy(location = document.location.copy(grant = grant)), opened)
                 }
                 changed()
@@ -141,6 +143,18 @@ internal class DocumentRepository(
         }
         changed()
         IntakeResult(id, if (opened) null else "The PDF is unavailable. Select it again to restore access.")
+    }
+
+    suspend fun readerEntry(id: String): Result<Pair<DocumentRecord, List<Location>>?> = read {
+        store.find(id)?.let { it to store.alternatives(id).take(16) }
+    }
+
+    suspend fun recordReaderOpen(id: String, location: Location) = maintainIndex {
+        val current = store.find(id) ?: return@maintainIndex
+        val live = store.alternatives(id).firstOrNull { it.uri == location.uri && it.source == location.source }
+            ?: return@maintainIndex
+        store.upsert(current.copy(location = live.copy(availability = Availability.AVAILABLE)), clock())
+        changed()
     }
 
     suspend fun reviewGrants() = withContext(io) {

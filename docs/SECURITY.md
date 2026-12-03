@@ -9,3 +9,7 @@ Planned requirements, not implemented protections: treat PDFs and all imported f
 ## Stage 3A parser boundary
 
 The [PDF engine security assessment](PDF_ENGINE_SECURITY.md) covers parser advisories and update ownership, descriptor and bitmap validation, resource budgets, isolation, and output integrity requirements. The prototype uses generated fixtures with narrowly scoped access. Android runtime security checks are pending.
+
+## Stage 3B.1 reader isolation
+
+The parser runs inside a non-exported isolated process. Provider grants are checked in the app. The worker receives read-only descriptors and bounded shared-memory outputs. The reader does not persist or log passwords or document contents. Device validation of isolation, recovery and API behavior is pending. See [PDF engine security](PDF_ENGINE_SECURITY.md#stage-3b1-worker).

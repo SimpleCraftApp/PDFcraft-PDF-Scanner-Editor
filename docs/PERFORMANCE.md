@@ -47,3 +47,15 @@ The Stage 2B raw debug APK is 24,055,887 bytes, up 820,864 bytes (+3.53%) from S
 ## Stage 3A PDF engine measurements
 
 The [benchmark report](PDF_ENGINE_BENCHMARKS.md) records Windows raster latency, process memory, correctness, controlled structural saves, and measured Android APK and ELF sizes. Production APK byte sizes match Stage 2B. Android device performance is pending.
+
+## Stage 3B.1 reader footprint
+
+The reader uses SDK components and AIDL. A byte-weighted cache and bounded shared memory control app-owned raster memory. Native parser working memory and Android latency remain pending. See [architecture and budgets](PDF_RENDERING.md#render-priorities-tile-geometry-and-memory).
+
+| Local APK | Stage 2B / 3A bytes | Stage 3B.1 bytes | Growth |
+| --- | ---: | ---: | ---: |
+| Debug | 24,055,887 | 24,060,481 | 4,594 bytes, 0.0191% |
+| R8/resource-shrunk unsigned release | 2,321,348 | 2,403,360 | 82,012 bytes, 3.5329% |
+| Debug instrumentation | 46,676 | 150,436 | 103,760 bytes, 222.2984% |
+
+The release adds reader and IPC code. Its APK contains the same four AndroidX graphics-path native library entries and no benchmark PDFs. The debug and test APK signatures verify. The unsigned release passed static 16 KB ZIP alignment. These raw APK figures do not estimate installed size, Play download size or runtime support on a 16 KB system.

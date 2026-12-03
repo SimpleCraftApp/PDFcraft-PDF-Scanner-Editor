@@ -1,4 +1,4 @@
-"""Run the standalone lab APK on an explicitly selected Android test device."""
+"""Run the Stage 3A lab or instrumented PDFcraft build on an Android test device."""
 import argparse
 import hashlib
 import json
@@ -7,13 +7,14 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "work"
-PACKAGE = "com.simplecraft.pdfcraft.bench"
+LAB_PACKAGE = "com.simplecraft.pdfcraft.bench"
+APP_PACKAGE = "com.simplecraft.pdfcraft"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True, help="ADB serial for the test device")
-    parser.add_argument("--engine", required=True, choices=("platform", "pdfium"))
+    parser.add_argument("--engine", required=True, choices=("platform", "pdfium", "foundation"))
     parser.add_argument("--fixture", default="all")
     parser.add_argument("--runs", type=int, choices=range(1, 11), default=3)
     parser.add_argument("--quick", action="store_true")
@@ -38,9 +39,24 @@ def main():
     if not names:
         parser.error("use --include-large to stage the large fixture")
 
-    apk = ROOT / ("platform-debug.apk" if args.engine == "platform" else "pdfium-universal-debug.apk")
-    adb("install", "-r", str(apk))
-    adb("shell", "run-as", PACKAGE, "mkdir", "-p", "files/corpus")
+    if args.engine == "foundation":
+        package = APP_PACKAGE
+        apk = ROOT.parents[2] / "app" / "build" / "outputs" / "apk"
+        adb("install", "-r", str(apk / "debug" / "app-debug.apk"))
+        adb("install", "-r", str(apk / "androidTest" / "debug" / "app-debug-androidTest.apk"))
+        runner = (f"{package}.test/{package}.documents.DocumentAccessInstrumentation")
+        mode = ("-e", "suite", "reader-benchmark")
+        input_dir = "files/reader-test-corpus"
+        output_dir = "files/reader-test-results"
+    else:
+        package = LAB_PACKAGE
+        apk = ROOT / ("platform-debug.apk" if args.engine == "platform" else "pdfium-universal-debug.apk")
+        adb("install", "-r", str(apk))
+        runner = f"{package}/.Benchmark"
+        mode = ("-e", "engine", args.engine)
+        input_dir = "files/corpus"
+        output_dir = "files/results"
+    adb("shell", "run-as", package, "mkdir", "-p", input_dir)
     for name in names:
         if not name.replace("-", "").isalnum():
             raise ValueError("Unexpected fixture name")
@@ -49,16 +65,16 @@ def main():
             if hashlib.file_digest(stream, "sha256").hexdigest() != by_name[name]["sha256"]:
                 raise ValueError(f"Fixture has changed: {name}")
         with local.open("rb") as stream:
-            adb("shell", "-T", f"run-as {PACKAGE} tee files/corpus/{name}.pdf >/dev/null", stdin=stream)
+            adb("shell", "-T", f"run-as {package} tee {input_dir}/{name}.pdf >/dev/null", stdin=stream)
 
     results = ROOT / "results" / "android"
     results.mkdir(parents=True, exist_ok=True)
     samples = []
     for index in range(args.runs):
-        adb("shell", "am", "force-stop", PACKAGE)
-        response = adb("shell", "am", "instrument", "-w", "-e", "engine", args.engine, "-e", "fixture",
+        adb("shell", "am", "force-stop", package)
+        response = adb("shell", "am", "instrument", "-w", *mode, "-e", "fixture",
                        ",".join(names), "-e", "quick", str(args.quick).lower(), "-e", "capture",
-                       str(args.capture).lower(), f"{PACKAGE}/.Benchmark", timeout=600).decode("utf-8", "replace")
+                       str(args.capture).lower(), runner, timeout=600).decode("utf-8", "replace")
         prefix = "PDFCRAFT_LAB_JSON "
         line = next((line for line in response.splitlines() if line.startswith(prefix)), None)
         if line is None:
@@ -70,8 +86,11 @@ def main():
         for name, result in samples[-1]["fixtures"].items():
             if "first_render_ms" not in result:
                 continue
-            leaf = f"{args.engine}-{name}.png"
-            (results / leaf).write_bytes(adb("exec-out", "run-as", PACKAGE, "cat", f"files/results/{leaf}"))
+            captures = result.get("captures", [f"{args.engine}-{name}.png"])
+            for leaf in captures:
+                if leaf not in {f"{args.engine}-{name}.png", f"{args.engine}-{name}-p4.png"}:
+                    raise ValueError("Unexpected capture filename")
+                (results / leaf).write_bytes(adb("exec-out", "run-as", package, "cat", f"{output_dir}/{leaf}"))
     print(target)
 
 

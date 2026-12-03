@@ -10,7 +10,7 @@ Separate presentation from document and storage contracts, with boundaries for r
 
 Home uses the repository’s recent records. Files uses the same index for bounded list/grid pages and folder browsing. The document model can represent favourites, page count, thumbnail and security metadata. Stage 2A supplies only values available without a PDF engine or a document-organisation workflow.
 
-`ToolRegistry` defines stable IDs, categories, labels, icons and capabilities. The Tools catalogue generates its sections from this registry. Planned entries expose their status without opening placeholder screens. Open PDF selects a file with Android’s picker and opens document details.
+`ToolRegistry` defines stable IDs, categories, labels, icons and capabilities. The Tools catalogue generates its sections from this registry. Planned entries expose their status without opening placeholder screens. Open PDF selects a file with Android’s picker and opens the reader.
 
 Settings uses the existing private appearance store and displays the version generated from the Gradle build configuration. The appearance subpage and About section are live. New settings should join these sections or add a focused panel only when an implementation exists. The shared typography tokens provide the starting point for a future text setting. Save defaults, filename templates, viewer settings, scan and OCR preferences, and storage controls remain planned.
 
@@ -23,3 +23,7 @@ Stage 2B adds a versioned migration and a document-management service on the sam
 ## Stage 3A PDF engine boundary
 
 The [PDF engine architecture](PDF_ENGINE_ARCHITECTURE.md) proposes a replaceable reader session above the scoped storage layer. It defines descriptor ownership, non-seekable staging, bounded rendering, and a separate structure-editing contract. The evaluation builds are standalone and the app architecture is unchanged.
+
+## Stage 3B.1 reader
+
+An indexed PDF opens through the reader session. The existing provider layer validates and obtains a read-only asset before an isolated service parses and rasterises it. The shell consumes immutable reader states and a visible bitmap. The engine is independent of the UI and document index tables. See [PDF rendering](PDF_RENDERING.md).

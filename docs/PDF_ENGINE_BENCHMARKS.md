@@ -134,3 +134,18 @@ On a known Android test device with USB debugging, obtain the serial from `adb d
 ```
 
 Omit `--include-large` on constrained devices. Use `--fixture text-small --quick` for a smoke run. JSON/PNGs go to `tools/pdf-engine-evaluation/work/results/android`. Inspect `page_size_bytes`, SDK, build, timing and memory output. The harness captures native and Dalvik PSS and sampled allocated heaps. A full Android round should also add frame timing, independent tile images, storage disconnection and app-private cleanup verification. See [architecture gates](PDF_ENGINE_ARCHITECTURE.md).
+
+## Stage 3B.1 production path
+
+The existing benchmark driver adds `--engine foundation`. It installs the debug and test APKs on the selected test device, verifies the same corpus hashes, stages synthetic fixtures in app-private storage and runs PDFcraft through its isolated service. Compare platform and PDFium lab variants on the same device using the same corpus and output resolution.
+
+```powershell
+& $python "$lab\device_bench.py" --serial $deviceSerial --engine foundation --fixture text-small --quick --capture
+& $python "$lab\device_bench.py" --serial $deviceSerial --engine foundation --include-large --capture
+```
+
+JSON records SDK, fingerprint, ABI, page size, engine path, sample count, median, p95 and range. It measures binding plus open, first/repeated raster, random and sequential access, thumbnail, high-resolution and tile renders, close latency and app-process heap and PSS. Capture files can be compared against Poppler. For encrypted fixtures, unsuccessful password attempts precede the measured successful open. Other inputs are tested in a process-fresh run, with OS file cache unspecified.
+
+Production timings include IPC. Worker startup, parser time and transport are not observed in isolation. Use `adb shell dumpsys meminfo` on the isolated process during interactive testing for worker memory. The [device checks](TESTING.md#stage-3b1-reader-foundation) cover lifecycle, cancellation and worker recovery separately from the benchmark.
+
+**Android runtime evidence remains pending.** Local ADB listed no device and no emulator was installed. Stage 3A Windows PDFium results are not Android platform results. See [APK measurements](PERFORMANCE.md#stage-3b1-reader-footprint).

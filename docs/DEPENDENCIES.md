@@ -9,3 +9,7 @@ The foundation uses AGP 9.1.1, Kotlin Compose plugin 2.2.10, Compose BOM 2024.09
 ## Stage 3A engine candidates
 
 No production dependency was added. The standalone lab verifies pinned PDFium and QPDF release assets and local fixture fonts. The [licensing decision record](PDF_ENGINE_LICENSING.md) lists transitive notice, asset and proprietary distribution gates. See the [candidate matrix](PDF_ENGINE_EVALUATION.md) for compatibility and selection criteria.
+
+## Stage 3B.1 platform reader
+
+No new runtime dependency or PDF binary is packaged. AIDL generates access to a private service. Android's framework PDF parser and SharedMemory supply the decoding and transport. See [engine compatibility](PDF_RENDERING.md#engine-and-compatibility).

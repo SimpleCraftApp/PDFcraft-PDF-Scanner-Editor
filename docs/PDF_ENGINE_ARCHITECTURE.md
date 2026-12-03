@@ -47,3 +47,7 @@ Keep JNI signatures narrow and errors typed. Prevent C++ exceptions crossing JNI
 2. Add only storage/session/renderer and queue contracts needed by the approved backend. Prove descriptor success/failure, non-seekable staging, typed password/unsupported errors, memory-pressure behavior, visible tile scheduling and cancellation. Keep source files immutable.
 3. Verify accessibility, rendering at zoom, incidental actions policy, recovery after app/process restarts and compatibility on the agreed device matrix. Set device-specific latency and memory budgets from measurements.
 4. Scope structural operations and separately test a patched QPDF build on Android once those features are approved. Schedule text editing, permanent redaction, digital signatures, PDF/A and high-fidelity Office conversion as separate capability and security gates, backed by dedicated pipelines and potentially optional licensed components.
+
+## Stage 3B.1 implementation
+
+The platform-first path now has an implementation in PDFcraft. The PDF engine and document contracts are independent of Compose. The worker owns the framework renderer, and the main process owns reader state, indexed source access, shared-memory allocation and UI frames. One active reader owns an isolated binding. See [the implementation and its open gates](PDF_RENDERING.md).

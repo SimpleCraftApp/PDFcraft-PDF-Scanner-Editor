@@ -3,6 +3,7 @@ package com.simplecraft.pdfcraft.documents
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.AssetFileDescriptor
 import android.database.ContentObserver
 import android.database.Cursor
 import android.net.Uri
@@ -62,6 +63,23 @@ internal class AndroidDocumentProviders(private val context: Context) : Document
     override fun hasRead(uri: String): Boolean =
         context.checkUriPermission(contentUri(uri), Process.myPid(), Process.myUid(),
             android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
+
+    suspend fun readPdfAsset(
+        location: Location,
+        read: (AssetFileDescriptor, CancellationSignal) -> Unit,
+    ) = providerCall { signal ->
+        val uri = contentUri(location.uri)
+        if ((uri.authority == privateAuthority && location.origin != Origin.PRIVATE) ||
+            identity(uri, DocumentsContract.isDocumentUri(context, uri)) != location.id
+        ) throw SecurityException()
+        val asset = resolver.openAssetFileDescriptor(uri, "r", signal) ?: throw FileNotFoundException()
+        signal.setOnCancelListener { runCatching { asset.close() } }
+        try {
+            asset.use { read(it, signal) }
+        } finally {
+            signal.setOnCancelListener(null)
+        }
+    }
 
     override suspend fun inspect(uri: String, origin: Origin, verifyHeader: Boolean): DocumentRecord =
         providerCall { signal ->
