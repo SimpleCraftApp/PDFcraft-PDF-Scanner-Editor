@@ -46,3 +46,31 @@ The final local build passed all 26 unit tests and assembled the debug, unsigned
 ## Stage 3A PDF engine evaluation
 
 The production baseline reproduced with 26 passing unit tests, zero lint errors and nine existing warnings, plus both APKs. The separate Android lab APKs compiled with the platform and PDFium render paths. See [benchmark reproduction](PDF_ENGINE_BENCHMARKS.md) for local commands, corpus coverage, observed results and pending device validation.
+
+## Stage 3B.1 reader foundation
+
+```powershell
+.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --offline
+```
+
+Unit tests cover SDK/extension gating, dimension and overflow limits, tile boundaries, staging budgets, render priority and coalescing, cache eviction and manifest isolation. Instrumentation creates generated PDFs and exercises file and pipe staging, descriptor ownership, cancellation, repeated isolated opens, known pixels, invalid indexes, tile alignment, bitmap lifetime and basic reader session transitions.
+
+```powershell
+adb -s $deviceSerial install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s $deviceSerial install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s $deviceSerial shell am instrument -w com.simplecraft.pdfcraft.test/com.simplecraft.pdfcraft.documents.DocumentAccessInstrumentation
+adb -s $deviceSerial shell am instrument -w -e suite reader com.simplecraft.pdfcraft.test/com.simplecraft.pdfcraft.documents.DocumentAccessInstrumentation
+```
+
+Check for the success marker from each suite. The [benchmark script](PDF_ENGINE_BENCHMARKS.md#stage-3b1-production-path) adds fixture timing, visual captures and password qualification.
+
+| Device exercise | Expected outcome |
+| --- | --- |
+| Home picker, Files, Android Open with and Share with a read grant | Show real pages and add recent history only after parser success. Confirm file details and actions remain accessible. |
+| Change pages rapidly, rotate, background and return, back out and reopen | Visible page follows the current request. Saved page survives recreation where the grant survives. |
+| Use no password, a wrong password, then the known synthetic password | Enhanced paths handle retry. Classic provides a limitation. Password is requested again after a background reopen. |
+| Cancel pipe acquisition, revoke a grant, detach removable storage | Stream is bounded and incomplete files are removed. Show an accurate recovery path for access errors. |
+| Observe and stop only the isolated worker with authorised debugger tools on a test device | Host survives and presents retry. Retry creates a fresh instance. Verify app process termination/restoration separately. |
+| Evaluate API 29, API 30–34 below/at S Extensions 13, current ARM64, and 16 KB environments | Compare known rendering and rotated/mixed page geometry, cache memory, forms, annotations, large documents and malformed input. |
+
+Final local compilation and all three APK assemblies succeeded. All 37 unit tests passed. Android lint reported zero errors and nine existing warnings. No phone or emulator was available to run the instrumentation locally. Device fidelity, SDK extension behavior, real provider revocation and worker termination remain qualification gates.

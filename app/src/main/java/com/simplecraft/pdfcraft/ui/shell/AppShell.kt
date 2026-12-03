@@ -17,10 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.net.toUri
 import com.simplecraft.pdfcraft.documents.*
+import com.simplecraft.pdfcraft.reader.ReaderPage
 import com.simplecraft.pdfcraft.ui.theme.AppearanceStore
 import com.simplecraft.pdfcraft.ui.theme.DocumentSpacing
 import com.simplecraft.pdfcraft.ui.theme.LocalReducedMotion
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -33,12 +33,13 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val scope = rememberCoroutineScope()
     val repository = session.repository
     val intakeBusy by session.intakeBusy.collectAsState()
+    val readerState by session.reader.state.collectAsState()
+    var readerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var readerPage by rememberSaveable { mutableIntStateOf(0) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     var folders by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var selection by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     val currentFolder = folders.lastOrNull()
-    var checking by remember { mutableStateOf<String?>(null) }
-    var checkingJob by remember { mutableStateOf<Job?>(null) }
     val back = navigation.back()
     val folderBack = navigation.destination == Destination.FILES && navigation.panel == null && currentFolder != null
     val reducedMotion = LocalReducedMotion.current
@@ -51,29 +52,37 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
         }
     }
 
+    fun readDocument(id: String) {
+        if (readerId != id) readerPage = 0
+        details = null
+        session.reader.show(id, readerPage)
+        readerId = id
+    }
+
     fun deliver(result: IntakeResult) {
-        result.documentId?.let {
-            checkingJob?.cancel()
-            checking = null
-            details = it
-        }
+        result.documentId?.let(::readDocument)
         notify(result.message)
     }
 
     LaunchedEffect(session) { session.intake.collect(::deliver) }
+    LaunchedEffect(session, readerId, details) {
+        val id = readerId
+        if (id == null || details != null) session.reader.hide() else session.reader.show(id, readerPage)
+    }
 
     val navigateBack: () -> Unit = {
         when {
-            details != null -> {
-                checkingJob?.cancel()
-                details = null
+            details != null -> details = null
+            readerId != null -> {
+                session.reader.hide()
+                readerId = null
             }
             selection.isNotEmpty() -> selection = arrayListOf()
             folderBack -> folders = ArrayList(folders.dropLast(1))
             back != null -> route = back.route
         }
     }
-    PredictiveBackHandler(enabled = details != null || folderBack || back != null || selection.isNotEmpty()) { events ->
+    PredictiveBackHandler(enabled = readerId != null || details != null || folderBack || back != null || selection.isNotEmpty()) { events ->
         try {
             events.collect { backProgress = it.progress }
             navigateBack()
@@ -131,15 +140,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
             notify("The Android folder picker is unavailable.")
         }
     }
-    val openRecord: (String) -> Unit = { id ->
-        checkingJob?.cancel()
-        details = id
-        checking = id
-        checkingJob = scope.launch {
-            try { notify(repository.open(id).message) }
-            finally { if (checking == id) checking = null }
-        }
-    }
+    val openRecord: (String) -> Unit = ::readDocument
     val refresh: () -> Unit = {
         val folder = currentFolder
         scope.launch {
@@ -166,9 +167,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = useNavigationRail(maxWidth.value, maxHeight.value)
-        val showNav = details == null && navigation.panel?.showsNavigation != false
+        val showNav = readerId == null && details == null && navigation.panel?.showsNavigation != false
         val select: (Destination) -> Unit = { selection = arrayListOf(); route = navigation.select(it).route }
-        val search: (() -> Unit)? = if (details == null && navigation.panel == null &&
+        val search: (() -> Unit)? = if (readerId == null && details == null && navigation.panel == null &&
             (navigation.destination == Destination.HOME || navigation.destination == Destination.FILES)
         ) {
             { route = navigation.open(Panel.SEARCH).route }
@@ -186,12 +187,15 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 }
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Toolbar(
-                        title = (if (details != null) "Document details" else navigation.panel?.title) ?: if (navigation.destination == Destination.HOME) {
-                            "PDFcraft"
-                        } else navigation.destination.label,
-                        up = if (details != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
+                        title = when {
+                            details != null -> "Document details"
+                            readerId != null -> readerState.name ?: "PDF reader"
+                            else -> navigation.panel?.title ?: if (navigation.destination == Destination.HOME) "PDFcraft"
+                            else navigation.destination.label
+                        },
+                        up = if (readerId != null || details != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
                         search = search,
-                        wordmark = details == null && navigation.destination == Destination.HOME,
+                        wordmark = readerId == null && details == null && navigation.destination == Destination.HOME,
                     )
                     if (intakeBusy) {
                         Row(
@@ -206,8 +210,18 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                         alpha = backContentAlpha(backProgress, reducedMotion, ValueAnimator.areAnimatorsEnabled())
                     }) {
                         val currentDetails = details
+                        val currentReader = readerId
                         if (currentDetails != null) {
-                            key(currentDetails) { DetailsPage(currentDetails, session, checking == currentDetails, openPdf, management) }
+                            key(currentDetails) { DetailsPage(currentDetails, session, openPdf, management) }
+                        } else if (currentReader != null) {
+                            key(currentReader) {
+                                ReaderPage(readerState, session.reader,
+                                    onPage = { readerPage = it; session.reader.setPage(it) },
+                                    onClose = navigateBack,
+                                    onDetails = { session.reader.hide(); details = currentReader },
+                                    onChoose = openPdf,
+                                )
+                            }
                         } else {
                             val key = if (navigation.panel == Panel.SEARCH) Destination.FILES.route else navigation.route
                             holder.SaveableStateProvider(key) {

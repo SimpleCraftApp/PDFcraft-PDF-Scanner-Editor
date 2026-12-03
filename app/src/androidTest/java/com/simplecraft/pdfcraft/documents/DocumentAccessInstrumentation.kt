@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.FileProvider
+import com.simplecraft.pdfcraft.reader.ReaderDeviceChecks
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.UUID
@@ -16,21 +17,36 @@ import java.util.UUID
  * and a uniquely named directory under the target application's private document storage.
  */
 class DocumentAccessInstrumentation : Instrumentation() {
+    private var arguments = Bundle()
+
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
+        if (arguments != null) this.arguments = arguments
         start()
     }
 
     override fun onStart() {
         val results = Bundle()
         val code = try {
-            checkDatabase()
-            checkManagementMigration()
-            checkIncomingAndPrivateProvider()
-            results.putString("stream", "\nStage 2A checks passed: SQLite persistence, search and sorting, alias deletion, intent and PDF intake.\n")
+            when (arguments.getString("suite")) {
+                "reader-benchmark" -> {
+                    val evidence = runBlocking { ReaderDeviceChecks(targetContext).benchmark(arguments) }
+                    results.putString("stream", "\nPDFCRAFT_LAB_JSON $evidence\n")
+                }
+                "reader" -> {
+                    runBlocking { ReaderDeviceChecks(targetContext).verify() }
+                    results.putString("stream", "\nReader checks passed.\n")
+                }
+                else -> {
+                    checkDatabase()
+                    checkManagementMigration()
+                    checkIncomingAndPrivateProvider()
+                    results.putString("stream", "\nDocument access and management checks passed.\n")
+                }
+            }
             Activity.RESULT_OK
         } catch (failure: Throwable) {
-            results.putString("stream", "\nStage 2A integration checks failed: ${failure.stackTraceToString()}\n")
+            results.putString("stream", "\nPDFcraft instrumentation failed: ${failure.stackTraceToString()}\n")
             Activity.RESULT_CANCELED
         }
         finish(code, results)

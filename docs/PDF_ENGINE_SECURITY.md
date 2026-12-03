@@ -29,3 +29,7 @@ Upstream reported multiple PDFium use-after-free fixes in the June 2026 Chromium
 ## Evidence and maintenance gate
 
 The lab evaluates narrow JNI render calls, safe fixture staging, bounded input and bitmap size, serialization, repeated close, sampled progressive pause, wrong-password handling and one truncation case. Host data showed stable sampled post-close memory. There are no Android crash, fuzz coverage, hostile-input throughput, Android isolation or live 16 KB results. Keep escalation paths for upstream advisories, pin and review the security fix, rebuild all supported ABIs, rerun accuracy and preservation checks, sign and replace artifacts, and remove unsupported versions. A maintained, patchable delivery process and representative runtime checks are prerequisites to a bundled engine.
+
+## Stage 3B.1 worker
+
+The manifest declares a non-exported isolated worker. Binder receives read-only descriptors, bounded raster inputs and anonymous shared-memory handles. Worker watchdogs terminate only the isolated process for parser and raster stalls. The app can rebind after a typed failure, and revisions and viewport generations prevent stale display. PDFcraft calls only display and geometry operations and does not dispatch embedded actions, JavaScript, links, attachments or form submissions. Device renderer behavior and security patches remain operating-system dependencies. See [reader security and ownership](PDF_RENDERING.md#worker-and-bitmap-ownership).
