@@ -1,0 +1,124 @@
+[
+  {
+    "file": "text-small.pdf",
+    "pages": 1,
+    "bytes": 22924,
+    "sha256": "c1f5f29841453aceda91abdf33ff1d3384dd0fc1232d8c9efcd8a39e0386f0ca",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "Latin text",
+      "embedded Bitstream Vera subset",
+      "outline",
+      "search anchor"
+    ]
+  },
+  {
+    "file": "text-long.pdf",
+    "pages": 1000,
+    "bytes": 846051,
+    "sha256": "2a6d6e47cac7812eab9045a584b83a923b43027a68676ff89ec4d9686d1dacad",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "two text columns",
+      "embedded Bitstream Vera",
+      "outline",
+      "repeated anchors"
+    ]
+  },
+  {
+    "file": "multilingual.pdf",
+    "pages": 1,
+    "bytes": 42916,
+    "sha256": "7228674b8f7792f546d89c6dfb1cc3c4c29a6b0dee17456c759d90c1d6d6ddca",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "Latin",
+      "combining marks",
+      "CJK",
+      "embedded Noto CJK",
+      "embedded Noto Hebrew, positioned RTL in logical order"
+    ]
+  },
+  {
+    "file": "vector-mixed.pdf",
+    "pages": 4,
+    "bytes": 39365,
+    "sha256": "18803d513dc9d3a2e9cce43d9d2800d2ab9bb1ce4f50bfd70a870c5c7c0a8a1e",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "clipping",
+      "transparency",
+      "beziers",
+      "mixed dimensions",
+      "page rotation"
+    ]
+  },
+  {
+    "file": "forms-annotations.pdf",
+    "pages": 2,
+    "bytes": 6245,
+    "sha256": "c2bec1632a93b7b77274900b3f6969ef2493fa92e37ed6bc0361120aa9828b1c",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "AcroForm widgets and appearance",
+      "sticky annotations",
+      "URL fixture"
+    ]
+  },
+  {
+    "file": "images-scan.pdf",
+    "pages": 9,
+    "bytes": 32192359,
+    "sha256": "1066cf62a634e40076a134a1dd3cabd18ef66e5976ed9cc7f54676651cc5ba2d",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "synthetic scan 1800x2400",
+      "embedded JPEG images",
+      "no OCR layer"
+    ]
+  },
+  {
+    "file": "large-images.pdf",
+    "pages": 33,
+    "bytes": 217689904,
+    "sha256": "5ed5da5a79b2ec4e619ddbb9a6eb2c05330cb3f1c70bb6aeced108db8d38dc39",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "synthetic scan 2200x3000",
+      "embedded JPEG images",
+      "no OCR layer"
+    ]
+  },
+  {
+    "file": "oversize-page.pdf",
+    "pages": 1,
+    "bytes": 1602,
+    "sha256": "b629a28e903ef483c499c6ac2598dd7546b626eb304dd3f6ebf3c71a1267a4d1",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "9000x12000 pt",
+      "safe aspect-fit and bounded tiles"
+    ]
+  },
+  {
+    "file": "encrypted.pdf",
+    "pages": 1,
+    "bytes": 24039,
+    "sha256": "7dd7684274dd04768de212ae57492cd8e75b024266be1144c3bbb93144739b81",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "AES-256",
+      "known synthetic password; ciphertext varies per generation"
+    ]
+  },
+  {
+    "file": "truncated.pdf",
+    "pages": null,
+    "bytes": 7641,
+    "sha256": "85d5797534ffbbc00f3275dc47f171ade8bc36b173e2f0e7124aa3cf44e3a432",
+    "origin": "Synthetic PDFcraft Stage 3A fixture",
+    "features": [
+      "ordinary truncation of the synthetic text sample"
+    ]
+  }
+]

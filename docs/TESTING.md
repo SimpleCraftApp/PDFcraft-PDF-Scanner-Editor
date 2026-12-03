@@ -42,3 +42,7 @@ Use the same offline Gradle and instrumentation commands as Stage 2A. On Android
 No Android device or emulator was available for Stage 2B. The instrumentation APK compiled. Provider mutations, migration at runtime, and UI and accessibility checks remain pending on device.
 
 The final local build passed all 26 unit tests and assembled the debug, unsigned release and instrumentation APKs. Debug lint reported zero errors and nine existing dependency and launcher warnings. APK inspection confirmed the existing AndroidX signature receiver permission as the sole requested permission.
+
+## Stage 3A PDF engine evaluation
+
+The production baseline reproduced with 26 passing unit tests, zero lint errors and nine existing warnings, plus both APKs. The separate Android lab APKs compiled with the platform and PDFium render paths. See [benchmark reproduction](PDF_ENGINE_BENCHMARKS.md) for local commands, corpus coverage, observed results and pending device validation.

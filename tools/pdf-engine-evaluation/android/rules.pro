@@ -1,0 +1,2 @@
+-keep class com.simplecraft.pdfcraft.bench.Benchmark { *; }
+-keepclasseswithmembernames class * { native <methods>; }

@@ -1,0 +1,720 @@
+{
+  "cold_process_pdfium": [
+    {
+      "load_ms": 1.5329,
+      "init_ms": 1.3847,
+      "before": {
+        "rss": 35172352,
+        "peak_rss": 35172352,
+        "private_bytes": 25018368
+      },
+      "initialized": {
+        "rss": 36454400,
+        "peak_rss": 36454400,
+        "private_bytes": 25354240
+      }
+    },
+    {
+      "load_ms": 1.3081,
+      "init_ms": 1.4128,
+      "before": {
+        "rss": 35184640,
+        "peak_rss": 35184640,
+        "private_bytes": 25088000
+      },
+      "initialized": {
+        "rss": 36376576,
+        "peak_rss": 36376576,
+        "private_bytes": 25423872
+      }
+    },
+    {
+      "load_ms": 1.6683,
+      "init_ms": 1.7322,
+      "before": {
+        "rss": 35147776,
+        "peak_rss": 35147776,
+        "private_bytes": 25022464
+      },
+      "initialized": {
+        "rss": 36290560,
+        "peak_rss": 36290560,
+        "private_bytes": 25219072
+      }
+    },
+    {
+      "load_ms": 1.2074,
+      "init_ms": 1.312,
+      "before": {
+        "rss": 35143680,
+        "peak_rss": 35143680,
+        "private_bytes": 25063424
+      },
+      "initialized": {
+        "rss": 36270080,
+        "peak_rss": 36270080,
+        "private_bytes": 25268224
+      }
+    },
+    {
+      "load_ms": 1.0955,
+      "init_ms": 1.3063,
+      "before": {
+        "rss": 35274752,
+        "peak_rss": 35274752,
+        "private_bytes": 25165824
+      },
+      "initialized": {
+        "rss": 36470784,
+        "peak_rss": 36470784,
+        "private_bytes": 25501696
+      }
+    },
+    {
+      "load_ms": 1.1239,
+      "init_ms": 1.4724,
+      "before": {
+        "rss": 35131392,
+        "peak_rss": 35131392,
+        "private_bytes": 25026560
+      },
+      "initialized": {
+        "rss": 36413440,
+        "peak_rss": 36413440,
+        "private_bytes": 25362432
+      }
+    },
+    {
+      "load_ms": 1.0774,
+      "init_ms": 1.2404,
+      "before": {
+        "rss": 35172352,
+        "peak_rss": 35172352,
+        "private_bytes": 24981504
+      },
+      "initialized": {
+        "rss": 36319232,
+        "peak_rss": 36319232,
+        "private_bytes": 25182208
+      }
+    }
+  ],
+  "cold_dll_load": {
+    "samples": 7,
+    "min_ms": 1.077,
+    "median_ms": 1.207,
+    "p95_ms": 1.668,
+    "max_ms": 1.668
+  },
+  "cold_library_init": {
+    "samples": 7,
+    "min_ms": 1.24,
+    "median_ms": 1.385,
+    "p95_ms": 1.732,
+    "max_ms": 1.732
+  },
+  "pdfium": {
+    "timings": {
+      "text-small:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 9.927,
+        "median_ms": 9.927,
+        "p95_ms": 9.927,
+        "max_ms": 9.927
+      },
+      "text-small:reopen": {
+        "samples": 12,
+        "min_ms": 0.251,
+        "median_ms": 0.279,
+        "p95_ms": 0.424,
+        "max_ms": 0.424
+      },
+      "text-small:display_same_page": {
+        "samples": 20,
+        "min_ms": 0.382,
+        "median_ms": 0.419,
+        "p95_ms": 0.458,
+        "max_ms": 0.747
+      },
+      "text-small:thumbnail_same_page": {
+        "samples": 20,
+        "min_ms": 0.027,
+        "median_ms": 0.027,
+        "p95_ms": 0.086,
+        "max_ms": 0.202
+      },
+      "text-small:high_res_same_page": {
+        "samples": 20,
+        "min_ms": 1.408,
+        "median_ms": 1.452,
+        "p95_ms": 1.599,
+        "max_ms": 1.862
+      },
+      "text-small:tile": {
+        "samples": 20,
+        "min_ms": 0.115,
+        "median_ms": 0.12,
+        "p95_ms": 0.168,
+        "max_ms": 0.174
+      },
+      "text-long:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 3.166,
+        "median_ms": 3.166,
+        "p95_ms": 3.166,
+        "max_ms": 3.166
+      },
+      "text-long:reopen": {
+        "samples": 12,
+        "min_ms": 0.553,
+        "median_ms": 0.576,
+        "p95_ms": 0.726,
+        "max_ms": 0.726
+      },
+      "text-long:display_same_page": {
+        "samples": 20,
+        "min_ms": 0.861,
+        "median_ms": 0.916,
+        "p95_ms": 0.975,
+        "max_ms": 1.187
+      },
+      "text-long:thumbnail_same_page": {
+        "samples": 20,
+        "min_ms": 0.296,
+        "median_ms": 0.297,
+        "p95_ms": 0.304,
+        "max_ms": 0.442
+      },
+      "text-long:high_res_same_page": {
+        "samples": 20,
+        "min_ms": 2.37,
+        "median_ms": 2.423,
+        "p95_ms": 2.598,
+        "max_ms": 2.833
+      },
+      "text-long:tile": {
+        "samples": 20,
+        "min_ms": 0.458,
+        "median_ms": 0.467,
+        "p95_ms": 0.532,
+        "max_ms": 0.535
+      },
+      "text-long:random_open_render_close": {
+        "samples": 24,
+        "min_ms": 0.969,
+        "median_ms": 1.003,
+        "p95_ms": 3.171,
+        "max_ms": 4.525
+      },
+      "text-long:sequential_open_render_close": {
+        "samples": 40,
+        "min_ms": 0.943,
+        "median_ms": 0.968,
+        "p95_ms": 1.013,
+        "max_ms": 1.016,
+        "pages_per_second": 1028.45
+      },
+      "text-long:synthetic_viewport_latest_only": {
+        "samples": 24,
+        "min_ms": 0.952,
+        "median_ms": 0.993,
+        "p95_ms": 1.087,
+        "max_ms": 1.107
+      },
+      "images-scan:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 34.053,
+        "median_ms": 34.053,
+        "p95_ms": 34.053,
+        "max_ms": 34.053
+      },
+      "images-scan:reopen": {
+        "samples": 12,
+        "min_ms": 0.264,
+        "median_ms": 0.308,
+        "p95_ms": 0.668,
+        "max_ms": 0.668
+      },
+      "images-scan:display_same_page": {
+        "samples": 20,
+        "min_ms": 8.368,
+        "median_ms": 8.588,
+        "p95_ms": 8.837,
+        "max_ms": 28.38
+      },
+      "images-scan:thumbnail_same_page": {
+        "samples": 20,
+        "min_ms": 3.028,
+        "median_ms": 3.043,
+        "p95_ms": 3.09,
+        "max_ms": 3.13
+      },
+      "images-scan:high_res_same_page": {
+        "samples": 20,
+        "min_ms": 14.915,
+        "median_ms": 15.041,
+        "p95_ms": 15.196,
+        "max_ms": 15.487
+      },
+      "images-scan:tile": {
+        "samples": 20,
+        "min_ms": 3.017,
+        "median_ms": 3.06,
+        "p95_ms": 3.098,
+        "max_ms": 3.16
+      },
+      "images-scan:random_open_render_close": {
+        "samples": 24,
+        "min_ms": 27.558,
+        "median_ms": 28.332,
+        "p95_ms": 28.941,
+        "max_ms": 28.981
+      },
+      "images-scan:sequential_open_render_close": {
+        "samples": 9,
+        "min_ms": 27.511,
+        "median_ms": 27.576,
+        "p95_ms": 27.863,
+        "max_ms": 27.863,
+        "pages_per_second": 36.2
+      },
+      "vector-mixed:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 6.885,
+        "median_ms": 6.885,
+        "p95_ms": 6.885,
+        "max_ms": 6.885
+      },
+      "vector-mixed:reopen": {
+        "samples": 12,
+        "min_ms": 0.242,
+        "median_ms": 0.254,
+        "p95_ms": 0.544,
+        "max_ms": 0.544
+      },
+      "vector-mixed:display_same_page": {
+        "samples": 20,
+        "min_ms": 3.037,
+        "median_ms": 3.081,
+        "p95_ms": 3.157,
+        "max_ms": 3.252
+      },
+      "vector-mixed:thumbnail_same_page": {
+        "samples": 20,
+        "min_ms": 0.814,
+        "median_ms": 0.821,
+        "p95_ms": 0.869,
+        "max_ms": 0.989
+      },
+      "vector-mixed:high_res_same_page": {
+        "samples": 20,
+        "min_ms": 6.576,
+        "median_ms": 6.663,
+        "p95_ms": 7.465,
+        "max_ms": 7.51
+      },
+      "vector-mixed:tile": {
+        "samples": 20,
+        "min_ms": 1.605,
+        "median_ms": 1.624,
+        "p95_ms": 1.67,
+        "max_ms": 1.741
+      },
+      "vector-mixed:random_open_render_close": {
+        "samples": 24,
+        "min_ms": 3.306,
+        "median_ms": 3.664,
+        "p95_ms": 4.691,
+        "max_ms": 4.782
+      },
+      "vector-mixed:sequential_open_render_close": {
+        "samples": 4,
+        "min_ms": 3.317,
+        "median_ms": 3.559,
+        "p95_ms": 4.455,
+        "max_ms": 4.455,
+        "pages_per_second": 268.63
+      },
+      "multilingual:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 2.993,
+        "median_ms": 2.993,
+        "p95_ms": 2.993,
+        "max_ms": 2.993
+      },
+      "multilingual:reopen": {
+        "samples": 12,
+        "min_ms": 0.254,
+        "median_ms": 0.261,
+        "p95_ms": 0.432,
+        "max_ms": 0.432
+      },
+      "forms-annotations:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 2.674,
+        "median_ms": 2.674,
+        "p95_ms": 2.674,
+        "max_ms": 2.674
+      },
+      "forms-annotations:reopen": {
+        "samples": 12,
+        "min_ms": 0.246,
+        "median_ms": 0.256,
+        "p95_ms": 0.394,
+        "max_ms": 0.394
+      },
+      "oversize-page:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 1.52,
+        "median_ms": 1.52,
+        "p95_ms": 1.52,
+        "max_ms": 1.52
+      },
+      "oversize-page:reopen": {
+        "samples": 12,
+        "min_ms": 0.232,
+        "median_ms": 0.244,
+        "p95_ms": 0.347,
+        "max_ms": 0.347
+      },
+      "encrypted:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 6.305,
+        "median_ms": 6.305,
+        "p95_ms": 6.305,
+        "max_ms": 6.305
+      },
+      "encrypted:reopen": {
+        "samples": 12,
+        "min_ms": 3.815,
+        "median_ms": 3.893,
+        "p95_ms": 4.149,
+        "max_ms": 4.149
+      },
+      "large-images:first_seen_open_and_render": {
+        "samples": 1,
+        "min_ms": 47.118,
+        "median_ms": 47.118,
+        "p95_ms": 47.118,
+        "max_ms": 47.118
+      },
+      "large-images:reopen": {
+        "samples": 12,
+        "min_ms": 0.263,
+        "median_ms": 0.278,
+        "p95_ms": 0.562,
+        "max_ms": 0.562
+      },
+      "large-images:display_same_page": {
+        "samples": 20,
+        "min_ms": 11.425,
+        "median_ms": 11.492,
+        "p95_ms": 12.008,
+        "max_ms": 44.37
+      },
+      "large-images:thumbnail_same_page": {
+        "samples": 20,
+        "min_ms": 4.079,
+        "median_ms": 4.121,
+        "p95_ms": 4.189,
+        "max_ms": 4.196
+      },
+      "large-images:high_res_same_page": {
+        "samples": 20,
+        "min_ms": 18.659,
+        "median_ms": 18.773,
+        "p95_ms": 18.955,
+        "max_ms": 19.24
+      },
+      "large-images:tile": {
+        "samples": 20,
+        "min_ms": 4.109,
+        "median_ms": 4.152,
+        "p95_ms": 4.197,
+        "max_ms": 4.207
+      },
+      "large-images:random_open_render_close": {
+        "samples": 24,
+        "min_ms": 43.587,
+        "median_ms": 44.801,
+        "p95_ms": 45.791,
+        "max_ms": 45.974
+      },
+      "large-images:sequential_open_render_close": {
+        "samples": 33,
+        "min_ms": 43.74,
+        "median_ms": 44.71,
+        "p95_ms": 45.86,
+        "max_ms": 46.686,
+        "pages_per_second": 22.35
+      }
+    },
+    "memory": {
+      "initialized": {
+        "rss": 37339136,
+        "peak_rss": 37339136,
+        "private_bytes": 25444352
+      },
+      "text-small:opened": {
+        "rss": 38469632,
+        "peak_rss": 44290048,
+        "private_bytes": 25444352
+      },
+      "text-small:post_render": {
+        "rss": 45338624,
+        "peak_rss": 53919744,
+        "private_bytes": 32309248
+      },
+      "text-long:opened": {
+        "rss": 43347968,
+        "peak_rss": 53919744,
+        "private_bytes": 30212096
+      },
+      "text-long:post_render": {
+        "rss": 45568000,
+        "peak_rss": 58540032,
+        "private_bytes": 32391168
+      },
+      "images-scan:opened": {
+        "rss": 43892736,
+        "peak_rss": 70070272,
+        "private_bytes": 31010816
+      },
+      "images-scan:post_render": {
+        "rss": 48574464,
+        "peak_rss": 85172224,
+        "private_bytes": 35176448
+      },
+      "vector-mixed:opened": {
+        "rss": 43819008,
+        "peak_rss": 98758656,
+        "private_bytes": 30392320
+      },
+      "vector-mixed:post_render": {
+        "rss": 46313472,
+        "peak_rss": 98758656,
+        "private_bytes": 32862208
+      },
+      "large-images:opened": {
+        "rss": 44228608,
+        "peak_rss": 98758656,
+        "private_bytes": 30666752
+      },
+      "large-images:post_render": {
+        "rss": 52006912,
+        "peak_rss": 98758656,
+        "private_bytes": 38457344
+      },
+      "pre_stress": {
+        "rss": 48443392,
+        "peak_rss": 292876288,
+        "private_bytes": 31965184
+      },
+      "after_each_20_closes": [
+        {
+          "rss": 48553984,
+          "peak_rss": 292876288,
+          "private_bytes": 32129024
+        },
+        {
+          "rss": 48553984,
+          "peak_rss": 292876288,
+          "private_bytes": 32129024
+        },
+        {
+          "rss": 48566272,
+          "peak_rss": 292876288,
+          "private_bytes": 32129024
+        },
+        {
+          "rss": 48566272,
+          "peak_rss": 292876288,
+          "private_bytes": 32129024
+        },
+        {
+          "rss": 48566272,
+          "peak_rss": 292876288,
+          "private_bytes": 32129024
+        }
+      ],
+      "engine_closed": {
+        "rss": 47841280,
+        "peak_rss": 292876288,
+        "private_bytes": 30969856
+      }
+    },
+    "correctness": {
+      "text-small:tile_exact": true,
+      "text-long:tile_exact": false,
+      "superseded_queued_pages_skipped": 72,
+      "images-scan:tile_exact": true,
+      "vector-mixed:tile_exact": false,
+      "progressive_pause": {
+        "status": 1,
+        "callbacks": 1,
+        "discarded": true
+      },
+      "large-images:tile_exact": true,
+      "text-small": {
+        "text": "Small text reference\r\nPortable document benchmark — café, Ångström, naïve.\r\nANCHOR PDFcraft benchmark\r\noffice affinity: Latin sequence / ffi / fi",
+        "matches": 1,
+        "first_match_rect": [
+          40.11,
+          650.39,
+          100.68,
+          639.82
+        ]
+      },
+      "multilingual": {
+        "text": "Unicode and reading order\r\nLATIN café Ångström | e | office affinity\r\n中文文本 渲染測試 日本語\r\nHebrew below is stored in logical character order.\r\nשלום עולם",
+        "matches": 0,
+        "first_match_rect": null
+      },
+      "long_search": {
+        "pages": 1000,
+        "matches": 70000,
+        "elapsed_ms": 427.404
+      },
+      "encrypted:rejected": true,
+      "encrypted:message": "PDFium open failed (4): encrypted.pdf",
+      "truncated:rejected": true,
+      "truncated:message": "PDFium open failed (3): truncated.pdf",
+      "pdfium_edit_copy": {
+        "add": {
+          "pages": 2,
+          "form_fields": 2,
+          "page1_annotations": 3
+        },
+        "move-existing": {
+          "pages": 2,
+          "form_fields": 2,
+          "page1_annotations": 3
+        },
+        "remove-existing": {
+          "pages": 2,
+          "form_fields": 2,
+          "page1_annotations": 3
+        }
+      }
+    },
+    "visual": {
+      "version": "pdftoppm version 26.11.0",
+      "samples": {
+        "text-small-p1": {
+          "width": 791,
+          "height": 1024,
+          "mean_channel_absolute_error": 0.948,
+          "fraction_pixels_channel_delta_gt_16": 0.00973,
+          "poppler_cli_ms": 67.803
+        },
+        "multilingual-p1": {
+          "width": 791,
+          "height": 1024,
+          "mean_channel_absolute_error": 0.905,
+          "fraction_pixels_channel_delta_gt_16": 0.009568,
+          "poppler_cli_ms": 63.083
+        },
+        "vector-mixed-p1": {
+          "width": 791,
+          "height": 1024,
+          "mean_channel_absolute_error": 1.903,
+          "fraction_pixels_channel_delta_gt_16": 0.043444,
+          "poppler_cli_ms": 110.784
+        },
+        "vector-mixed-p4": {
+          "width": 791,
+          "height": 1024,
+          "mean_channel_absolute_error": 1.43,
+          "fraction_pixels_channel_delta_gt_16": 0.035571,
+          "poppler_cli_ms": 111.234
+        },
+        "images-scan-p1": {
+          "width": 791,
+          "height": 1024,
+          "mean_channel_absolute_error": 13.799,
+          "fraction_pixels_channel_delta_gt_16": 0.34822,
+          "poppler_cli_ms": 191.023
+        },
+        "forms-annotations-p1": {
+          "width": 791,
+          "height": 1024,
+          "mean_channel_absolute_error": 0.634,
+          "fraction_pixels_channel_delta_gt_16": 0.006535,
+          "poppler_cli_ms": 59.922
+        },
+        "encrypted-p1": {
+          "width": 791,
+          "height": 1024,
+          "mean_channel_absolute_error": 0.948,
+          "fraction_pixels_channel_delta_gt_16": 0.00973,
+          "poppler_cli_ms": 73.131
+        }
+      },
+      "cli_end_to_end_mixed_fixtures": {
+        "samples": 7,
+        "min_ms": 59.922,
+        "median_ms": 73.131,
+        "p95_ms": 191.023,
+        "max_ms": 191.023
+      }
+    }
+  },
+  "qpdf": {
+    "engine": "qpdf version 12.4.2",
+    "exe_bytes": 19456,
+    "adjacent_dlls": {
+      "concrt140.dll": 374200,
+      "msvcp140.dll": 643512,
+      "msvcp140_1.dll": 35768,
+      "msvcp140_2.dll": 274872,
+      "msvcp140_atomic_wait.dll": 57792,
+      "msvcp140_codecvt_ids.dll": 31160,
+      "qpdf30.dll": 7448064,
+      "vcruntime140.dll": 178616,
+      "vcruntime140_1.dll": 50112
+    },
+    "reorder_annotation_counts": [
+      3,
+      3
+    ],
+    "reorder_form_values": {
+      "field_1": "Field-1",
+      "field_2": "Field-2"
+    },
+    "reorder_widgets": [
+      [
+        "field_2"
+      ],
+      [
+        "field_1"
+      ]
+    ],
+    "split_pages": 4,
+    "rotate_degrees": 90,
+    "wrong_password_exit": 2,
+    "truncated_exit": 2,
+    "optimization": {
+      "before": 846051,
+      "after": 490310
+    },
+    "check_median_p95": {
+      "samples": 12,
+      "min_ms": 12.148,
+      "median_ms": 12.421,
+      "p95_ms": 13.024,
+      "max_ms": 13.024
+    }
+  },
+  "source_hashes_preserved": {
+    "encrypted.pdf": "7dd7684274dd04768de212ae57492cd8e75b024266be1144c3bbb93144739b81",
+    "forms-annotations.pdf": "c2bec1632a93b7b77274900b3f6969ef2493fa92e37ed6bc0361120aa9828b1c",
+    "images-scan.pdf": "1066cf62a634e40076a134a1dd3cabd18ef66e5976ed9cc7f54676651cc5ba2d",
+    "large-images.pdf": "5ed5da5a79b2ec4e619ddbb9a6eb2c05330cb3f1c70bb6aeced108db8d38dc39",
+    "multilingual.pdf": "7228674b8f7792f546d89c6dfb1cc3c4c29a6b0dee17456c759d90c1d6d6ddca",
+    "oversize-page.pdf": "b629a28e903ef483c499c6ac2598dd7546b626eb304dd3f6ebf3c71a1267a4d1",
+    "text-long.pdf": "2a6d6e47cac7812eab9045a584b83a923b43027a68676ff89ec4d9686d1dacad",
+    "text-small.pdf": "c1f5f29841453aceda91abdf33ff1d3384dd0fc1232d8c9efcd8a39e0386f0ca",
+    "truncated.pdf": "85d5797534ffbbc00f3275dc47f171ade8bc36b173e2f0e7124aa3cf44e3a432",
+    "vector-mixed.pdf": "18803d513dc9d3a2e9cce43d9d2800d2ab9bb1ce4f50bfd70a870c5c7c0a8a1e"
+  }
+}
