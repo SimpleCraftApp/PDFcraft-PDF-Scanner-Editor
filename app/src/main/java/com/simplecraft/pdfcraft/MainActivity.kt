@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        documents.stop()
+        documents.stop(retainReader = isChangingConfigurations)
         super.onStop()
     }
 

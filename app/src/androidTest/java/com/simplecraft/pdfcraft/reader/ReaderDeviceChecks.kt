@@ -54,6 +54,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
                 check((changed as? PdfException)?.failure == PdfFailure.SOURCE_CHANGED)
             }
             verifyReaderSession(file)
+            verifyReadingMigration()
             check(file.readBytes().contentEquals(bytes))
         } finally { file.delete() }
     }
@@ -160,23 +161,60 @@ internal class ReaderDeviceChecks(private val context: Context) {
                 try {
                     reader.foreground(true)
                     reader.show(id, 0)
-                    reader.sizeChanged(768, 768)
                     withTimeout(45_000) {
-                        reader.state.filterIsInstance<ReaderState.Ready>().first { it.page == 0 && it.bitmap != null }
-                        reader.setPage(1)
-                        reader.setPage(0)
-                        reader.setPage(1)
-                        val shown = reader.state.filterIsInstance<ReaderState.Ready>().first { it.page == 1 && it.bitmap != null }
-                        check(shown.bitmap?.getPixel(200, 200) == Color.BLUE)
+                        reader.state.filterIsInstance<ReaderState.Ready>().first()
+                        reader.request(ViewportDemand(0, previewEdge = 768))
+                        reader.rasters.first { 0 in it.previews }
+                        val tile = RenderRegion.tile(PageGeometry(640, 480), 1024, 0, 0)
+                        reader.request(ViewportDemand(1, thumbnails = listOf(0)))
+                        reader.request(ViewportDemand(0))
+                        reader.request(ViewportDemand(1, previewEdge = 768, tiles = listOf(tile), thumbnails = listOf(1)))
+                        val shown = reader.rasters.first { 1 in it.previews && tile in it.tiles && 1 in it.thumbnails }
+                        val bitmap = checkNotNull(shown.previews[1])
+                        check(bitmap.getPixel(200, 200) == Color.BLUE && 0 !in shown.previews)
+                        reader.request(ViewportDemand(1, previewEdge = 768))
+                        reader.rasters.first { it.thumbnails.isEmpty() }
+                        val saved = ReadingPosition(1, .25f, ReadingMode.VERTICAL, PageFit.WIDTH)
+                        reader.readingPosition(saved)
+                        reader.rasters.first { 1 in it.previews }
                         reader.trimMemory()
-                        check(shown.bitmap?.isRecycled == false)
+                        check(!bitmap.isRecycled)
                         reader.hide()
                         reader.state.first { it == ReaderState.Closed }
+                        while (repository.readingPosition(id) != saved) kotlinx.coroutines.delay(20)
+                        reader.show(id, 0)
+                        val restored = reader.state.filterIsInstance<ReaderState.Ready>().first()
+                        check(restored.position == saved)
+                        reader.hide()
+                        reader.state.first { it == ReaderState.Closed }
+                        store.clearHistory(id)
+                        check(repository.readingPosition(id) == null)
                     }
                 } finally { lifetime.cancelAndJoin() }
             }
         } finally { context.deleteDatabase(database) }
         Unit
+    }
+
+    private fun verifyReadingMigration() {
+        val db = "reader-migration-${UUID.randomUUID()}.db"
+        try {
+            SqliteDocumentStore(context, db).use { store ->
+                val old = store.writableDatabase
+                old.execSQL("INSERT INTO documents (id, name, search_name, mime, opened, favourite) VALUES ('fixture', 'Test.pdf', 'test.pdf', 'application/pdf', 10, 1)")
+                old.execSQL("DROP TABLE reading_positions")
+                old.version = 2
+            }
+            SqliteDocumentStore(context, db).use { store ->
+                val position = ReadingPosition(7, .375f, ReadingMode.HORIZONTAL, PageFit.WIDTH)
+                store.saveReadingPosition("fixture", position, 100)
+                check(store.readingPosition("fixture") == position)
+                store.saveReadingPosition("fixture", ReadingPosition(0), 50)
+                check(store.readingPosition("fixture") == position)
+                store.clearHistory(null)
+                check(store.readingPosition("fixture") == null)
+            }
+        } finally { context.deleteDatabase(db) }
     }
 
     suspend fun benchmark(args: Bundle): JSONObject {
@@ -308,7 +346,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
     private fun elapsed(start: Long) = (SystemClock.elapsedRealtimeNanos() - start) / 1e6
 
     private companion object {
-        val knownFixtures = setOf("text-small", "text-long", "multilingual", "vector-mixed", "images-scan",
+        val knownFixtures = setOf("text-small", "text-medium", "text-long", "multilingual", "vector-mixed", "images-scan",
             "large-images", "oversize-page", "forms-annotations", "encrypted", "truncated")
     }
 }

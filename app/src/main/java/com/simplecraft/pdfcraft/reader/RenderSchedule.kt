@@ -1,9 +1,5 @@
 package com.simplecraft.pdfcraft.reader
 
-internal data class Viewport(val page: Int, val width: Int = 0, val height: Int = 0, val generation: Long = 0) {
-    val measured: Boolean get() = width in 1..MAX_OUTPUT_EDGE && height in 1..MAX_OUTPUT_EDGE
-}
-
 internal data class RenderKey(val revision: Long, val page: Int, val region: RenderRegion)
 internal data class RenderRequest(val key: RenderKey, val generation: Long, val priority: RenderPriority)
 

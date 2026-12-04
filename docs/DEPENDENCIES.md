@@ -13,3 +13,7 @@ No production dependency was added. The standalone lab verifies pinned PDFium an
 ## Stage 3B.1 platform reader
 
 No new runtime dependency or PDF binary is packaged. AIDL generates access to a private service. Android's framework PDF parser and SharedMemory supply the decoding and transport. See [engine compatibility](PDF_RENDERING.md#engine-and-compatibility).
+
+## Stage 3B.2
+
+The reader uses existing Compose foundation, the platform renderer and the existing SQLite index. No new library, native reader binary or permission is required.

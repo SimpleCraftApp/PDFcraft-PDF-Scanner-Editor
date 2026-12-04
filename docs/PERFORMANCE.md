@@ -59,3 +59,13 @@ The reader uses SDK components and AIDL. A byte-weighted cache and bounded share
 | Debug instrumentation | 46,676 | 150,436 | 103,760 bytes, 222.2984% |
 
 The release adds reader and IPC code. Its APK contains the same four AndroidX graphics-path native library entries and no benchmark PDFs. The debug and test APK signatures verify. The unsigned release passed static 16 KB ZIP alignment. These raw APK figures do not estimate installed size, Play download size or runtime support on a 16 KB system.
+
+## Stage 3B.2 reader footprint
+
+| Local APK | Stage 3B.1 bytes | Stage 3B.2 bytes | Growth |
+| --- | ---: | ---: | ---: |
+| Signed debug | 24,060,481 | 25,103,578 | 1,043,097 bytes, 4.3353% |
+| Optimised unsigned release | 2,403,360 | 2,580,152 | 176,792 bytes, 7.3560% |
+| Instrumentation | 150,436 | 157,700 | 7,264 bytes, 4.8286% |
+
+The viewport, controls, gestures and saved reader state add Android code and one vector resource. Package inspection found the same four AndroidX graphics-path library entries, the same permission and isolated rendering service, and no packaged fixture PDFs. Release DEX is 2,344,308 bytes before ZIP compression. R8 and resource shrinking remain enabled. These are local APK sizes. Device-specific download size, memory and frame timing remain unmeasured.

@@ -52,8 +52,8 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
         }
     }
 
-    fun stop() {
-        reader.foreground(false)
+    fun stop(retainReader: Boolean = false) {
+        if (!retainReader) reader.foreground(false)
         active?.cancel()
         active = null
         repository.cancelDiscovery()

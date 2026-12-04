@@ -31,6 +31,8 @@ def main():
     corpus = ROOT / "corpus"
     manifest = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
     by_name = {entry["file"][:-4]: entry for entry in manifest}
+    if args.engine != "foundation":
+        by_name.pop("text-medium", None)
     names = list(by_name) if args.fixture == "all" else [args.fixture]
     if not set(names) <= set(by_name):
         parser.error("fixture must be present in the generated corpus")

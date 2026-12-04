@@ -1,10 +1,8 @@
 package com.simplecraft.pdfcraft.reader
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,9 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -36,14 +31,18 @@ import com.simplecraft.pdfcraft.ui.theme.DocumentSpacing
 internal fun ReaderPage(
     state: ReaderState,
     session: ReaderSession,
-    onPage: (Int) -> Unit,
     onClose: () -> Unit,
     onDetails: () -> Unit,
+    onShare: () -> Unit,
     onChoose: () -> Unit,
 ) {
+    if (state is ReaderState.Ready) {
+        PremiumReader(state, session, onClose, onDetails, onShare, onChoose)
+        return
+    }
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { session.sizeChanged(it.width, it.height) },
-            contentAlignment = Alignment.Center) {
+        ReaderHeader(state.name ?: "PDF reader", onClose)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             when (state) {
                 ReaderState.Closed, ReaderState.Closing -> CircularProgressIndicator()
                 is ReaderState.Opening -> {
@@ -60,54 +59,9 @@ internal fun ReaderPage(
                 }
                 is ReaderState.Locked -> PasswordDialog(state.retry, session::submitPassword, onClose)
                 is ReaderState.Failed -> ReaderFailure(state.reason, session::retry, onChoose)
-                is ReaderState.Ready -> when {
-                    state.bitmap != null -> {
-                        val bitmap = remember(state.bitmap) { state.bitmap.asImageBitmap() }
-                        Image(bitmap, "PDF page ${state.page + 1} of ${state.count}", Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Fit)
-                    }
-                    state.pageFailure != null -> ReaderFailure(state.pageFailure, { onPage(state.page) }, onChoose)
-                    else -> CircularProgressIndicator()
-                }
+                is ReaderState.Ready -> Unit
             }
         }
-        if (state is ReaderState.Ready) {
-            ReaderControls(state, onPage)
-            if (!state.capabilities.enhancedAppearances) {
-                Text("This Android version may omit some form values or annotations.",
-                    Modifier.padding(horizontal = DocumentSpacing.screen),
-                    style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        if (state !is ReaderState.Locked) {
-            TextButton(onClick = onDetails, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Document details") }
-        }
-    }
-}
-
-@Composable
-private fun ReaderControls(state: ReaderState.Ready, onPage: (Int) -> Unit) {
-    var jumping by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { onPage(state.page - 1) }, enabled = state.page > 0) { Text("Previous") }
-        TextButton(onClick = { jumping = true }) { Text("${state.page + 1} of ${state.count}") }
-        TextButton(onClick = { onPage(state.page + 1) }, enabled = state.page + 1 < state.count) { Text("Next") }
-    }
-    if (jumping) {
-        var text by remember { mutableStateOf((state.page + 1).toString()) }
-        val page = text.toIntOrNull()?.takeIf { it in 1..state.count }
-        fun submit() { if (page != null) { jumping = false; onPage(page - 1) } }
-        AlertDialog(onDismissRequest = { jumping = false }, title = { Text("Go to page") },
-            text = {
-                OutlinedTextField(text, { value ->
-                    if (value.length <= state.count.toString().length && value.all(Char::isDigit)) text = value
-                }, label = { Text("Page number") }, singleLine = true, isError = text.isNotEmpty() && page == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { submit() }))
-            },
-            confirmButton = { TextButton(onClick = ::submit, enabled = page != null) { Text("Go") } },
-            dismissButton = { TextButton(onClick = { jumping = false }) { Text("Cancel") } })
     }
 }
 
@@ -136,7 +90,7 @@ private fun PasswordDialog(retry: Boolean, onPassword: (String) -> Unit, onClose
 }
 
 @Composable
-private fun ReaderFailure(failure: PdfFailure, retry: () -> Unit, choose: () -> Unit) {
+internal fun ReaderFailure(failure: PdfFailure, retry: () -> Unit, choose: () -> Unit) {
     val message = when (failure) {
         PdfFailure.ACCESS_REVOKED -> "PDF access expired. Choose the file again to restore access."
         PdfFailure.SOURCE_CHANGED -> "The PDF changed while it was open. Reopen it to see the current file."

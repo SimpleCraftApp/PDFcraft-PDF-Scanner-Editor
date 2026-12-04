@@ -149,3 +149,17 @@ JSON records SDK, fingerprint, ABI, page size, engine path, sample count, median
 Production timings include IPC. Worker startup, parser time and transport are not observed in isolation. Use `adb shell dumpsys meminfo` on the isolated process during interactive testing for worker memory. The [device checks](TESTING.md#stage-3b1-reader-foundation) cover lifecycle, cancellation and worker recovery separately from the benchmark.
 
 **Android runtime evidence remains pending.** Local ADB listed no device and no emulator was installed. Stage 3A Windows PDFium results are not Android platform results. See [APK measurements](PERFORMANCE.md#stage-3b1-reader-footprint).
+
+## Stage 3B.2 viewport workloads
+
+Generate the 100-page workload along with the existing synthetic corpus, including the optional 217 MB scan. The Windows and standalone lab observations above remain historical evidence.
+
+```powershell
+& $python "$lab\make_corpus.py" --medium --large
+& $python "$lab\device_bench.py" --serial $deviceSerial --engine foundation --fixture text-medium --capture
+& $python "$lab\device_bench.py" --serial $deviceSerial --engine foundation --include-large --capture
+```
+
+The instrumented engine workload measures raster and transport end to end. Use a test build and ADB to validate behavior, then profile frame timing separately on a locally signed release-equivalent build. Collect `adb shell dumpsys gfxinfo com.simplecraft.pdfcraft reset` before each set and `adb shell dumpsys gfxinfo com.simplecraft.pdfcraft framestats` after. Use Android Studio System Trace for UI, Binder and worker time where available. Repeat a fixed scroll, zoom, thumbnail jump and close sequence for the 100-page, 1,000-page, scan and mixed geometry fixtures. Record display refresh rate, device, Android version, build, engine, sample count and warm-up. Capture app and isolated-worker memory before opening, during a zoomed scan and after close. Compare tile composites with independent full-page references at equivalent scale.
+
+The local generator produced the 102,357-byte `text-medium.pdf`, and pypdf independently verified its 100 pages. No Android frame timing, latency, cache hit rate, peak memory or visual screenshot measurements are available for Stage 3B.2. The device matrix remains open.

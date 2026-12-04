@@ -35,7 +35,6 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val intakeBusy by session.intakeBusy.collectAsState()
     val readerState by session.reader.state.collectAsState()
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
-    var readerPage by rememberSaveable { mutableIntStateOf(0) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     var folders by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var selection by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
@@ -53,9 +52,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     }
 
     fun readDocument(id: String) {
-        if (readerId != id) readerPage = 0
         details = null
-        session.reader.show(id, readerPage)
+        session.reader.show(id, 0)
         readerId = id
     }
 
@@ -67,7 +65,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     LaunchedEffect(session) { session.intake.collect(::deliver) }
     LaunchedEffect(session, readerId, details) {
         val id = readerId
-        if (id == null || details != null) session.reader.hide() else session.reader.show(id, readerPage)
+        if (id == null || details != null) session.reader.hide() else session.reader.show(id, 0)
     }
 
     val navigateBack: () -> Unit = {
@@ -186,7 +184,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                     VerticalDivider(color = colors.outlineVariant)
                 }
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Toolbar(
+                    if (readerId == null || details != null) Toolbar(
                         title = when {
                             details != null -> "Document details"
                             readerId != null -> readerState.name ?: "PDF reader"
@@ -216,9 +214,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                         } else if (currentReader != null) {
                             key(currentReader) {
                                 ReaderPage(readerState, session.reader,
-                                    onPage = { readerPage = it; session.reader.setPage(it) },
                                     onClose = navigateBack,
                                     onDetails = { session.reader.hide(); details = currentReader },
+                                    onShare = { management.share(currentReader) },
                                     onChoose = openPdf,
                                 )
                             }
