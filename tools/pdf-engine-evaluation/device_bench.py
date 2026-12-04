@@ -19,10 +19,13 @@ def main():
     parser.add_argument("--runs", type=int, choices=range(1, 11), default=3)
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--advanced-text", action="store_true", help="measure isolated text APIs on the foundation build")
     parser.add_argument("--include-large", action="store_true", help="copy the optional >100 MB fixture")
     parser.add_argument("--adb", default=str(Path(os.environ.get("ANDROID_HOME", "")) / "platform-tools" / "adb")
                         if os.environ.get("ANDROID_HOME") else "adb")
     args = parser.parse_args()
+    if args.advanced_text and args.engine != "foundation":
+        parser.error("--advanced-text requires --engine foundation")
 
     def adb(*command, stdin=None, timeout=180):
         return subprocess.run((args.adb, "-s", args.serial, *command), stdin=stdin,
@@ -33,6 +36,9 @@ def main():
     by_name = {entry["file"][:-4]: entry for entry in manifest}
     if args.engine != "foundation":
         by_name.pop("text-medium", None)
+        by_name.pop("text-extended", None)
+    elif args.advanced_text and (corpus / "advanced-text.json").is_file():
+        by_name["advanced-text"] = json.loads((corpus / "advanced-text.json").read_text(encoding="utf-8"))
     names = list(by_name) if args.fixture == "all" else [args.fixture]
     if not set(names) <= set(by_name):
         parser.error("fixture must be present in the generated corpus")
@@ -47,7 +53,7 @@ def main():
         adb("install", "-r", str(apk / "debug" / "app-debug.apk"))
         adb("install", "-r", str(apk / "androidTest" / "debug" / "app-debug-androidTest.apk"))
         runner = (f"{package}.test/{package}.documents.DocumentAccessInstrumentation")
-        mode = ("-e", "suite", "reader-benchmark")
+        mode = ("-e", "suite", "reader-benchmark", "-e", "advanced-text", str(args.advanced_text).lower())
         input_dir = "files/reader-test-corpus"
         output_dir = "files/reader-test-results"
     else:
@@ -82,7 +88,8 @@ def main():
         if line is None:
             raise RuntimeError(f"Run {index + 1} did not produce a benchmark result: {response}")
         samples.append(json.loads(line[len(prefix):]))
-    target = results / f"{args.engine}-{args.fixture}.json"
+    suffix = "-text" if args.advanced_text else ""
+    target = results / f"{args.engine}-{args.fixture}{suffix}.json"
     target.write_text(json.dumps({"fixture_manifest": [by_name[name] for name in names], "runs": samples}, indent=2) + "\n", encoding="utf-8")
     if args.capture:
         for name, result in samples[-1]["fixtures"].items():

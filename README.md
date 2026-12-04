@@ -2,7 +2,7 @@
 
 PDFcraft is SimpleCraft’s planned premium, lightweight, offline-first Android PDF scanner, reader, editor and document manager. Our goal is powerful, approachable document work with privacy and no mandatory account.
 
-**Status: Stage 3B.2 tiled PDF reader.** Select PDFs and folders with Android’s picker, then browse, search and organise the index with favourites, collections and tags. Files supports batch operations where a provider grants access. Use [document management](docs/DOCUMENT_MANAGEMENT.md) for safeguards and provider limits. The reader opens PDF pages with tiled zoom and thumbnail navigation. Device qualification is pending, and editing remains planned.
+**Status: Stage 3B.3 advanced PDF reader.** Select PDFs and folders with Android’s picker, then browse, search and organise the index with favourites, collections and tags. Files supports batch operations where a provider grants access. The reader offers tiled zoom and personal bookmarks on all supported versions. Enhanced Android renderers add document search, text selection, plain-text export, links and offline read aloud. Android device qualification and PDF editing remain open. [Document management](docs/DOCUMENT_MANAGEMENT.md) · [Advanced reader](docs/PDF_ADVANCED_READER.md)
 
 Planned capabilities include reading, true text and image editing, scanning, multilingual OCR and searchable PDFs, page organisation, compression, image and Office conversion, annotation, forms and signatures, encryption, redaction, comparison, repair, validation, PDF/A, document management, vault, batch processing, automated workflows, version history, accessibility, localisation and appearance customisation.
 
@@ -16,7 +16,7 @@ Build locally with JDK 17 or later, Android SDK 36 and `./gradlew :app:testDebug
 
 Made by **SimpleCraft**.
 
-The [Stage 3A engine evaluation](docs/PDF_ENGINE_EVALUATION.md) documents an isolated Windows benchmark and Android builds. It proposes a platform-first reader, with engine approval and Android runtime validation pending.
+The Stage 3A engine evaluation documents the Windows and Android lab builds. Stage 3B.3 retains the Android system engine and records the latest PDFium fallback evidence separately. [Engine evaluation](docs/PDF_ENGINE_EVALUATION.md)
 
 See the [PDF rendering foundation](docs/PDF_RENDERING.md) for reader capabilities, isolation, compatibility and device qualification.
 

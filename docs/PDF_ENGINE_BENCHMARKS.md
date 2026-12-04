@@ -163,3 +163,35 @@ Generate the 100-page workload along with the existing synthetic corpus, includi
 The instrumented engine workload measures raster and transport end to end. Use a test build and ADB to validate behavior, then profile frame timing separately on a locally signed release-equivalent build. Collect `adb shell dumpsys gfxinfo com.simplecraft.pdfcraft reset` before each set and `adb shell dumpsys gfxinfo com.simplecraft.pdfcraft framestats` after. Use Android Studio System Trace for UI, Binder and worker time where available. Repeat a fixed scroll, zoom, thumbnail jump and close sequence for the 100-page, 1,000-page, scan and mixed geometry fixtures. Record display refresh rate, device, Android version, build, engine, sample count and warm-up. Capture app and isolated-worker memory before opening, during a zoomed scan and after close. Compare tile composites with independent full-page references at equivalent scale.
 
 The local generator produced the 102,357-byte `text-medium.pdf`, and pypdf independently verified its 100 pages. No Android frame timing, latency, cache hit rate, peak memory or visual screenshot measurements are available for Stage 3B.2. The device matrix remains open.
+
+## Stage 3B.3 text and navigation
+
+The pinned PDFium 160.0.8193.0 Windows x64 lab ran synthetic embedded-font fixtures with pypdf as a second extraction reference. These samples test Unicode mapping and simple reading order. They are insufficient to qualify text shaping or bidirectional layout across real PDFs. [Machine-readable results](../tools/pdf-engine-evaluation/evidence/stage-3b3-text-fidelity-windows.json)
+
+| Controlled probe | Windows PDFium result |
+| --- | --- |
+| English, Hindi/Devanagari, Bengali, Meitei Mayek, Chinese, Japanese and Korean | Each simple sample returned the intended Unicode and one exact native search hit. |
+| Arabic and Hebrew fixture in logical drawing order | PDFium and pypdf returned reversed runs and the intended native query had zero matches. The Stage 3A Hebrew fixture with explicitly positioned glyphs extracted in logical order. |
+| Decomposed acute, precomposed accent and embedded ligature | Vera lacks U+0301 and pypdf reports a null for that glyph, while PDFium emits only e. The embedded Noto control preserves e + U+0301 and both engines preserve precomposed é. PDFium changes the embedded ﬃ to ffi, and the original ligature query had no native hit. |
+| Mixed font sizes, columns, table, RTL and superscript/subscript | Text returns with reordered columns, interleaved table cells, RTL reordering and separated superscript. Layout and semantics cannot be reconstructed from these results alone. |
+| Rotated content in a cropped page with Rotate 90 | PDFium's own projection maps the match to display rectangle (330, 640, 462, 662) in a 1,024 × 775 raster. The rectangle contains 865 dark pixels. Platform/PDFium alignment remains unverified. |
+| Outline and links | Native outline API returned root page 1 and child page 15. The fixture's internal link targets page 15 and the external link returns its HTTPS URI. Both were inspected without launching them. |
+| AcroForm | The existing fixture's value Field-1 is absent in page text. With a minimal form context and its dedicated drawing pass, 235 raster pixels change. Forms without appearance data, scripting and XFA remain unqualified. |
+
+One Windows process ran each dense-text workload once. Times include combined PDFium page loading, extraction and search, excluding document open and app IPC. The fixtures repeat the same query and contain no user documents.
+
+| Pages | PDFium confirmed matches | Time to first match | Combined extraction and search |
+| ---: | ---: | ---: | ---: |
+| 100 | 7,000 | 1.297 ms | 49.368 ms |
+| 1,000 | 70,000 | 1.193 ms | 491.591 ms |
+| 5,000 | 350,000 | 1.246 ms | 2,408.490 ms |
+
+```powershell
+& $python "$lab\make_corpus.py" --medium --large --extended-text
+& $python "$lab\text_fidelity.py" --scale
+& $python "$lab\device_bench.py" --serial $deviceSerial --engine foundation --fixture advanced-text --advanced-text --quick --capture
+& $python "$lab\device_bench.py" --serial $deviceSerial --engine foundation --fixture text-long --advanced-text
+& $python "$lab\device_bench.py" --serial $deviceSerial --engine foundation --fixture text-extended --advanced-text --quick --runs 1
+```
+
+The device driver records first chunk, first match, full scan and chunked extraction times where the first page has usable text. Use the other Stage 3B.2 fixtures for scans or sparse and mixed pages. The Windows fixture evidence does not measure Android scheduling, cache consumption or renderer recovery. Android search navigation, selection responsiveness, TTS startup, cancellation, first visible page, frame pacing and peak app/worker memory require the device exercise. [Device checks](TESTING.md#stage-3b3-advanced-reading)

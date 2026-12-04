@@ -18,4 +18,8 @@ internal interface DocumentStore {
     fun query(query: DocumentQuery): DocumentPage
     fun readingPosition(id: String): ReadingPosition? = null
     fun saveReadingPosition(id: String, position: ReadingPosition, time: Long) = Unit
+    fun bookmarks(id: String): List<ReadingBookmark> = emptyList()
+    fun addBookmark(id: String, page: Int, fraction: Float, label: String, time: Long): Boolean = false
+    fun nameBookmark(id: String, bookmark: Long, label: String) = Unit
+    fun deleteBookmarks(id: String, ids: Set<Long>) = Unit
 }

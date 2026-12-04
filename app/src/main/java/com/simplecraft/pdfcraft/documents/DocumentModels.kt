@@ -89,6 +89,7 @@ internal const val RECENTLY_ADDED_MILLIS = 30L * 24 * 60 * 60 * 1000
 internal data class DocumentPage(val records: List<DocumentRecord>, val total: Int, val knownBytes: Long = 0, val knownSizes: Int = 0)
 internal data class DirectoryPage(val folders: List<FolderRecord>, val total: Int)
 internal data class IntakeResult(val documentId: String? = null, val message: String? = null)
+internal data class ReadingBookmark(val id: Long, val page: Int, val fraction: Float, val label: String, val created: Long)
 internal data class DiscoveryStatus(val running: Boolean = false, val message: String? = null)
 
 internal fun stableKey(vararg parts: String): String = MessageDigest.getInstance("SHA-256").run {

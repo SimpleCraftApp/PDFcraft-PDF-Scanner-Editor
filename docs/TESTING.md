@@ -88,3 +88,21 @@ Use the [corpus driver](PDF_ENGINE_BENCHMARKS.md#stage-3b2-viewport-workloads) o
 - Use light, dark, AMOLED and custom accent. Toggle Night reading and share the original. Test large text, TalkBack, keyboard, right-to-left paging, orientation preferences and fullscreen recovery.
 
 Local Kotlin compilation passed, all 43 unit tests passed and lint reported zero errors and five existing dependency and launcher-resource warnings. The signed debug, optimised unsigned release, and instrumentation APKs were generated. Debug and instrumentation signatures and static release ZIP alignment verified. No Android device or emulator was available locally. The runtime benchmark and device instrumentation remain pending.
+
+## Stage 3B.3 advanced reading
+
+The Windows build passed Kotlin and AIDL compilation, all 53 unit tests, debug lint with zero errors and five existing warnings, and all three APK assemblies. The host suite covers Unicode search spans, query modes, cancellation, bounded hit retention, rotated placement, URI validation and offline voice filtering. The reader instrumentation includes real framework extraction, match geometry, selection and classic gating through the isolated worker, plus bookmark migration, rename transfer and history independence. The APK compiled. ADB found no authorised device and the emulator executable was unavailable, so Android instrumentation, visuals and timing remain pending.
+
+Install the signed debug and instrumentation APKs and run both instrumentation suites with the commands in [Stage 3B.1 reader foundation](#stage-3b1-reader-foundation). On each device record model, ABI, Android build, S extension and page size. Include API 29, APIs 30–34 on both sides of S extension 13, API 35+, current ARM64, low memory and a 16 KB environment. Run the [text and raster benchmark](PDF_ENGINE_BENCHMARKS.md#stage-3b3-text-and-navigation) on the same synthetic corpus.
+
+| Exercise | Expected outcome |
+| --- | --- |
+| Search while scrolling and zooming, replace and stop a query, and close or reopen the PDF | First results arrive before completion. Only current revision results survive. Partial results are labeled. Raster interaction remains responsive. |
+| Long-press, drag both handles, copy, share and use Select all on known text | Text and visible selection agree. Compare UTF-8 exports with fixture text. Check rotated, cropped, multilingual, mixed-size and scanned pages. |
+| Navigate between search matches, bookmarks and internal links in each reading mode | Active highlight stays in view. Return to previous location restores the previous position. Restart after adding a bookmark and clear recents to test persistence. |
+| Cancel a multi-page export, revoke access and stop the isolated worker with the test debugger | Original PDF stays intact. Staged files are cleaned up, stale results disappear and a fresh worker can reopen the PDF. |
+| Use the link sheet with HTTPS, file, content and intent scheme examples | Only the displayed, confirmed eligible web URL opens. The launched intent has no file grants or document actions. |
+| Use TalkBack, large font, keyboard and RTL on canvas and plain-text view | Controls can be found and activated. Search and page position are announced. Visual alignment and text order match the underlying renderer when available. |
+| Switch airplane mode on and test installed, missing and uninstalled voices. Interrupt audio, background and close | Installed offline speech succeeds. Unavailable voices report a state. Focus loss or background pauses and close stops playback. |
+
+Capture actual APK screenshots in each theme and on mixed-page, search, selection and bookmark screens. Use System Trace or frame stats for responsiveness during search. Sample app and worker memory at open, during search, after cache trim and after close. Record selection, navigation, cancellation and TTS latency separately from isolated benchmark calls.

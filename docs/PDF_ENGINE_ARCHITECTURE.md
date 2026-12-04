@@ -55,3 +55,7 @@ The platform-first path now has an implementation in PDFcraft. The PDF engine an
 ## Stage 3B.2 scheduling
 
 The Compose viewport publishes bounded demand by document revision and viewport generation. A single session prioritises visible previews, tiles, nearby and thumbnail requests against the existing remote engine. Reader settings and SQLite position checkpoints are independent of the parser and source lease. See [viewport architecture](PDF_READER.md#viewport-and-storage).
+
+## Stage 3B.3 text transport
+
+The document exposes an optional text-access contract. API 35 and S extension 13 adapters implement it inside the isolated worker. AIDL carries primitive page text chunks, selected spans, rectangles and links through the same serial session gate as rendering. Visible raster work takes priority over background text. Direct selection is issued without waiting for the background queue, and queued calls yield per page or chunk. A native call already in progress finishes or reaches the worker deadline before another can proceed. Generation and revision checks discard stale results. A capped page cache in the worker lets text and search reuse extraction. [Capability matrix and response caps](PDF_TEXT_INTERACTION.md)

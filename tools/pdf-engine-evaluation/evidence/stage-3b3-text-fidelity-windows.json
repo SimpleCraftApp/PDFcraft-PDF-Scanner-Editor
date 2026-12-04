@@ -1,0 +1,177 @@
+{
+  "samples": {
+    "english": {
+      "font_covers_input": true,
+      "expected": "English text anchor",
+      "pypdf": "English text anchor",
+      "pdfium": "English text anchor",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "hindi": {
+      "font_covers_input": true,
+      "expected": "हिन्दी पाठ नमूना",
+      "pypdf": "हिन्दी पाठ नमूना",
+      "pdfium": "हिन्दी पाठ नमूना",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "bengali": {
+      "font_covers_input": true,
+      "expected": "বাংলা পাঠ নমুনা",
+      "pypdf": "বাংলা পাঠ নমুনা",
+      "pdfium": "বাংলা পাঠ নমুনা",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "meetei_mayek": {
+      "font_covers_input": true,
+      "expected": "ꯃꯤꯇꯩ ꯂꯣꯟ",
+      "pypdf": "ꯃꯤꯇꯩ ꯂꯣꯟ",
+      "pdfium": "ꯃꯤꯇꯩ ꯂꯣꯟ",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "chinese": {
+      "font_covers_input": true,
+      "expected": "中文渲染測試",
+      "pypdf": "中文渲染測試",
+      "pdfium": "中文渲染測試",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "japanese": {
+      "font_covers_input": true,
+      "expected": "日本語のテキスト",
+      "pypdf": "日本語のテキスト",
+      "pdfium": "日本語のテキスト",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "korean": {
+      "font_covers_input": true,
+      "expected": "한국어 문서",
+      "pypdf": "한국어 문서",
+      "pdfium": "한국어 문서",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "arabic": {
+      "font_covers_input": true,
+      "expected": "العربية نص اختبار",
+      "pypdf": "رابتخا صن ةيبرعلا",
+      "pdfium": "رابتخا صن ةيبرعلا",
+      "exact": false,
+      "nfc_exact": false,
+      "native_search_hits": 0
+    },
+    "hebrew": {
+      "font_covers_input": true,
+      "expected": "שלום עולם",
+      "pypdf": "םלוע םולש",
+      "pdfium": "םלוע םולש",
+      "exact": false,
+      "nfc_exact": false,
+      "native_search_hits": 0
+    },
+    "combining_vera": {
+      "font_covers_input": false,
+      "expected": "é",
+      "pypdf": "e\u0000",
+      "pdfium": "e",
+      "exact": false,
+      "nfc_exact": false,
+      "native_search_hits": 0
+    },
+    "combining_embedded": {
+      "font_covers_input": true,
+      "expected": "é",
+      "pypdf": "é",
+      "pdfium": "é",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "precomposed": {
+      "font_covers_input": true,
+      "expected": "é",
+      "pypdf": "é",
+      "pdfium": "é",
+      "exact": true,
+      "nfc_exact": true,
+      "native_search_hits": 1
+    },
+    "ligature_embedded": {
+      "font_covers_input": true,
+      "expected": "oﬃce",
+      "pypdf": "oﬃce",
+      "pdfium": "office",
+      "exact": false,
+      "nfc_exact": false,
+      "native_search_hits": 0
+    }
+  },
+  "layout": "Right Two\r\nRight One\r\nRow 1\r\nLeft Two\r\nLeft One\r\nValue 1\r\nRow 2 Value 2\r\nH O x 2\r\n2\r\nEnglish םולש\r\nROTATED",
+  "rotated": {
+    "native_rect": [
+      475.16,
+      364.54,
+      490.26,
+      271.96
+    ],
+    "display_rect": [
+      330,
+      640,
+      462,
+      662
+    ],
+    "raster_size": [
+      1024,
+      775
+    ],
+    "dark_pixels": 865
+  },
+  "outline_pages": [
+    0,
+    14
+  ],
+  "links": {
+    "internal_page": 14,
+    "external_url": "https://example.org/reading"
+  },
+  "forms": {
+    "widget_value_in_pdf": "Field-1",
+    "widget_value_in_page_text": false,
+    "pixels_changed_by_form_draw": 235
+  },
+  "scaling": {
+    "text-medium": {
+      "pages": 100,
+      "matches": 7000,
+      "characters": 228400,
+      "first_match_ms": 1.297,
+      "combined_extraction_search_ms": 49.368
+    },
+    "text-long": {
+      "pages": 1000,
+      "matches": 70000,
+      "characters": 2284000,
+      "first_match_ms": 1.193,
+      "combined_extraction_search_ms": 491.591
+    },
+    "text-extended": {
+      "pages": 5000,
+      "matches": 350000,
+      "characters": 11420000,
+      "first_match_ms": 1.246,
+      "combined_extraction_search_ms": 2408.49
+    }
+  }
+}

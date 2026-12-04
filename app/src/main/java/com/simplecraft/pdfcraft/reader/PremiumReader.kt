@@ -46,8 +46,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +63,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.simplecraft.pdfcraft.R
 import com.simplecraft.pdfcraft.ui.theme.LocalReducedMotion
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -96,10 +99,18 @@ private fun ReaderIcon(icon: Int, label: String, onClick: () -> Unit, enabled: B
 @Composable
 internal fun PremiumReader(
     ready: ReaderState.Ready, session: ReaderSession, onClose: () -> Unit, onDetails: () -> Unit,
-    onShare: () -> Unit, onChoose: () -> Unit,
+    onShare: () -> Unit, onChoose: () -> Unit, onExport: (IntRange) -> Unit,
 ) {
     val raster by session.rasters.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val tools = remember(ready.revision, scope) { ReaderTextTools(session, scope, ready.count) }
+    var bookmarks by remember { mutableStateOf(false) }
+    var links by remember { mutableStateOf(false) }
+    var plainText by remember { mutableStateOf(false) }
+    var speech by remember { mutableStateOf<SpeechTarget?>(null) }
+    var returnTrail by remember { mutableStateOf(emptyList<ReadingPosition>()) }
+    var anchor by remember { mutableStateOf<ReadingPosition?>(null) }
     val reducedMotion = LocalReducedMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var preferences by remember { mutableStateOf(session.preferences.copy(mode = ready.position.mode, fit = ready.position.fit)) }
@@ -127,6 +138,8 @@ internal fun PremiumReader(
         if (page !in 0 until ready.count) return
         direction = if (page < current) -1 else 1
         animation?.cancel()
+        tools.clearSelection()
+        anchor = null
         zoom = ReaderZoom()
         current = page
         session.readingPosition(ReadingPosition(page, mode = preferences.mode, fit = preferences.fit))
@@ -139,10 +152,45 @@ internal fun PremiumReader(
         }
     }
 
-    val readerBack = fullscreen || !chrome || thumbnails || zoom.scale > 1f
+    fun navigate(page: Int, fraction: Float = 0f) {
+        if (page !in 0 until ready.count) return
+        move(page)
+        if (fraction > 0f) anchor = ReadingPosition(page, fraction, preferences.mode, preferences.fit).bounded(ready.count)
+    }
+
+    fun navigateTo(hit: DocumentHit) {
+        scope.launch {
+            val geometry = try { session.pageGeometry(hit.page) }
+            catch (e: CancellationException) { throw e }
+            catch (_: PdfException) { null }
+            if (tools.progress.hits.getOrNull(tools.activeMatch) != hit) return@launch
+            val top = hit.match.boxes.first().top
+            navigate(hit.page, if (geometry == null) 0f else (top / geometry.heightPoints - .1f).coerceAtLeast(0f))
+        }
+    }
+
+    fun follow(link: PdfLink) {
+        val landing = link.page ?: return
+        val previous = if (preferences.mode == ReadingMode.VERTICAL) {
+            val first = list.firstVisibleItemIndex
+            val size = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == first }?.size ?: 1
+            ReadingPosition(first, list.firstVisibleItemScrollOffset.toFloat() / size, preferences.mode, preferences.fit).bounded(ready.count)
+        } else ReadingPosition(current, mode = preferences.mode, fit = preferences.fit)
+        returnTrail = (returnTrail + previous).takeLast(16)
+        scope.launch {
+            val geometry = try { session.pageGeometry(landing) }
+            catch (e: CancellationException) { throw e }
+            catch (_: PdfException) { null }
+            navigate(landing, if (geometry == null || link.y == null) 0f else link.y / geometry.heightPoints)
+        }
+    }
+
+    val readerBack = fullscreen || !chrome || thumbnails || zoom.scale > 1f || tools.search || tools.selection != null
     BackHandler(enabled = readerBack && !settings && !jumping) {
         when {
             thumbnails -> thumbnails = false
+            tools.selection != null -> tools.clearSelection()
+            tools.search -> tools.closeSearch()
             fullscreen || !chrome -> { fullscreen = false; chrome = true }
             else -> { animation?.cancel(); zoom = ReaderZoom() }
         }
@@ -160,6 +208,14 @@ internal fun PremiumReader(
         ReaderWindow(preferences, fullscreen && !chrome, LocalConfiguration.current.smallestScreenWidthDp >= 600)
         Column(Modifier.fillMaxSize().focusable().onPreviewKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            if (event.isCtrlPressed && event.key == Key.F && ready.capabilities.textInteraction && chrome) {
+                tools.openSearch()
+                return@onPreviewKeyEvent true
+            }
+            if (event.key == Key.F3 && tools.search) {
+                tools.step(if (event.isShiftPressed) -1 else 1)?.let(::navigateTo)
+                return@onPreviewKeyEvent true
+            }
             val step = when (event.key) {
                 Key.PageUp -> -1
                 Key.PageDown -> 1
@@ -167,13 +223,17 @@ internal fun PremiumReader(
                 Key.DirectionRight -> if (rtl) -1 else 1
                 else -> 0
             }
-            if (step == 0) false else { move(current + step); true }
+            if (step == 0 || tools.search) false else { move(current + step); true }
         }) {
             if (chrome) ReaderHeader(ready.name, onClose, (current + 1f) / ready.count) {
                 TextButton(onClick = { jumping = true }, modifier = Modifier.semantics {
                     contentDescription = "Page ${current + 1} of ${ready.count}, go to page"
+                    liveRegion = LiveRegionMode.Polite
                 }) { Text("${current + 1} / ${ready.count}", maxLines = 1) }
-                ReaderIcon(R.drawable.ic_shell_grid, "Page thumbnails", { thumbnails = !thumbnails })
+                if (ready.capabilities.textInteraction) {
+                    ReaderIcon(R.drawable.ic_shell_search, "Search PDF", { tools.openSearch() })
+                }
+                ReaderIcon(R.drawable.ic_shell_grid, "Page navigation", { thumbnails = !thumbnails })
                 Box {
                     ReaderIcon(R.drawable.ic_reader_more, "Reader options", { menu = true })
                     DropdownMenu(menu, { menu = false }) {
@@ -192,17 +252,42 @@ internal fun PremiumReader(
                             onClick = { animation?.cancel(); zoom = ReaderZoom(); menu = false })
                         DropdownMenuItem(text = { Text("Fullscreen") }, onClick = { fullscreen = true; chrome = false; menu = false })
                         HorizontalDivider()
+                        DropdownMenuItem(text = { Text("Bookmarks") }, onClick = { menu = false; bookmarks = true })
+                        if (returnTrail.isNotEmpty()) DropdownMenuItem(text = { Text("Return to link origin") },
+                            onClick = {
+                                val origin = returnTrail.last()
+                                returnTrail = returnTrail.dropLast(1)
+                                menu = false
+                                navigate(origin.page, origin.fraction)
+                            })
+                        if (ready.capabilities.textInteraction) {
+                            DropdownMenuItem(text = { Text("Links on this page") }, onClick = { menu = false; links = true })
+                            DropdownMenuItem(text = { Text("Select all page text") }, onClick = { menu = false; tools.selectAll(current) })
+                            DropdownMenuItem(text = { Text("Plain text view") }, onClick = { menu = false; plainText = true })
+                            DropdownMenuItem(text = { Text("Export document text") }, onClick = { menu = false; onExport(0 until ready.count) })
+                            DropdownMenuItem(text = { Text("Read aloud") }, onClick = { menu = false; speech = SpeechTarget(current) })
+                        }
                         DropdownMenuItem(text = { Text("Document details") }, onClick = { menu = false; onDetails() })
                         DropdownMenuItem(text = { Text("Share original PDF") }, onClick = { menu = false; onShare() })
                         DropdownMenuItem(text = { Text("Reader preferences") }, onClick = { menu = false; settings = true })
                     }
                 }
             }
+            if (chrome && tools.search && tools.selection == null) DocumentSearchBar(tools, current, ::navigateTo)
+            tools.selection?.let { picked ->
+                SelectionActions(picked.selection, {
+                    copyReaderText(context, picked.selection.text)
+                }, {
+                    if (!shareReaderText(context, picked.selection.text)) tools.message = "This passage could not be shared."
+                }, { speech = SpeechTarget(picked.page, picked.selection.text) }, tools::clearSelection)
+            }
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (wide && thumbnails && chrome) {
-                    ThumbnailList(ready.count, current, raster, filter, { thumbnailPages = it },
-                        { move(it); thumbnails = false }, Modifier.width(166.dp).fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.surface))
+                    Column(Modifier.width(166.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surface)) {
+                        TextButton(onClick = { thumbnails = false; bookmarks = true }) { Text("Bookmarks") }
+                        ThumbnailList(ready.count, current, raster, filter, { thumbnailPages = it },
+                            { move(it); thumbnails = false }, Modifier.weight(1f).fillMaxWidth())
+                    }
                     VerticalDivider()
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
@@ -221,6 +306,26 @@ internal fun PremiumReader(
                     val liveInspect by rememberUpdatedState(inspect)
                     val liveWidth by rememberUpdatedState(baseWidth)
 
+                    fun textPosition(y: Float, fixedPage: Int? = null): Pair<Int, PdfPagePlacement>? {
+                        val measured = liveScreen
+                        val listLayout = if (!liveInspect && activePrefs.mode == ReadingMode.VERTICAL) list.layoutInfo else null
+                        val item = listLayout?.visibleItemsInfo?.firstOrNull {
+                            val top = it.offset - listLayout.viewportStartOffset
+                            if (fixedPage == null) y >= top && y < top + it.size else fixedPage == it.index
+                        }
+                        if (listLayout != null && item == null) return null
+                        val index = item?.index ?: current
+                        if (fixedPage != null && fixedPage != index) return null
+                        val geometry = session.rasters.value.geometry[index] ?: return null
+                        val paper = fittedPage(geometry, liveWidth, measured.height, activePrefs.fit)
+                        val transform = if (liveInspect) zoom else ReaderZoom()
+                        val w = paper.width * transform.scale
+                        val h = paper.height * transform.scale
+                        val top = if (item != null) item.offset - checkNotNull(listLayout).viewportStartOffset + (item.size - h) / 2
+                            else (measured.height - h) / 2 + transform.y
+                        return index to PdfPagePlacement((measured.width - w) / 2 + transform.x, top, w, h, geometry)
+                    }
+
                     fun touchAnchor(y: Float): Pair<ReaderZoom, DisplaySize> {
                         if (activePrefs.mode != ReadingMode.VERTICAL || zoom.scale > 1.001f) return zoom to liveModel
                         val items = list.layoutInfo.visibleItemsInfo
@@ -234,6 +339,20 @@ internal fun PremiumReader(
 
                     LaunchedEffect(screen, model) {
                         zoom = zoom.transform(1f, screen.width / 2, screen.height / 2, 0f, 0f, model, screen)
+                    }
+
+                    LaunchedEffect(anchor, preferences.mode, preferences.fit) {
+                        val wanted = anchor ?: return@LaunchedEffect
+                        val geometry = snapshotFlow { raster.geometry[wanted.page] }.filterNotNull().first()
+                        val page = fittedPage(geometry, baseWidth, screen.height, preferences.fit)
+                        when (preferences.mode) {
+                            ReadingMode.VERTICAL -> list.scrollToItem(wanted.page, (page.height * wanted.fraction).roundToInt())
+                            else -> {
+                                val bound = ((page.height - screen.height) / 2).coerceAtLeast(0f)
+                                zoom = ReaderZoom(y = (page.height * (.5f - wanted.fraction)).coerceIn(-bound, bound))
+                            }
+                        }
+                        anchor = null
                     }
 
                     LaunchedEffect(preferences.mode, preferences.fit) {
@@ -294,11 +413,29 @@ internal fun PremiumReader(
 
                     val gestures = Modifier.pointerInput(ready.revision) {
                         awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            val picked = tools.selection
+                            val placement = picked?.let { textPosition(down.position.y, it.page)?.second }
+                            var handle = if (placement != null) {
+                                selectionHandle(placement, picked.selection, PdfPoint(down.position.x, down.position.y), 26.dp.toPx())
+                            } else null
+                            if (handle != null) down.consume()
                             var active = false
                             do {
                                 val event = awaitPointerEvent(PointerEventPass.Initial)
                                 val pressed = event.changes.count { it.pressed }
+                                val pointer = event.changes.firstOrNull { it.id == down.id }
+                                if (pressed > 1) handle = null
+                                val movingHandle = handle
+                                if (movingHandle != null && pointer != null && placement != null) {
+                                    val x = pointer.position.x.coerceIn(placement.x, placement.x + placement.width)
+                                    val y = pointer.position.y.coerceIn(placement.y, placement.y + placement.height)
+                                    if (pointer.position != pointer.previousPosition) {
+                                        placement.hit(PdfPoint(x, y))?.let { tools.dragBoundary(movingHandle, it) }
+                                    }
+                                    pointer.consume()
+                                    continue
+                                }
                                 if (pressed > 1 || (pressed > 0 && (zoom.scale > 1.001f ||
                                         (activePrefs.mode != ReadingMode.VERTICAL && liveModel.height > liveScreen.height + 1)))
                                 ) {
@@ -315,7 +452,13 @@ internal fun PremiumReader(
                             } while (event.changes.any { it.pressed })
                         }
                     }.pointerInput(ready.revision, preferences.doubleTap) {
-                        detectTapGestures(onTap = { chrome = !chrome },
+                        detectTapGestures(onTap = {
+                            if (tools.selection != null) tools.clearSelection() else chrome = !chrome
+                        }, onLongPress = if (!ready.capabilities.textInteraction) null else ({ point ->
+                            textPosition(point.y)?.let { (page, placement) ->
+                                placement.hit(PdfPoint(point.x, point.y))?.let { tools.pickWord(page, it) }
+                            }
+                        }),
                             onDoubleTap = if (!preferences.doubleTap) null else ({ focal ->
                                 animation?.cancel()
                                 val (from, paper) = touchAnchor(focal.y)
@@ -339,18 +482,18 @@ internal fun PremiumReader(
                                 items(ready.count, key = { it }) { index ->
                                     val page = fittedPage(raster.geometry[index], baseWidth, screen.height, preferences.fit)
                                     Paper(raster, index, ready.count, page, ReaderZoom(), filter,
-                                        Modifier.size(with(density) { page.width.toDp() }, with(density) { page.height.toDp() }))
+                                        Modifier.size(with(density) { page.width.toDp() }, with(density) { page.height.toDp() }), tools = tools)
                                 }
                             }
                             ReadingMode.HORIZONTAL -> HorizontalPager(pager, baseView, userScrollEnabled = !inspect, key = { it }) { index ->
                                 val page = fittedPage(raster.geometry[index], baseWidth, screen.height, preferences.fit)
-                                Paper(raster, index, ready.count, page, ReaderZoom(), filter, Modifier.fillMaxSize())
+                                Paper(raster, index, ready.count, page, ReaderZoom(), filter, Modifier.fillMaxSize(), tools = tools)
                             }
-                            ReadingMode.SINGLE -> if (!inspect) Paper(raster, current, ready.count, model, ReaderZoom(), filter, Modifier.fillMaxSize())
+                            ReadingMode.SINGLE -> if (!inspect) Paper(raster, current, ready.count, model, ReaderZoom(), filter, Modifier.fillMaxSize(), tools = tools)
                         }
                         if (inspect) {
                             Paper(raster, current, ready.count, model, zoom, filter,
-                                Modifier.fillMaxSize().background(canvas), showTiles = true)
+                                Modifier.fillMaxSize().background(canvas), showTiles = true, tools = tools)
                         }
                         if (ready.pageFailure != null && ready.page == current && raster.previews[current] == null) {
                             Surface { ReaderFailure(ready.pageFailure, session::retry, onChoose) }
@@ -372,7 +515,10 @@ internal fun PremiumReader(
         }
         if (!wide && thumbnails && chrome) {
             ModalBottomSheet(onDismissRequest = { thumbnails = false }) {
-                Text("Pages", Modifier.padding(start = 20.dp, bottom = 12.dp), style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Pages", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    TextButton(onClick = { thumbnails = false; bookmarks = true }) { Text("Bookmarks") }
+                }
                 ThumbnailList(ready.count, current, raster, filter, { thumbnailPages = it },
                     { move(it); thumbnails = false }, Modifier.fillMaxWidth().heightIn(max = 440.dp))
             }
@@ -381,12 +527,22 @@ internal fun PremiumReader(
 
     if (jumping) PageJump(current, ready.count, { jumping = false }) { move(it); jumping = false }
     if (settings) ReaderSettings(preferences, ready.capabilities, { settings = false }, ::update)
+    if (bookmarks) ReaderBookmarks(session, current, ready.count, { bookmarks = false }) {
+        bookmarks = false
+        navigate(it.page, it.fraction)
+    }
+    if (links) ReaderLinks(session, current, { links = false }, ::follow)
+    if (plainText) ReaderTextView(session, current, { plainText = false }, onExport)
+    speech?.let { ReaderSpeechPanel(session, it.page, ready.count, it.text) { speech = null } }
+    tools.message?.let { TextNotice(it) { tools.message = null } }
 }
+
+private data class SpeechTarget(val page: Int, val text: String? = null)
 
 @Composable
 private fun Paper(
     raster: ReaderRasters, page: Int, total: Int, base: DisplaySize, zoom: ReaderZoom,
-    tone: ColorFilter?, modifier: Modifier, showTiles: Boolean = false,
+    tone: ColorFilter?, modifier: Modifier, showTiles: Boolean = false, tools: ReaderTextTools,
 ) {
     val preview = raster.previews[page]
     val previewImage = remember(preview) { preview?.asImageBitmap() }
@@ -394,6 +550,10 @@ private fun Paper(
         if (showTiles && raster.tilePage == page) raster.tiles.mapValues { (_, bitmap) -> bitmap.asImageBitmap() }
         else emptyMap()
     }
+    val geometry = raster.geometry[page]
+    val search = remember(tools.progress.hits, tools.activeMatch, page) { tools.highlights(page) }
+    val selected = tools.selection?.takeIf { it.page == page }?.selection
+    val accent = MaterialTheme.colorScheme.primary
     Canvas(modifier.clipToBounds().semantics { contentDescription = "PDF page ${page + 1} of $total" }) {
         val w = base.width * zoom.scale
         val h = base.height * zoom.scale
@@ -413,6 +573,23 @@ private fun Paper(
             val scaleY = h / region.fullHeight
             layer(image, left + region.left * scaleX, top + region.top * scaleY,
                 left + (region.left + region.width) * scaleX, top + (region.top + region.height) * scaleY)
+        }
+        if (geometry != null && (search.isNotEmpty() || selected != null)) {
+            val placement = PdfPagePlacement(left, top, w, h, geometry)
+            fun highlight(box: PdfBox, color: Color) {
+                val target = placement.rect(box)
+                drawRect(color, Offset(target.left, target.top), Size(target.right - target.left, target.bottom - target.top))
+            }
+            for (mark in search) for (box in mark.boxes) {
+                highlight(box, if (mark.active) Color(0xA0FF9F1A) else Color(0x66FFD044))
+            }
+            if (selected != null) {
+                selected.boxes.forEach { highlight(it, accent.copy(alpha = .35f)) }
+                listOfNotNull(selected.start.point, selected.end.point).forEach {
+                    val handle = placement.point(it)
+                    drawCircle(accent, 5.dp.toPx(), Offset(handle.x, handle.y + 6))
+                }
+            }
         }
     }
 }
@@ -545,7 +722,7 @@ private fun ReaderWindow(preferences: ReaderPreferences, immersive: Boolean, wid
     }
 }
 
-private tailrec fun Context.readerActivity(): Activity? = when (this) {
+internal tailrec fun Context.readerActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.readerActivity()
     else -> null

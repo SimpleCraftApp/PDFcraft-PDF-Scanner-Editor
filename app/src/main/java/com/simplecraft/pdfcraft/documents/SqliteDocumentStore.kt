@@ -11,7 +11,7 @@ import com.simplecraft.pdfcraft.reader.ReadingMode
 import com.simplecraft.pdfcraft.reader.ReadingPosition
 
 internal class SqliteDocumentStore(context: Context, name: String = "documents.db") :
-    SQLiteOpenHelper(context, context.noBackupFilesDir.resolve(name).absolutePath, null, 3), DocumentStore {
+    SQLiteOpenHelper(context, context.noBackupFilesDir.resolve(name).absolutePath, null, 4), DocumentStore {
 
     init { setWriteAheadLoggingEnabled(true) }
 
@@ -67,16 +67,56 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
         db.execSQL("CREATE INDEX folders_parent ON folders(parent, name, id)")
         createManagementSchema(db, backfillSearch = false)
         createReaderSchema(db)
+        createBookmarkSchema(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        check(oldVersion in 1..2 && newVersion == 3) { "Missing document index migration" }
+        check(oldVersion in 1..3 && newVersion == 4) { "Missing document index migration" }
         if (oldVersion == 1) createManagementSchema(db, backfillSearch = true)
-        createReaderSchema(db)
+        if (oldVersion < 3) createReaderSchema(db)
+        createBookmarkSchema(db)
     }
 
     private fun createReaderSchema(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE reading_positions (doc TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, page INTEGER NOT NULL, fraction REAL NOT NULL, mode TEXT NOT NULL, fit TEXT NOT NULL, updated INTEGER NOT NULL)")
+    }
+
+    private fun createBookmarkSchema(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE reading_bookmarks (id INTEGER PRIMARY KEY, doc TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE, page INTEGER NOT NULL, fraction REAL NOT NULL, label TEXT NOT NULL, created INTEGER NOT NULL, UNIQUE(doc, page))")
+    }
+
+    override fun bookmarks(id: String): List<ReadingBookmark> = readableDatabase.rawQuery(
+        "SELECT id, page, fraction, label, created FROM reading_bookmarks WHERE doc = ? ORDER BY page LIMIT 128", arrayOf(id),
+    ).use { rows -> buildList {
+        while (rows.moveToNext()) add(ReadingBookmark(rows.getLong(0), rows.getInt(1), rows.getFloat(2),
+            rows.getString(3), rows.getLong(4)))
+    } }
+
+    override fun addBookmark(id: String, page: Int, fraction: Float, label: String, time: Long): Boolean = writableDatabase.transaction {
+        if (page < 0 || !fraction.isFinite() || fraction !in 0f..0.99f || label.length > 80) return@transaction false
+        compileStatement("""
+            INSERT OR IGNORE INTO reading_bookmarks(doc,page,fraction,label,created)
+            SELECT id, ?, ?, ?, ? FROM documents WHERE id = ? AND hidden = 0
+            AND (SELECT count(*) FROM reading_bookmarks WHERE doc = ?) < 128
+            AND (SELECT count(*) FROM reading_bookmarks) < 4096
+        """.trimIndent()).use {
+            it.bindLong(1, page.toLong())
+            it.bindDouble(2, fraction.toDouble())
+            it.bindString(3, label)
+            it.bindLong(4, time)
+            it.bindString(5, id)
+            it.bindString(6, id)
+            it.executeInsert() != -1L
+        }
+    }
+
+    override fun nameBookmark(id: String, bookmark: Long, label: String) = write {
+        execSQL("UPDATE reading_bookmarks SET label = ? WHERE doc = ? AND id = ?",
+            arrayOf<Any>(label.take(80), id, bookmark))
+    }
+
+    override fun deleteBookmarks(id: String, ids: Set<Long>) = write {
+        ids.take(128).forEach { delete("reading_bookmarks", "doc = ? AND id = ?", arrayOf(id, it.toString())) }
     }
 
     override fun readingPosition(id: String): ReadingPosition? = readableDatabase.rawQuery(
@@ -311,6 +351,14 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
             execSQL("INSERT OR IGNORE INTO tags SELECT ?, label, search_name FROM tags WHERE doc = ?", arrayOf(after.id, before.id))
             execSQL("INSERT OR IGNORE INTO reading_positions SELECT ?, page, fraction, mode, fit, updated FROM reading_positions WHERE doc = ?",
                 arrayOf(after.id, before.id))
+            execSQL("""
+                INSERT OR IGNORE INTO reading_bookmarks(doc,page,fraction,label,created)
+                SELECT ?, old.page, old.fraction, old.label, old.created FROM reading_bookmarks old
+                WHERE old.doc = ? AND NOT EXISTS (
+                    SELECT 1 FROM reading_bookmarks existing WHERE existing.doc = ? AND existing.page = old.page
+                )
+                ORDER BY old.page LIMIT MAX(0, 128 - (SELECT count(*) FROM reading_bookmarks WHERE doc = ?))
+            """.trimIndent(), arrayOf(after.id, before.id, after.id, after.id))
             delete("documents", "id = ?", arrayOf(before.id))
         }
         delete("hashes", "doc = ?", arrayOf(after.id))
@@ -321,6 +369,7 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
         execSQL("UPDATE documents SET hidden = 1, opened = NULL WHERE id = ?", arrayOf(id))
         delete("hashes", "doc = ?", arrayOf(id))
         delete("reading_positions", "doc = ?", arrayOf(id))
+        delete("reading_bookmarks", "doc = ?", arrayOf(id))
     }
 
     fun duplicateCandidateSizes(after: Long, limit: Int): List<Long> = readableDatabase.rawQuery("""

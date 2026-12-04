@@ -23,12 +23,24 @@ FONT_FILES = (
     ("notosanssc/NotoSansSC%5Bwght%5D.ttf", "cjk.ttf", "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"),
     ("notosanssc/OFL.txt", "cjk-OFL.txt", "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"),
 )
+ADVANCED_FONTS = (
+    ("notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf", "devanagari.ttf", "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e"),
+    ("notosansdevanagari/OFL.txt", "devanagari-OFL.txt", "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331"),
+    ("notosansbengali/NotoSansBengali%5Bwdth%2Cwght%5D.ttf", "bengali.ttf", "dcd42978094e584a849c84a51450eeac40c8826057d566ea6d4b9627a403a05a"),
+    ("notosansbengali/OFL.txt", "bengali-OFL.txt", "754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70"),
+    ("notosansmeeteimayek/NotoSansMeeteiMayek%5Bwght%5D.ttf", "meetei.ttf", "d56eb6d54ad8aad3570b7ee07f64866832a04f29bce6e5f183918c9eaf008fac"),
+    ("notosansmeeteimayek/OFL.txt", "meetei-OFL.txt", "5dbbaac416c9c5021f3409d1157419c0bfe5089ef39a373c49a632eefdc639d8"),
+    ("notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf", "arabic.ttf", "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"),
+    ("notosansarabic/OFL.txt", "arabic-OFL.txt", "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"),
+    ("notosanskr/NotoSansKR%5Bwght%5D.ttf", "korean.ttf", "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252"),
+    ("notosanskr/OFL.txt", "korean-OFL.txt", "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"),
+)
 
 
-def fetch_fonts():
+def fetch_fonts(files=FONT_FILES):
     root = WORK / "fonts"
     root.mkdir(parents=True, exist_ok=True)
-    for upstream, name, expected in FONT_FILES:
+    for upstream, name, expected in files:
         path = root / name
         if path.exists():
             data = path.read_bytes()

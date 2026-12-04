@@ -59,6 +59,27 @@ internal class IsolatedPdfEngine(context: Context) : PdfEngine<PdfSourceLease, B
     ) : PdfDocument<Bitmap> {
         override val disconnected get() = connection.disconnected
         private val serial = Mutex()
+        override val textAccess: PdfTextAccess? = if (!capabilities.textInteraction) null else object : PdfTextAccess {
+            override suspend fun textChunk(page: Int, offset: Int): PdfTextChunk = operation(page) {
+                if (offset !in 0..MAX_PAGE_TEXT) throw PdfException(PdfFailure.INVALID_PAGE)
+                checked { worker.textChunk(page, offset) }.readChunk(offset)
+            }
+
+            override suspend fun find(page: Int, query: TextQuery, geometry: PageGeometry): PdfSearchBatch = operation(page) {
+                if (query.value.length !in 1..MAX_QUERY) throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
+                checked { worker.find(page, query.value, query.matchCase, query.wholeWord) }.readMatches(geometry)
+            }
+
+            override suspend fun select(page: Int, start: PdfBoundary, end: PdfBoundary, geometry: PageGeometry): PdfSelection? =
+                operation(page) {
+                    if (!start.valid(geometry) || !end.valid(geometry)) throw PdfException(PdfFailure.INVALID_PAGE)
+                    checked { worker.select(page, start.toWire(), end.toWire()) }.readSelection(geometry)
+                }
+
+            override suspend fun links(page: Int, geometry: PageGeometry): List<PdfLink> = operation(page) {
+                checked { worker.links(page) }.readLinks(geometry, pageCount)
+            }
+        }
         private var closed = false
 
         override suspend fun geometry(page: Int): PageGeometry = operation(page) {
