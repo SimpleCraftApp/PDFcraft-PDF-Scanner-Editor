@@ -1,0 +1,20 @@
+
+# PDF output transactions
+
+The qualification contract takes a typed operation, authorized inputs, output names, an optional password and a destination implementation. One job owns all source descriptors and intermediates. Completion follows destination verification.
+
+1. Validate names and input count and reserve private storage. Open read-only SAF or local asset descriptors. Reuse reader staging to stream non-seekable input, bound unknown lengths and remove incomplete stages. Never infer a path from a content URI.
+2. Read source size, timestamp and full SHA-256 before native processing for this lab. Record relevant grant authorization. The native parser only gets descriptors.
+3. Create private, exclusively owned staging files. QPDF writes, flushes and reopens each output. A second engine samples dimensions. The transaction records a full output SHA-256 and holds every staged file until every output passes.
+4. Recheck source authorization, metadata and full SHA-256 before publishing. A staged pipe or remote provider snapshot proves the bytes that were actually processed. The provider may change independently without exposing a detectable revision.
+5. Publish through the authorized destination. On cancellation or any failure, drop staged files, wipe the password buffer and close descriptors. A failed job never resolves a conflict by touching a source.
+
+## Private publication
+
+The private destination rejects duplicate or invalid names. It copies verified stages into a same-parent pending directory under the app's files directory, flushes each candidate and verifies its length and hash by reopening it. A same-filesystem atomic directory move commits the complete set. The app never replaces a named user document. A cancelled call before reporting completion removes a private result it already moved. The next job removes abandoned private intermediates. A process death immediately after commit can leave a complete verified result in the private output area.
+
+## Provider publication
+
+The prototype accepts an authorized SAF document tree for one output. It requests a newly created document with a UUID-suffixed name, rejects source URI and descriptor aliases, and accepts only an empty seekable destination opened with read/write access. After streaming and syncing it reopens and compares size and SHA-256. Provider writes are not atomic. The provider may briefly expose a partial file, refuse sync or read-back, or deny cleanup. A failed verification reports a failed operation and attempts deletion only after establishing the created destination's identity. Abrupt process death during a provider write can leave a partial file. Provider-specific recovery and user-facing handling need device evidence before release. Multi-output publication through a provider is deferred. [Android DocumentsContract](https://developer.android.com/reference/android/provider/DocumentsContract)
+
+The lab has no user-facing overwrite, export or password interface. Future operations need their own preservation policy and authorization before they call this pipeline. [Structural engine](PDF_STRUCTURAL_ENGINE.md)

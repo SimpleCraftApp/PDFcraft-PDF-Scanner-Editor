@@ -1,0 +1,85 @@
+package com.simplecraft.pdfcraft.structural
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.IBinder
+import android.os.ParcelFileDescriptor
+import android.os.RemoteException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.UUID
+import java.util.concurrent.Executors
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+internal interface StructuralEngine : AutoCloseable {
+    suspend fun inspect(source: ParcelFileDescriptor, password: ByteArray, seconds: Int): StructuralReport
+    suspend fun transform(sources: List<ParcelFileDescriptor>, target: ParcelFileDescriptor, plan: PagePlan,
+        password: ByteArray, seconds: Int): StructuralReport
+    suspend fun sample(source: ParcelFileDescriptor, pages: IntArray): IntArray
+}
+
+internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
+    private val app = context.applicationContext
+    private val ready = CompletableDeferred<IStructuralWorker>()
+    private val executor = Executors.newSingleThreadExecutor()
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName, service: IBinder) {
+            val worker = IStructuralWorker.Stub.asInterface(service)
+            if (worker == null) ready.completeExceptionally(StructuralException(StructuralError.WORKER))
+            else ready.complete(worker)
+        }
+        override fun onBindingDied(name: ComponentName) { ready.completeExceptionally(StructuralException(StructuralError.WORKER)) }
+        override fun onNullBinding(name: ComponentName) { ready.completeExceptionally(StructuralException(StructuralError.WORKER)) }
+        override fun onServiceDisconnected(name: ComponentName) { ready.completeExceptionally(StructuralException(StructuralError.WORKER)) }
+    }
+    private val bound: Boolean = try {
+        app.bindIsolatedService(Intent(app, StructuralService::class.java), Context.BIND_AUTO_CREATE,
+            "structural_${UUID.randomUUID().toString().replace("-", "")}", app.mainExecutor, connection)
+    } catch (_: RuntimeException) { false }
+
+    override suspend fun inspect(source: ParcelFileDescriptor, password: ByteArray, seconds: Int): StructuralReport =
+        StructuralReport.read(call(seconds) { it.run(arrayOf(source), null, 0, intArrayOf(), 0, password, seconds) })
+
+    override suspend fun transform(sources: List<ParcelFileDescriptor>, target: ParcelFileDescriptor, plan: PagePlan,
+        password: ByteArray, seconds: Int): StructuralReport = StructuralReport.read(call(seconds) {
+        it.run(sources.toTypedArray(), target, if (plan.rotation == 0) 1 else 2, plan.wire(),
+            plan.rotation, password, seconds)
+    })
+
+    override suspend fun sample(source: ParcelFileDescriptor, pages: IntArray): IntArray = call(35) {
+        it.geometry(source, pages)
+    }.takeIf { it.size == pages.size * 2 + 1 && it[0] in 1..MAX_PAGES && it.drop(1).all { side -> side in 1..1_000_000 } }
+        ?: fail(StructuralError.VALIDATION_UNAVAILABLE)
+
+    private suspend fun <T : Any> call(seconds: Int, operation: (IStructuralWorker) -> T): T {
+        if (!bound) fail(StructuralError.WORKER)
+        val worker = withTimeoutOrNull(10_000) { ready.await() } ?: fail(StructuralError.WORKER)
+        return withTimeoutOrNull((seconds + 4) * 1000L) {
+            suspendCancellableCoroutine { response ->
+                executor.execute {
+                    if (!response.isActive) return@execute
+                    try {
+                        val value = operation(worker)
+                        if (response.isActive) response.resume(value)
+                    } catch (error: Exception) {
+                        if (response.isActive) response.resumeWithException(
+                            if (error is RemoteException) StructuralException(StructuralError.WORKER) else error)
+                    }
+                }
+                response.invokeOnCancellation {
+                    // Oneway cancel goes to a different Binder thread even when the engine call is busy.
+                    runCatching { worker.cancel() }
+                }
+            }
+        } ?: fail(StructuralError.DEADLINE)
+    }
+
+    override fun close() {
+        if (bound) runCatching { app.unbindService(connection) }
+        executor.shutdownNow()
+    }
+}

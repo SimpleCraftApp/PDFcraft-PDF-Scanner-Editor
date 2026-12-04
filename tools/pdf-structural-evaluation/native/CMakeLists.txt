@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.22)
+project(pdfcraft_structural LANGUAGES CXX)
+
+add_library(structural_core STATIC structural.cpp)
+target_compile_features(structural_core PRIVATE cxx_std_20)
+target_include_directories(structural_core SYSTEM PRIVATE "${QPDF_SOURCE}/include" "${QPDF_BUILD}/include")
+target_link_libraries(structural_core PUBLIC "${QPDF_ARCHIVE}" "${ZLIB_ARCHIVE}" "${JPEG_ARCHIVE}")
+if(ANDROID)
+    add_library(pdfcraft_structural SHARED android_bridge.cpp)
+    target_compile_features(pdfcraft_structural PRIVATE cxx_std_20)
+    target_link_libraries(pdfcraft_structural PRIVATE structural_core)
+    target_link_options(pdfcraft_structural PRIVATE
+        "-Wl,--gc-sections,--exclude-libs,ALL,-z,max-page-size=16384,-z,common-page-size=16384")
+else()
+    add_executable(structural_host host.cpp)
+    target_compile_features(structural_host PRIVATE cxx_std_20)
+    target_link_libraries(structural_host PRIVATE structural_core advapi32 crypt32 ws2_32)
+endif()

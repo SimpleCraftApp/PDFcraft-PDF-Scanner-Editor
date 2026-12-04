@@ -21,3 +21,7 @@ The app stores minimal page and fit position information in the existing index. 
 ## Stage 3B.3 text and navigation
 
 Queries, selection and extracted text remain ephemeral unless the user copies, shares or saves them. The reader marks clip data sensitive, requests explicit destinations for text export and stages temporary exports in app-private storage. Bookmarks persist separately from history and users can delete them from the bookmark panel. Only installed speech voices that report offline operation are offered. Confirmed web links delegate to a separate Android handler. The app adds neither network access nor automatic document actions. [Advanced reader](PDF_ADVANCED_READER.md) · [Text interaction](PDF_TEXT_INTERACTION.md)
+
+## Stage 4A.1 lab safeguards
+
+Structural jobs pass restricted descriptors to a non-exported isolated service and produce new files. The lab rejects document and page-level structures that could be silently lost during mapping and blocks transformations when it detects signature fields. It checks staged outputs and source hashes before publication. Private publication uses an atomic move of a verified set. Provider publication is limited to a new document, with read-back and best-effort cleanup on failure. [Output transactions](PDF_OUTPUT_TRANSACTIONS.md) · [QPDF security and licence review](QPDF_QUALIFICATION.md)

@@ -1,0 +1,77 @@
+plugins {
+    id 'com.android.application' version '9.1.1'
+}
+
+def singleAbi = providers.gradleProperty('structuralAbi').orNull
+def abis = ['arm64-v8a', 'x86_64', 'armeabi-v7a']
+if (singleAbi != null && !(singleAbi in abis)) throw new GradleException('Unsupported structural lab ABI')
+abstract class SyncPdfSources extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getSources()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+
+    @javax.inject.Inject
+    abstract FileSystemOperations getFiles()
+
+    @TaskAction
+    void sync() {
+        files.sync {
+            from sources
+            into outputDirectory
+        }
+    }
+}
+
+def shared = tasks.register('syncPdfSources', SyncPdfSources) {
+    sources.from(fileTree('../../../app/src/main/java') {
+        include '**/SeekablePdfSources.kt', '**/PdfSourceContracts.kt', '**/PdfSignature.kt'
+    })
+    outputDirectory.set(layout.buildDirectory.dir('generated/shared-pdf-sources'))
+}
+
+android {
+    namespace 'com.simplecraft.pdfcraft.structural'
+    compileSdk 36
+    ndkVersion '28.2.13676358'
+    defaultConfig {
+        applicationId 'com.simplecraft.pdfcraft.structural'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '4A.1-lab'
+        testInstrumentationRunner 'com.simplecraft.pdfcraft.structural.StructuralInstrumentation'
+        ndk {
+            abiFilters.addAll(singleAbi == null ? abis : [singleAbi])
+        }
+    }
+    buildFeatures { aidl true }
+    sourceSets {
+        main {
+            jniLibs.srcDir '../work/jniLibs'
+            assets.srcDir '../work/notices'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging { jniLibs { useLegacyPackaging false } }
+}
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.kotlin.addGeneratedSourceDirectory(shared) { it.outputDirectory }
+    }
+}
+dependencies {
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    testImplementation 'junit:junit:4.13.2'
+}

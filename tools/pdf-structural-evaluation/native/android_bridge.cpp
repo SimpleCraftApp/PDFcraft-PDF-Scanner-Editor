@@ -1,0 +1,105 @@
+#include "structural.h"
+
+#include <fcntl.h>
+#include <jni.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <array>
+#include <memory>
+
+namespace {
+using structural::Code;
+using structural::Mode;
+using structural::Result;
+struct CloseFile { void operator()(FILE* file) const { fclose(file); } };
+using File = std::unique_ptr<FILE, CloseFile>;
+
+jintArray wire(JNIEnv* env, Result result)
+{
+    const jint values[] = {static_cast<jint>(result.code), result.pages, result.features,
+        result.open_ms, result.write_ms, result.validate_ms};
+    jintArray output = env->NewIntArray(6);
+    if (output && !env->ExceptionCheck()) env->SetIntArrayRegion(output, 0, 6, values);
+    return output;
+}
+
+File duplicate(int fd, const char* mode)
+{
+    int owned = fcntl(fd, F_DUPFD_CLOEXEC, 0);
+    FILE* file = owned >= 0 ? fdopen(owned, mode) : nullptr;
+    if (owned >= 0 && !file) close(owned);
+    return File(file);
+}
+
+struct Password {
+    std::array<char, structural::max_password + 1> bytes{};
+    ~Password() { structural::erase(bytes.data(), bytes.size()); }
+};
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_simplecraft_pdfcraft_structural_NativeBridge_nativeRun(
+    JNIEnv* env, jclass, jint mode, jintArray descriptors, jint output, jintArray mapping, jint angle, jbyteArray password)
+{
+    try {
+        if (mode < 0 || mode > 2 || !descriptors || !mapping || !password)
+            return wire(env, {Code::invalid_request});
+        int count = env->GetArrayLength(descriptors);
+        int length = env->GetArrayLength(mapping);
+        int secret_size = env->GetArrayLength(password);
+        if (count < 1 || count > 16 || length < 0 || length > 2 * structural::max_selections ||
+            length % 2 != 0 || secret_size < 0 || secret_size > structural::max_password ||
+            (mode == 0 ? output != -1 : output < 0))
+            return wire(env, {Code::invalid_request});
+
+        std::array<jint, 16> fds{};
+        std::array<jint, 2 * structural::max_selections> pairs{};
+        env->GetIntArrayRegion(descriptors, 0, count, fds.data());
+        if (env->ExceptionCheck()) return nullptr;
+        env->GetIntArrayRegion(mapping, 0, length, pairs.data());
+        if (env->ExceptionCheck()) return nullptr;
+        Password secret;
+        if (secret_size) {
+            env->GetByteArrayRegion(password, 0, secret_size, reinterpret_cast<jbyte*>(secret.bytes.data()));
+            if (env->ExceptionCheck()) return nullptr;
+            for (int i = 0; i < secret_size; ++i)
+                if (!secret.bytes[i]) return wire(env, {Code::invalid_request});
+        }
+
+        struct stat target{};
+        if (output >= 0) {
+            int flags = fcntl(output, F_GETFL);
+            if (flags < 0 || (flags & O_ACCMODE) != O_RDWR || fstat(output, &target) != 0 ||
+                !S_ISREG(target.st_mode) || target.st_size != 0)
+                return wire(env, {Code::output});
+        }
+
+        std::array<FILE*, 16> borrowed{};
+        std::array<File, 16> owned{};
+        std::uint64_t total = 0;
+        for (int i = 0; i < count; ++i) {
+            struct stat source{};
+            int flags = fcntl(fds[i], F_GETFL);
+            if (flags < 0 || (flags & O_ACCMODE) != O_RDONLY || fstat(fds[i], &source) != 0 ||
+                !S_ISREG(source.st_mode) || source.st_size < 1 || lseek(fds[i], 0, SEEK_CUR) < 0)
+                return wire(env, {Code::source});
+            if (output >= 0 && source.st_dev == target.st_dev && source.st_ino == target.st_ino)
+                return wire(env, {Code::output});
+            auto size = static_cast<std::uint64_t>(source.st_size);
+            if (size > structural::max_bytes - total) return wire(env, {Code::size_limit});
+            total += size;
+            owned[i] = duplicate(fds[i], "rb");
+            if (!owned[i]) return wire(env, {Code::source});
+            borrowed[i] = owned[i].get();
+        }
+        auto sink = output < 0 ? File() : duplicate(output, "r+b");
+        if (output >= 0 && !sink) return wire(env, {Code::output});
+        auto result = structural::run(static_cast<Mode>(mode), {borrowed.data(), static_cast<size_t>(count)},
+            sink.get(), {pairs.data(), static_cast<size_t>(length)}, angle, secret.bytes.data());
+        if (output >= 0 && result.code == Code::success && fsync(output) != 0) result.code = Code::output;
+        return wire(env, result);
+    } catch (...) {
+        return wire(env, {Code::internal});
+    }
+}

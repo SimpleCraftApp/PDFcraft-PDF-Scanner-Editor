@@ -119,14 +119,6 @@ internal fun normalizedMime(raw: String?): String? =
 internal fun pdfMetadata(metadata: Metadata): Boolean =
     metadata.mime != DIRECTORY_MIME && (metadata.mime == PDF_MIME || metadata.name.endsWith(".pdf", ignoreCase = true))
 
-internal fun pdfSignature(prefix: ByteArray, length: Int): Boolean {
-    val end = minOf(length, prefix.size, 1024) - 5
-    return (0..end).any { i ->
-        prefix[i] == 37.toByte() && prefix[i + 1] == 80.toByte() && prefix[i + 2] == 68.toByte() &&
-            prefix[i + 3] == 70.toByte() && prefix[i + 4] == 45.toByte()
-    }
-}
-
 internal fun indexText(value: String): String =
     Normalizer.normalize(value.uppercase(Locale.ROOT).lowercase(Locale.ROOT), Normalizer.Form.NFC)
 

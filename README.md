@@ -21,3 +21,5 @@ The Stage 3A engine evaluation documents the Windows and Android lab builds. Sta
 See the [PDF rendering foundation](docs/PDF_RENDERING.md) for reader capabilities, isolation, compatibility and device qualification.
 
 The [PDF reader](docs/PDF_READER.md) provides continuous, horizontal and single-page reading, thumbnail navigation, progressive tiled zoom and saved positions. Android runtime qualification is pending.
+
+Stage 4A.1 adds a standalone developer lab for QPDF structural processing. The pinned build ran the synthetic Windows corpus and cross-compiled for three Android ABIs. The shipping app still uses the Android reader and its existing dependency set. [QPDF qualification](docs/QPDF_QUALIFICATION.md) · [Output transactions](docs/PDF_OUTPUT_TRANSACTIONS.md)

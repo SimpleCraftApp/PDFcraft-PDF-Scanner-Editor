@@ -22,3 +22,7 @@ Reviewed for a proprietary, commercially distributed Google Play application. Th
 ## Release approval
 
 Archive an SBOM, source/pin, build recipe, asset rights, attribution and NOTICE bundle for the selected deliverable. Confirm any Apache `NOTICE` propagation, modification notices, statutory/export issues, vendor costs and sublicensing in the exact format and markets offered. Seek professional review for AGPL boundaries and commercial contracts, patent and codec exposure, or obligations with uncertain scope. Add any required notices to the delivered app/artifacts with a traceable version. Stage 3A does not select a PDFcraft repository licence or authorise a production engine.
+
+## Stage 4A.1 lab notices
+
+The standalone Android build uses Apache-2.0 QPDF, zlib, the pinned libjpeg API and its IJG notice, QPDF's own crypto dependencies, and the NDK C++ runtime notices. Pinned source notices are packaged in the lab. Proprietary distribution requires exact attribution and commercial cryptography review for the intended jurisdictions and channel. [Licensing and provenance](QPDF_QUALIFICATION.md#licences-and-build) · [Android lab SBOM](../tools/pdf-structural-evaluation/evidence/android-lab.cdx.json)
