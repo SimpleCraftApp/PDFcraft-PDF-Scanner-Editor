@@ -6,9 +6,12 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
+import com.simplecraft.pdfcraft.reader.PageFit
+import com.simplecraft.pdfcraft.reader.ReadingMode
+import com.simplecraft.pdfcraft.reader.ReadingPosition
 
 internal class SqliteDocumentStore(context: Context, name: String = "documents.db") :
-    SQLiteOpenHelper(context, context.noBackupFilesDir.resolve(name).absolutePath, null, 2), DocumentStore {
+    SQLiteOpenHelper(context, context.noBackupFilesDir.resolve(name).absolutePath, null, 3), DocumentStore {
 
     init { setWriteAheadLoggingEnabled(true) }
 
@@ -63,11 +66,31 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
         db.execSQL("CREATE INDEX folders_source ON folders(source, seen)")
         db.execSQL("CREATE INDEX folders_parent ON folders(parent, name, id)")
         createManagementSchema(db, backfillSearch = false)
+        createReaderSchema(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        check(oldVersion == 1 && newVersion == 2) { "Missing document index migration" }
-        createManagementSchema(db, backfillSearch = true)
+        check(oldVersion in 1..2 && newVersion == 3) { "Missing document index migration" }
+        if (oldVersion == 1) createManagementSchema(db, backfillSearch = true)
+        createReaderSchema(db)
+    }
+
+    private fun createReaderSchema(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE reading_positions (doc TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, page INTEGER NOT NULL, fraction REAL NOT NULL, mode TEXT NOT NULL, fit TEXT NOT NULL, updated INTEGER NOT NULL)")
+    }
+
+    override fun readingPosition(id: String): ReadingPosition? = readableDatabase.rawQuery(
+        "SELECT page, fraction, mode, fit FROM reading_positions WHERE doc = ?", arrayOf(id),
+    ).use {
+        if (!it.moveToFirst()) null else ReadingPosition(it.getInt(0), it.getFloat(1),
+            ReadingMode.entries.firstOrNull { mode -> mode.name == it.getString(2) } ?: ReadingMode.VERTICAL,
+            PageFit.entries.firstOrNull { fit -> fit.name == it.getString(3) } ?: PageFit.PAGE)
+    }
+
+    override fun saveReadingPosition(id: String, position: ReadingPosition, time: Long) = write {
+        execSQL("INSERT OR REPLACE INTO reading_positions SELECT id, ?, ?, ?, ?, ? FROM documents WHERE id = ? AND hidden = 0 AND opened IS NOT NULL AND NOT EXISTS(SELECT 1 FROM reading_positions WHERE doc = ? AND updated > ?)",
+            arrayOf<Any>(position.page, position.fraction, position.mode.name, position.fit.name, time, id, id, time))
+        execSQL("DELETE FROM reading_positions WHERE doc IN (SELECT doc FROM reading_positions ORDER BY updated DESC, doc LIMIT -1 OFFSET 1000)")
     }
 
     private fun createManagementSchema(db: SQLiteDatabase, backfillSearch: Boolean) {
@@ -198,12 +221,17 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
     }
 
     fun clearHistory(id: String?) = write {
+        if (id == null) delete("reading_positions", null, null)
+        else delete("reading_positions", "doc = ?", arrayOf(id))
         if (id == null) execSQL("UPDATE documents SET opened = NULL WHERE opened IS NOT NULL")
         else execSQL("UPDATE documents SET opened = NULL WHERE id = ?", arrayOf(id))
     }
 
     fun hide(ids: List<String>) = write {
-        ids.forEach { execSQL("UPDATE documents SET hidden = 1, opened = NULL WHERE id = ?", arrayOf(it)) }
+        ids.forEach {
+            execSQL("UPDATE documents SET hidden = 1, opened = NULL WHERE id = ?", arrayOf(it))
+            delete("reading_positions", "doc = ?", arrayOf(it))
+        }
     }
 
     fun collections(): List<CollectionRecord> = readableDatabase.rawQuery(
@@ -281,6 +309,8 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
             """.trimIndent(), arrayOf(before.id, before.id, before.id, after.id))
             execSQL("INSERT OR IGNORE INTO collection_docs SELECT collection, ? FROM collection_docs WHERE doc = ?", arrayOf(after.id, before.id))
             execSQL("INSERT OR IGNORE INTO tags SELECT ?, label, search_name FROM tags WHERE doc = ?", arrayOf(after.id, before.id))
+            execSQL("INSERT OR IGNORE INTO reading_positions SELECT ?, page, fraction, mode, fit, updated FROM reading_positions WHERE doc = ?",
+                arrayOf(after.id, before.id))
             delete("documents", "id = ?", arrayOf(before.id))
         }
         delete("hashes", "doc = ?", arrayOf(after.id))
@@ -290,6 +320,7 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
         execSQL("UPDATE locations SET availability = 'MISSING' WHERE doc = ?", arrayOf(id))
         execSQL("UPDATE documents SET hidden = 1, opened = NULL WHERE id = ?", arrayOf(id))
         delete("hashes", "doc = ?", arrayOf(id))
+        delete("reading_positions", "doc = ?", arrayOf(id))
     }
 
     fun duplicateCandidateSizes(after: Long, limit: Int): List<Long> = readableDatabase.rawQuery("""

@@ -1,5 +1,7 @@
 package com.simplecraft.pdfcraft.documents
 
+import com.simplecraft.pdfcraft.reader.ReadingPosition
+
 internal interface DocumentStore {
     fun roots(): List<FolderRecord>
     fun folder(id: String): FolderRecord?
@@ -14,4 +16,6 @@ internal interface DocumentStore {
     fun alternatives(id: String): List<Location>
     fun directLocations(offset: Int, limit: Int): List<Location>
     fun query(query: DocumentQuery): DocumentPage
+    fun readingPosition(id: String): ReadingPosition? = null
+    fun saveReadingPosition(id: String, position: ReadingPosition, time: Long) = Unit
 }

@@ -41,6 +41,7 @@ private enum class Form { ACTIONS, RENAME, TRANSFER, DELETE, HIDE, COLLECTION, T
 
 internal class ManagementUi(
     val documents: (List<DocumentRecord>, Long?) -> Unit,
+    val share: (String) -> Unit,
     val collection: (CollectionRecord?) -> Unit,
     val collectionDelete: (CollectionRecord) -> Unit,
     val folder: (FolderRecord) -> Unit,
@@ -113,10 +114,10 @@ internal fun rememberManagementUi(
         }
     }
 
-    fun send(asView: Boolean) {
+    fun send(asView: Boolean, requestedIds: List<String> = ids) {
         scope.launch {
             try {
-                val (uris, missing) = manager.sharingUris(ids)
+                val (uris, missing) = manager.sharingUris(requestedIds)
                 if (uris.isEmpty()) {
                     notify("None of the selected PDFs is currently accessible.")
                     return@launch
@@ -318,6 +319,7 @@ internal fun rememberManagementUi(
         if (report?.running == true) form = Form.REPORT
     }
     return ManagementUi(
+        share = { send(false, listOf(it)) },
         documents = { records, collectionId ->
             if (records.isNotEmpty()) { selected = records.take(MAX_BATCH); fromCollection = collectionId; form = Form.ACTIONS }
         },

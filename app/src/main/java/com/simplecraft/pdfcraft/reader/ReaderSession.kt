@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -32,8 +33,9 @@ internal sealed interface ReaderState {
         val page: Int,
         val count: Int,
         val capabilities: PdfCapabilities,
-        val bitmap: Bitmap? = null,
         val pageFailure: PdfFailure? = null,
+        val position: ReadingPosition = ReadingPosition(page),
+        val revision: Long = 0,
     ) : ReaderState
     data class Failed(override val name: String?, val reason: PdfFailure) : ReaderState
 }
@@ -45,47 +47,64 @@ internal class ReaderSession(
     private val scope: CoroutineScope,
     private val engine: PdfEngine<PdfSourceLease, Bitmap> = IsolatedPdfEngine(context),
 ) {
-    private data class Target(val id: String, val revision: Long)
+    private data class Target(val id: String, val revision: Long, val initialPage: Int)
     private val target = MutableStateFlow<Target?>(null)
     private val foreground = MutableStateFlow(false)
-    private val viewport = MutableStateFlow(Viewport(0))
+    private data class ScheduledViewport(val generation: Long, val demand: ViewportDemand)
+    private val viewport = MutableStateFlow<ScheduledViewport?>(null)
+    private var viewportGeneration = 0L
+    private val _rasters = MutableStateFlow(ReaderRasters())
+    val rasters = _rasters.asStateFlow()
+    private val preferenceStore = ReaderPreferenceStore(context)
+    var preferences = preferenceStore.load()
+        private set
+    private var checkpoint: ReadingPosition? = null
+    private var saveJob: Job? = null
+    private var closingCheckpoint: Job? = null
     private val _state = MutableStateFlow<ReaderState>(ReaderState.Closed)
     val state = _state.asStateFlow()
     private var revision = 0L
+    val lowRam: Boolean = context.getSystemService(ActivityManager::class.java).isLowRamDevice
     private val cacheBudget = memoryBudget(context)
     private var cacheLimit = cacheBudget
     private var currentCache: SessionCache? = null
     private var passwordPrompt: CompletableDeferred<String>? = null
 
     init {
+        scope.launch { foreground.collect { active -> if (!active) flushPosition() } }
         scope.launch {
             combine(target, foreground) { selected, active -> selected.takeIf { active } }
                 .collectLatest { selected ->
-                    if (selected == null) _state.value = ReaderState.Closed else runSession(selected)
+                    if (selected != null) runSession(selected) else {
+                        viewport.value = null
+                        _rasters.value = ReaderRasters()
+                        _state.value = ReaderState.Closed
+                    }
                 }
         }
     }
 
     fun foreground(active: Boolean) {
         foreground.value = active
-        if (!active) {
-            passwordPrompt?.cancel()
-            currentCache?.trim()
-            _state.value = ReaderState.Closed
-        }
     }
 
     fun show(id: String, page: Int) {
         if (target.value?.id == id) return
         passwordPrompt?.cancel()
-        viewport.value = Viewport(page.coerceAtLeast(0), generation = viewport.value.generation + 1)
+        flushPosition()
+        checkpoint = null
+        viewport.value = null
+        _rasters.value = ReaderRasters()
         _state.value = ReaderState.Opening()
-        target.value = Target(id, ++revision)
+        target.value = Target(id, ++revision, page)
     }
 
     fun hide() {
         if (target.value == null) return
+        flushPosition()
         target.value = null
+        viewport.value = null
+        _rasters.value = ReaderRasters()
         passwordPrompt?.cancel()
         currentCache?.trim()
         _state.value = ReaderState.Closing
@@ -93,26 +112,51 @@ internal class ReaderSession(
 
     fun retry() {
         val current = target.value ?: return
+        viewport.value = null
+        _rasters.value = ReaderRasters()
         _state.value = ReaderState.Opening(_state.value.name)
         target.value = current.copy(revision = ++revision)
     }
 
-    fun setPage(index: Int) {
-        val visible = _state.value as? ReaderState.Ready ?: return
-        if (index !in 0 until visible.count) return
-        val previous = viewport.value
-        viewport.value = previous.copy(page = index, generation = previous.generation + 1)
-        _state.value = visible.copy(page = index, bitmap = null, pageFailure = null)
+    fun request(demand: ViewportDemand) {
+        val ready = _state.value as? ReaderState.Ready ?: return
+        if (demand.page !in 0 until ready.count) return
+        val bounded = demand.copy(
+            visible = (listOf(demand.page) + demand.visible).distinct().filter { it in 0 until ready.count }.take(4),
+            thumbnails = demand.thumbnails.distinct().filter { it in 0 until ready.count }.take(6),
+            tiles = demand.tiles.asSequence().filter { it.valid }.distinct().take(tileLimit()).toList(),
+            previewEdge = demand.previewEdge.coerceIn(320, 1024),
+        )
+        if (viewport.value?.demand != bounded) viewport.value = ScheduledViewport(++viewportGeneration, bounded)
     }
 
-    fun sizeChanged(width: Int, height: Int) {
-        if (width < 1 || height < 1) return
-        val previous = viewport.value
-        val w = width.coerceAtMost(1600)
-        val h = height.coerceAtMost(1600)
-        if (w != previous.width || h != previous.height) {
-            viewport.value = previous.copy(width = w, height = h, generation = previous.generation + 1)
-        }
+    fun savePreferences(value: ReaderPreferences) {
+        preferences = value
+        preferenceStore.save(value)
+    }
+
+    fun readingPosition(value: ReadingPosition) {
+        val ready = _state.value as? ReaderState.Ready ?: return
+        val safe = value.bounded(ready.count)
+        if (safe == checkpoint) return
+        checkpoint = safe
+        val id = target.value?.id ?: return
+        saveJob?.cancel()
+        saveJob = scope.launch { delay(850); persistPosition(id, safe) }
+    }
+
+    private fun flushPosition() {
+        saveJob?.cancel()
+        val position = checkpoint ?: return
+        val id = target.value?.id ?: return
+        closingCheckpoint = scope.launch { persistPosition(id, position) }
+    }
+
+    private suspend fun persistPosition(id: String?, value: ReadingPosition) {
+        if (id == null) return
+        try { repository.saveReadingPosition(id, value, System.currentTimeMillis()) }
+        catch (error: CancellationException) { throw error }
+        catch (_: Exception) { /* Reading remains available if history cannot be saved. */ }
     }
 
     fun submitPassword(value: String) {
@@ -122,7 +166,11 @@ internal class ReaderSession(
     fun trimMemory() {
         cacheLimit = 0
         currentCache?.trim()
+        _rasters.value = _rasters.value.copy(tiles = emptyMap(), thumbnails = emptyMap())
+        viewport.value?.demand?.let { request(it) }
     }
+
+    private fun tileLimit() = if (cacheLimit == 0L) 4 else if (lowRam) 9 else 16
 
     private fun isCurrent(selected: Target): Boolean = foreground.value && target.value == selected
 
@@ -137,6 +185,7 @@ internal class ReaderSession(
         }
         try {
             _state.value = ReaderState.Opening()
+            closingCheckpoint?.join()
             val (record, locations) = repository.readerEntry(selected.id).getOrNull()
                 ?: throw PdfException(PdfFailure.SOURCE_UNAVAILABLE)
             name = record.metadata.name
@@ -144,11 +193,12 @@ internal class ReaderSession(
             lease = source
             document = open(selected, name, source)
             val opened = document
-            val bounds = viewport.value
-            val page = bounds.page.coerceIn(0, opened.pageCount - 1)
-            if (page != bounds.page) viewport.value = bounds.copy(page = page)
+            val position = (checkpoint ?: repository.readingPosition(selected.id) ?:
+                ReadingPosition(selected.initialPage, mode = preferences.mode, fit = preferences.fit)).bounded(opened.pageCount)
             if (!isCurrent(selected)) return
-            _state.value = ReaderState.Ready(name, page, opened.pageCount, opened.capabilities)
+            val ready = ReaderState.Ready(name, position.page, opened.pageCount, opened.capabilities,
+                position = position, revision = selected.revision)
+            _state.value = ready
             scope.launch {
                 try { repository.recordReaderOpen(selected.id, location) }
                 catch (error: CancellationException) { throw error }
@@ -156,13 +206,13 @@ internal class ReaderSession(
             }
             cache = SessionCache(cacheLimit)
             currentCache = cache
-            present(selected, name, source, opened, cache)
+            present(selected, ready, source, opened, cache)
         } catch (error: PdfException) {
-            if (isCurrent(selected)) _state.value = ReaderState.Failed(name, error.failure)
+            if (isCurrent(selected)) { _rasters.value = ReaderRasters(); _state.value = ReaderState.Failed(name, error.failure) }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            if (isCurrent(selected)) _state.value = ReaderState.Failed(name, PdfFailure.WORKER_FAILED)
+            if (isCurrent(selected)) { _rasters.value = ReaderRasters(); _state.value = ReaderState.Failed(name, PdfFailure.WORKER_FAILED) }
         } finally {
             passwordPrompt?.cancel()
             passwordPrompt = null
@@ -233,71 +283,99 @@ internal class ReaderSession(
         }
 
     private suspend fun present(
-        selected: Target, name: String, source: PdfSourceLease, document: PdfDocument<Bitmap>, cache: SessionCache,
+        selected: Target, ready: ReaderState.Ready, source: PdfSourceLease,
+        document: PdfDocument<Bitmap>, cache: SessionCache,
     ) = coroutineScope {
         val monitor = launch { document.disconnected.await(); throw PdfException(PdfFailure.WORKER_FAILED) }
         try {
-            viewport.collectLatest { frame ->
-                val page = frame.page
-                if (!frame.measured || page !in 0 until document.pageCount || !isCurrent(selected)) return@collectLatest
-                val ready = ReaderState.Ready(name, page, document.pageCount, document.capabilities)
-                try {
-                    withContext(Dispatchers.IO) { source.checkAccess() }
-                    val region = RenderRegion.fit(cache.geometry(document, page), frame.width, frame.height)
-                    val request = RenderRequest(RenderKey(selected.revision, page, region),
-                        frame.generation, RenderPriority.VISIBLE)
-                    val cached = cache[request]
-                    if (cached == null) _state.value = ready
-                    val bitmap = cached ?: document.render(page, region)
-                    if (cached == null) withContext(Dispatchers.IO) { source.checkAccess() }
-                    if (viewport.value != frame || !isCurrent(selected)) return@collectLatest
-                    if (cached == null) cache.store(request, bitmap)
-                    _state.value = ready.copy(bitmap = bitmap)
-                    val neighbour = page + 1
-                    if (neighbour < document.pageCount && cacheLimit >= region.bytes.toLong() * 2) {
-                        delay(250)
-                        val near = RenderRegion.fit(cache.geometry(document, neighbour), frame.width, frame.height)
-                        val previews = renderPlan(listOf(RenderRequest(RenderKey(selected.revision, neighbour, near),
-                            frame.generation, RenderPriority.ADJACENT)), selected.revision, frame.generation)
-                        for (preview in previews) {
-                            if (viewport.value == frame && isCurrent(selected)) {
-                                try {
-                                    if (cache[preview] == null) {
-                                        val image = document.render(preview.key.page, preview.key.region)
-                                        if (viewport.value == frame && isCurrent(selected)) cache.store(preview, image)
-                                    }
-                                } catch (error: PdfException) {
-                                    if (error.failure == PdfFailure.WORKER_FAILED) throw error
-                                }
-                            }
+            viewport.collectLatest { scheduled ->
+                if (scheduled == null || !isCurrent(selected)) return@collectLatest
+                val frame = scheduled.demand
+                val old = _rasters.value
+                _rasters.value = old.copy(
+                    previews = old.previews.filterKeys { it in frame.visible },
+                    tiles = if (old.tilePage == frame.page) old.tiles.filterKeys { it in frame.tiles } else emptyMap(),
+                    tilePage = frame.page,
+                    thumbnails = old.thumbnails.filterKeys { it in frame.thumbnails },
+                )
+                withContext(Dispatchers.IO) { source.checkAccess() }
+
+                suspend fun perform(page: Int, edge: Int, priority: ViewportPriority, tile: RenderRegion? = null) {
+                    try {
+                        val geometry = cache.geometry(document, page)
+                        val current = _rasters.value
+                        if (current.geometry[page] != geometry) {
+                            _rasters.value = current.copy(geometry = (current.geometry + (page to geometry))
+                                .entries.toList().takeLast(160).associate { it.toPair() })
+                        }
+                        val region = tile ?: RenderRegion.fit(geometry, edge, edge)
+                        val key = RenderKey(selected.revision, page, region)
+                        val pool = cache.pool(priority)
+                        val published = when (priority) {
+                            ViewportPriority.VISIBLE -> current.previews[page]
+                            ViewportPriority.TILE -> current.tiles[region]
+                            ViewportPriority.THUMBNAIL -> current.thumbnails[page]
+                            ViewportPriority.NEARBY -> current.previews[page]
+                        }?.takeIf { it.width == region.width && it.height == region.height }
+                        val image = pool[key] ?: published ?: (if (priority == ViewportPriority.VISIBLE) cache.prefetched(key) else null)
+                            ?: document.render(page, region)
+                        withContext(Dispatchers.IO) { source.checkAccess() }
+                        if (viewport.value != scheduled || !isCurrent(selected)) return
+                        pool.put(key, image)
+                        val raster = _rasters.value
+                        _rasters.value = when (priority) {
+                            ViewportPriority.VISIBLE -> raster.copy(previews = raster.previews + (page to image))
+                            ViewportPriority.TILE -> raster.copy(tiles = raster.tiles + (region to image))
+                            ViewportPriority.THUMBNAIL -> raster.copy(thumbnails = raster.thumbnails + (page to image))
+                            ViewportPriority.NEARBY -> raster
+                        }
+                        if (priority == ViewportPriority.VISIBLE && page == frame.page &&
+                            (_state.value as? ReaderState.Ready)?.pageFailure != null
+                        ) _state.value = ready
+                    } catch (error: PdfException) {
+                        if (error.failure in terminalFailures) throw error
+                        if (priority == ViewportPriority.VISIBLE && page == frame.page && viewport.value == scheduled) {
+                            _state.value = ready.copy(page = page, pageFailure = error.failure)
                         }
                     }
-                } catch (error: PdfException) {
-                    if (error.failure in listOf(PdfFailure.WORKER_FAILED, PdfFailure.ACCESS_REVOKED,
-                            PdfFailure.SOURCE_CHANGED, PdfFailure.SOURCE_UNAVAILABLE)) throw error
-                    if (viewport.value == frame && isCurrent(selected)) _state.value = ready.copy(pageFailure = error.failure)
+                }
+
+                for (work in frame.work(document.pageCount, tileLimit(), prefetch = cacheLimit > 0)) {
+                    if (viewport.value != scheduled || !isCurrent(selected)) break
+                    if (work.priority == ViewportPriority.NEARBY) delay(100)
+                    perform(work.page, work.edge, work.priority, work.tile)
                 }
             }
         } finally { monitor.cancel() }
     }
 
     private class SessionCache(budget: Long) {
-        private val pages = RenderCache<RenderKey, Bitmap>(budget * 7 / 8, Bitmap::getAllocationByteCount)
-        private val thumbs = RenderCache<RenderKey, Bitmap>(budget / 8, Bitmap::getAllocationByteCount)
-        private val sizes = RenderCache<Int, PageGeometry>(32) { 1 }
-        private fun cache(request: RenderRequest) = if (request.priority == RenderPriority.THUMBNAIL) thumbs else pages
-        operator fun get(request: RenderRequest): Bitmap? = cache(request)[request.key]
-        fun store(request: RenderRequest, bitmap: Bitmap) = cache(request).put(request.key, bitmap)
+        private val previews = RenderCache<RenderKey, Bitmap>(budget * 3 / 8, Bitmap::getAllocationByteCount)
+        private val tiles = RenderCache<RenderKey, Bitmap>(budget * 3 / 8, Bitmap::getAllocationByteCount)
+        private val nearby = RenderCache<RenderKey, Bitmap>(budget / 8, Bitmap::getAllocationByteCount)
+        private val thumbnails = RenderCache<RenderKey, Bitmap>(budget / 8, Bitmap::getAllocationByteCount)
+        private val sizes = RenderCache<Int, PageGeometry>(160) { 1 }
+        fun pool(priority: ViewportPriority) = when (priority) {
+            ViewportPriority.VISIBLE -> previews
+            ViewportPriority.TILE -> tiles
+            ViewportPriority.NEARBY -> nearby
+            ViewportPriority.THUMBNAIL -> thumbnails
+        }
+        fun prefetched(key: RenderKey): Bitmap? = nearby[key]
         suspend fun geometry(document: PdfDocument<Bitmap>, page: Int): PageGeometry =
             sizes[page] ?: document.geometry(page).also { sizes.put(page, it) }
         fun trim() {
-            pages.resize(0)
-            thumbs.resize(0)
+            previews.resize(0)
+            tiles.resize(0)
+            nearby.resize(0)
+            thumbnails.resize(0)
             sizes.resize(0)
         }
     }
 
     private companion object {
+        val terminalFailures = setOf(PdfFailure.WORKER_FAILED, PdfFailure.ACCESS_REVOKED,
+            PdfFailure.SOURCE_CHANGED, PdfFailure.SOURCE_UNAVAILABLE)
         val activeReader = Semaphore(1)
         fun memoryBudget(context: Context): Long {
             val memory = context.getSystemService(ActivityManager::class.java)

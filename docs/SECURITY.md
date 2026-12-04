@@ -13,3 +13,7 @@ The [PDF engine security assessment](PDF_ENGINE_SECURITY.md) covers parser advis
 ## Stage 3B.1 reader isolation
 
 The parser runs inside a non-exported isolated process. Provider grants are checked in the app. The worker receives read-only descriptors and bounded shared-memory outputs. The reader does not persist or log passwords or document contents. Device validation of isolation, recovery and API behavior is pending. See [PDF engine security](PDF_ENGINE_SECURITY.md#stage-3b1-worker).
+
+## Stage 3B.2 reading state
+
+The app stores minimal page and fit position information in the existing index. Clearing history deletes it, and password handling remains ephemeral. Night reading is a display filter. Sharing passes the original read-only content URI through Android's chooser. See [reader storage and security](PDF_READER.md#viewport-and-storage).

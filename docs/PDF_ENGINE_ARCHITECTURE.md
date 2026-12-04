@@ -51,3 +51,7 @@ Keep JNI signatures narrow and errors typed. Prevent C++ exceptions crossing JNI
 ## Stage 3B.1 implementation
 
 The platform-first path now has an implementation in PDFcraft. The PDF engine and document contracts are independent of Compose. The worker owns the framework renderer, and the main process owns reader state, indexed source access, shared-memory allocation and UI frames. One active reader owns an isolated binding. See [the implementation and its open gates](PDF_RENDERING.md).
+
+## Stage 3B.2 scheduling
+
+The Compose viewport publishes bounded demand by document revision and viewport generation. A single session prioritises visible previews, tiles, nearby and thumbnail requests against the existing remote engine. Reader settings and SQLite position checkpoints are independent of the parser and source lease. See [viewport architecture](PDF_READER.md#viewport-and-storage).

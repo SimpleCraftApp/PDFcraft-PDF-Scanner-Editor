@@ -74,3 +74,17 @@ Check for the success marker from each suite. The [benchmark script](PDF_ENGINE_
 | Evaluate API 29, API 30–34 below/at S Extensions 13, current ARM64, and 16 KB environments | Compare known rendering and rotated/mixed page geometry, cache memory, forms, annotations, large documents and malformed input. |
 
 Final local compilation and all three APK assemblies succeeded. All 37 unit tests passed. Android lint reported zero errors and nine existing warnings. No phone or emulator was available to run the instrumentation locally. Device fidelity, SDK extension behavior, real provider revocation and worker termination remain qualification gates.
+
+## Stage 3B.2 reader qualification
+
+Run the existing local compile, unit test, lint and three-APK build commands from Stage 3B.1. The host suite covers focal anchoring, fit and bounds, tile geometry, selection of the current page, and prioritisation. On a test device install the debug and instrumentation APKs, then run the existing `-e suite reader` instrumentation command. It runs a real isolated session, requests visible pages, tiles and thumbnails, replaces queued demands, verifies a saved position and checks migration and history clearing.
+
+Use the [corpus driver](PDF_ENGINE_BENCHMARKS.md#stage-3b2-viewport-workloads) on API 29, API 30–34 with and without S Extensions 13, recent ARM64, and 16 KB Android. Include a low-memory phone and a wide or resizable device where available. Check:
+
+- Continuous scroll through mixed page dimensions and the 1,000-page file. Jump near both ends and change reading mode without changing the document.
+- Pinch and double-tap at an off-centre point, pan between tile boundaries, then reset. Try one- and two-finger transitions and native edge Back. Compare rendered detail and seams against independent references.
+- Open, scroll and close thumbnails during active rendering. Test narrow sheets and wide sidebars. Confirm rapid navigation shows the final destination.
+- Rotate, resize, background, restart, and reopen. Verify saved positions, passwords, worker retry, removed permissions, and memory release. Clear history and confirm the position is forgotten.
+- Use light, dark, AMOLED and custom accent. Toggle Night reading and share the original. Test large text, TalkBack, keyboard, right-to-left paging, orientation preferences and fullscreen recovery.
+
+Local Kotlin compilation passed, all 43 unit tests passed and lint reported zero errors and five existing dependency and launcher-resource warnings. The signed debug, optimised unsigned release, and instrumentation APKs were generated. Debug and instrumentation signatures and static release ZIP alignment verified. No Android device or emulator was available locally. The runtime benchmark and device instrumentation remain pending.

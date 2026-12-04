@@ -27,3 +27,7 @@ The [PDF engine architecture](PDF_ENGINE_ARCHITECTURE.md) proposes a replaceable
 ## Stage 3B.1 reader
 
 An indexed PDF opens through the reader session. The existing provider layer validates and obtains a read-only asset before an isolated service parses and rasterises it. The shell consumes immutable reader states and a visible bitmap. The engine is independent of the UI and document index tables. See [PDF rendering](PDF_RENDERING.md).
+
+## Stage 3B.2 reader
+
+The reader separates UI modes and viewport geometry from the bounded rendering session. SQLite stores per-document reading checkpoints and private preferences store reader-wide settings. The document index, provider grants and isolated platform engine are reused. See [reader architecture](PDF_READER.md).

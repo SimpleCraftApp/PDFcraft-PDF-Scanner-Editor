@@ -1,5 +1,7 @@
 package com.simplecraft.pdfcraft.documents
 
+import com.simplecraft.pdfcraft.reader.ReadingPosition
+
 import java.io.FileNotFoundException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -147,6 +149,12 @@ internal class DocumentRepository(
 
     suspend fun readerEntry(id: String): Result<Pair<DocumentRecord, List<Location>>?> = read {
         store.find(id)?.let { it to store.alternatives(id).take(16) }
+    }
+
+    suspend fun readingPosition(id: String): ReadingPosition? = read { store.readingPosition(id) }.getOrNull()
+
+    suspend fun saveReadingPosition(id: String, position: ReadingPosition, time: Long) = withContext(io) {
+        store.saveReadingPosition(id, position, time)
     }
 
     suspend fun recordReaderOpen(id: String, location: Location) = maintainIndex {

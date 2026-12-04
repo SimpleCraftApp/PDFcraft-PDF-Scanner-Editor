@@ -37,6 +37,7 @@ def frame(page, title, width=612, height=792):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--large", action="store_true", help="also generate a >100 MB image workload")
+    parser.add_argument("--medium", action="store_true", help="also generate the 100-page reader workload")
     parser.add_argument("--hebrew-font", type=Path, default=WORK / "fonts" / "hebrew.ttf")
     parser.add_argument("--cjk-font", type=Path, default=WORK / "fonts" / "cjk.ttf")
     args = parser.parse_args()
@@ -88,6 +89,12 @@ def main():
         page.showPage()
     page.save()
     record("text-long.pdf", 1000, ["two text columns", "embedded Bitstream Vera", "outline", "repeated anchors"])
+    if args.medium:
+        sample = PdfWriter()
+        sample.append(destination / "text-long.pdf", pages=(0, 100), import_outline=False)
+        with (destination / "text-medium.pdf").open("wb") as output:
+            sample.write(output)
+        record("text-medium.pdf", 100, ["first 100 pages of text-long.pdf", "reader scrolling workload"])
 
     page = canvas(destination / "multilingual.pdf")
     frame(page, "Unicode and reading order")
