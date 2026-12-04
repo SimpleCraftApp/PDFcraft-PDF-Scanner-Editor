@@ -33,3 +33,7 @@ The lab evaluates narrow JNI render calls, safe fixture staging, bounded input a
 ## Stage 3B.1 worker
 
 The manifest declares a non-exported isolated worker. Binder receives read-only descriptors, bounded raster inputs and anonymous shared-memory handles. Worker watchdogs terminate only the isolated process for parser and raster stalls. The app can rebind after a typed failure, and revisions and viewport generations prevent stale display. PDFcraft calls only display and geometry operations and does not dispatch embedded actions, JavaScript, links, attachments or form submissions. Device renderer behavior and security patches remain operating-system dependencies. See [reader security and ownership](PDF_RENDERING.md#worker-and-bitmap-ownership).
+
+## Stage 3B.3 untrusted text and links
+
+The same worker reads text, selection rectangles and link data. The app checks the bounded primitive payload before use, including UTF-16 validity, signed page indices, finite geometry and HTTP(S) URI structure. Only a user-confirmed URI may launch a new browsable Android intent. No document-controlled flags, parcels or local grants are forwarded. A stall in a native text operation uses the same watchdog recovery path. [Text interaction](PDF_TEXT_INTERACTION.md) · [Security](SECURITY.md#stage-3b3-text-and-navigation)

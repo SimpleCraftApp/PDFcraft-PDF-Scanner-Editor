@@ -4,6 +4,7 @@ import kotlinx.coroutines.Deferred
 import kotlin.math.roundToInt
 
 internal enum class PdfFailure {
+    TEXT_UNAVAILABLE, TEXT_LIMIT,
     ACCESS_REVOKED, SOURCE_CHANGED, SOURCE_UNAVAILABLE, SOURCE_LIMIT, STORAGE_LIMIT, UNSUPPORTED_OR_DAMAGED,
     PASSWORD_REQUIRED_OR_UNSUPPORTED, PASSWORD_REJECTED_OR_UNSUPPORTED, PASSWORD_UNAVAILABLE,
     INVALID_PAGE, RENDER_FAILED, MEMORY_LIMIT, WORKER_FAILED, READER_BUSY
@@ -20,6 +21,8 @@ internal fun platformPath(sdk: Int, sExtension: Int): PlatformPath = when {
 }
 
 internal data class PdfCapabilities(val path: PlatformPath) {
+    val textInteraction: Boolean get() = path != PlatformPath.CLASSIC
+    val links: Boolean get() = textInteraction
     val passwordOpening: Boolean get() = path != PlatformPath.CLASSIC
     val enhancedAppearances: Boolean get() = path != PlatformPath.CLASSIC
 }
@@ -81,6 +84,7 @@ internal interface PdfEngine<Source, Raster> {
 }
 
 internal interface PdfDocument<Raster> {
+    val textAccess: PdfTextAccess? get() = null
     val pageCount: Int
     val capabilities: PdfCapabilities
     val disconnected: Deferred<Unit>

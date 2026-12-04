@@ -34,10 +34,30 @@ def frame(page, title, width=612, height=792):
     page.setFillColor(black)
 
 
+def dense_text(path, count):
+    page = canvas(path)
+    for number in range(1, count + 1):
+        frame(page, f"Page {number:04d}")
+        page.setFont("LabVera", 9)
+        for column, label in enumerate(("LEFT", "RIGHT")):
+            text = page.beginText(40 + 290 * column, 675)
+            text.setLeading(13)
+            text.setFont("LabVera", 9)
+            for line in range(35):
+                text.textLine(f"{label} {line + 1:02d} | ANCHOR | {number:04d} | café")
+            page.drawText(text)
+        if number % 100 == 1:
+            page.bookmarkPage(f"p{number}")
+            page.addOutlineEntry(f"Pages {number}–{number + 99}", f"p{number}")
+        page.showPage()
+    page.save()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--large", action="store_true", help="also generate a >100 MB image workload")
     parser.add_argument("--medium", action="store_true", help="also generate the 100-page reader workload")
+    parser.add_argument("--extended-text", action="store_true", help="also generate a 5,000-page text workload")
     parser.add_argument("--hebrew-font", type=Path, default=WORK / "fonts" / "hebrew.ttf")
     parser.add_argument("--cjk-font", type=Path, default=WORK / "fonts" / "cjk.ttf")
     args = parser.parse_args()
@@ -72,23 +92,11 @@ def main():
     page.save()
     record("text-small.pdf", 1, ["Latin text", "embedded Bitstream Vera subset", "outline", "search anchor"])
 
-    page = canvas(destination / "text-long.pdf")
-    for number in range(1, 1001):
-        frame(page, f"Page {number:04d}")
-        page.setFont("LabVera", 9)
-        for column, label in enumerate(("LEFT", "RIGHT")):
-            text = page.beginText(40 + 290 * column, 675)
-            text.setLeading(13)
-            text.setFont("LabVera", 9)
-            for line in range(35):
-                text.textLine(f"{label} {line + 1:02d} | ANCHOR | {number:04d} | café")
-            page.drawText(text)
-        if number % 100 == 1:
-            page.bookmarkPage(f"p{number}")
-            page.addOutlineEntry(f"Pages {number}–{number + 99}", f"p{number}")
-        page.showPage()
-    page.save()
+    dense_text(destination / "text-long.pdf", 1000)
     record("text-long.pdf", 1000, ["two text columns", "embedded Bitstream Vera", "outline", "repeated anchors"])
+    if args.extended_text:
+        dense_text(destination / "text-extended.pdf", 5000)
+        record("text-extended.pdf", 5000, ["two text columns", "embedded Bitstream Vera", "outline", "repeated anchors"])
     if args.medium:
         sample = PdfWriter()
         sample.append(destination / "text-long.pdf", pages=(0, 100), import_outline=False)

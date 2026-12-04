@@ -17,3 +17,7 @@ The parser runs inside a non-exported isolated process. Provider grants are chec
 ## Stage 3B.2 reading state
 
 The app stores minimal page and fit position information in the existing index. Clearing history deletes it, and password handling remains ephemeral. Night reading is a display filter. Sharing passes the original read-only content URI through Android's chooser. See [reader storage and security](PDF_READER.md#viewport-and-storage).
+
+## Stage 3B.3 text and navigation
+
+Queries, selection and extracted text remain ephemeral unless the user copies, shares or saves them. The reader marks clip data sensitive, requests explicit destinations for text export and stages temporary exports in app-private storage. Bookmarks persist separately from history and users can delete them from the bookmark panel. Only installed speech voices that report offline operation are offered. Confirmed web links delegate to a separate Android handler. The app adds neither network access nor automatic document actions. [Advanced reader](PDF_ADVANCED_READER.md) · [Text interaction](PDF_TEXT_INTERACTION.md)

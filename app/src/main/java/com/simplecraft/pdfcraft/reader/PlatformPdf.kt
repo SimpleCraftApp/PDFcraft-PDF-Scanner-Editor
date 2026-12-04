@@ -16,6 +16,8 @@ internal interface PlatformPdf : AutoCloseable {
     val pageCount: Int
     fun geometry(index: Int): PageGeometry
     fun draw(index: Int, bitmap: Bitmap, region: RenderRegion)
+    fun <T> withTextPage(index: Int, block: (FrameworkTextPage) -> T): T =
+        throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
 }
 
 internal fun currentPlatformPath(): PlatformPath {
@@ -57,6 +59,11 @@ private class EnhancedPdf(private val renderer: PdfRenderer) : PlatformPdf {
 
     override fun close() = renderer.close()
 
+    override fun <T> withTextPage(index: Int, block: (FrameworkTextPage) -> T): T = renderer.openPage(index).use {
+        block(FrameworkTextPage(PageGeometry(it.width, it.height), it::getTextContents, it::selectContent,
+            it::searchText, it::getLinkContents, it::getGotoLinks))
+    }
+
     companion object {
         fun open(fd: ParcelFileDescriptor, password: String?): PlatformPdf =
             EnhancedPdf(PdfRenderer(fd, LoadParams.Builder().setPassword(password).build()))
@@ -74,6 +81,11 @@ private class ExtensionPdf(private val renderer: PdfRendererPreV) : PlatformPdf 
     }
 
     override fun close() = renderer.close()
+
+    override fun <T> withTextPage(index: Int, block: (FrameworkTextPage) -> T): T = renderer.openPage(index).use {
+        block(FrameworkTextPage(PageGeometry(it.width, it.height), it::getTextContents, it::selectContent,
+            it::searchText, it::getLinkContents, it::getGotoLinks))
+    }
 
     companion object {
         fun open(fd: ParcelFileDescriptor, password: String?): PlatformPdf =

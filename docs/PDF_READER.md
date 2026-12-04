@@ -26,8 +26,8 @@ Reader preferences store the selected reading mode, fit, canvas, page colours, d
 
 ## Accessibility and release gate
 
-Toolbar buttons have labels and 48 dp targets. The page number is reachable as a jump control. Each canvas exposes one PDF page label, and the tiles do not create additional focus targets. Thumbnails indicate selection. Keyboard Page Up, Page Down and horizontally directed keys are supported. PDF text reading, selection and outline navigation are outside this stage.
+Toolbar buttons have labels and 48 dp targets. The page number is reachable as a jump control. Each canvas exposes one PDF page label, and tiles share that page's focus target. Thumbnails indicate selection. Keyboard Page Up, Page Down and horizontal direction keys work in the viewport. Stage 3B.3 adds accessible text tools and personal bookmarks. [Advanced reader](PDF_ADVANCED_READER.md)
 
 The local build validates compilation and host tests only. No Android device or emulator was available. Gesture interaction, mixed geometry, tile seams, renderer recovery, TalkBack, right-to-left layout, orientation, memory, and frame pacing across refresh rates remain device qualification gates. Use the [device procedure](TESTING.md#stage-3b2-reader-qualification) and [benchmark harness](PDF_ENGINE_BENCHMARKS.md#stage-3b2-viewport-workloads).
 
-Stage 3B.3 should first use those device results to tune tile density, cache and prefetch. Text geometry, document outline, bookmarks and accessible PDF text can then be evaluated through explicit SDK/extension capabilities.
+Stage 3B.3 adds an on-demand search toolbar and PDF-space overlays that follow the tiled viewport. The page and overflow panels expose bookmarks and capability-gated text actions. Android runtime testing still needs to verify viewport tuning, text alignment, gesture handoff and accessibility. [Text interaction](PDF_TEXT_INTERACTION.md)

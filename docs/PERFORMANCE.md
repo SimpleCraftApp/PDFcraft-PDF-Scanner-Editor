@@ -69,3 +69,13 @@ The release adds reader and IPC code. Its APK contains the same four AndroidX gr
 | Instrumentation | 150,436 | 157,700 | 7,264 bytes, 4.8286% |
 
 The viewport, controls, gestures and saved reader state add Android code and one vector resource. Package inspection found the same four AndroidX graphics-path library entries, the same permission and isolated rendering service, and no packaged fixture PDFs. Release DEX is 2,344,308 bytes before ZIP compression. R8 and resource shrinking remain enabled. These are local APK sizes. Device-specific download size, memory and frame timing remain unmeasured.
+
+## Stage 3B.3 APK sizes
+
+| Local APK | Stage 3B.2 bytes | Stage 3B.3 bytes | Growth |
+| --- | ---: | ---: | ---: |
+| Signed debug | 25,103,578 | 25,607,958 | 504,380 bytes (2.0092%) |
+| Optimised unsigned release | 2,580,152 | 2,727,688 | 147,536 bytes (5.7181%) |
+| Signed instrumentation | 157,700 | 180,248 | 22,548 bytes (14.2980%) |
+
+The release increase covers reader text interaction, bookmark navigation, speech, export and Binder contracts. The instrumentation increase adds engine, database and benchmark cases. R8 and resource shrinking remain enabled. The app retains the same four ABI entries for AndroidX graphics-path and the existing signature-level receiver permission. Its one manifest addition is a query for installed speech engines. Windows PDFium timings are documented separately. Android performance remains unmeasured. [Host lab and device procedures](PDF_ENGINE_BENCHMARKS.md#stage-3b3-text-and-navigation)

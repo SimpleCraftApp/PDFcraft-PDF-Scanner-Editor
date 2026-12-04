@@ -47,3 +47,7 @@ After that review, Stage 3B.2 can build a paged viewport with visible-tile prior
 ## Stage 3B.2 tiled viewport
 
 The reader requests previews, page regions and thumbnails over the existing IPC. It retains separate byte-weighted pools for previews, detail tiles, nearby prefetch and thumbnails. Visible references can survive eviction and account for additional memory beyond the cache budget. Zoom caps useful virtual dimensions, and the host validates every region against the worker limits. The viewport keeps previews underneath integer-aligned tiles while detail arrives. See [reader behavior and limits](PDF_READER.md).
+
+## Stage 3B.3 text and overlays
+
+The same engine that rasters the page supplies its display-point text boxes and selections. A shared transform maps these coordinates to the placed page and maps touches back to native page points. Search and selection drawing use the existing viewport and issue no extra raster requests. Device checks must still verify rotated or cropped pages and RTL handle behavior. [Text interaction](PDF_TEXT_INTERACTION.md)

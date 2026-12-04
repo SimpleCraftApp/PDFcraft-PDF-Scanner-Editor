@@ -11,12 +11,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
@@ -69,6 +72,11 @@ internal class ReaderSession(
     private var cacheLimit = cacheBudget
     private var currentCache: SessionCache? = null
     private var passwordPrompt: CompletableDeferred<String>? = null
+    private val rasterPriority = MutableStateFlow(false)
+    private data class TextOwner(val target: Target, val source: PdfSourceLease, val document: PdfDocument<Bitmap>,
+        val cache: SessionCache, val access: PdfTextAccess)
+    private var textOwner: TextOwner? = null
+    private val pageText = RenderCache<Int, PdfPageText>(480_000) { it.text.length * 2 + 32 }
 
     init {
         scope.launch { foreground.collect { active -> if (!active) flushPosition() } }
@@ -166,11 +174,81 @@ internal class ReaderSession(
     fun trimMemory() {
         cacheLimit = 0
         currentCache?.trim()
+        pageText.resize(0)
         _rasters.value = _rasters.value.copy(tiles = emptyMap(), thumbnails = emptyMap())
         viewport.value?.demand?.let { request(it) }
     }
 
     private fun tileLimit() = if (cacheLimit == 0L) 4 else if (lowRam) 9 else 16
+
+    private suspend fun <T> textOperation(background: Boolean, block: suspend (TextOwner) -> T): T {
+        val owner = textOwner ?: throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
+        if (background) rasterPriority.first { !it }
+        currentCoroutineContext().ensureActive()
+        if (textOwner !== owner || !isCurrent(owner.target)) throw kotlinx.coroutines.CancellationException()
+        withContext(Dispatchers.IO) { owner.source.checkAccess() }
+        val result = block(owner)
+        if (textOwner !== owner || !isCurrent(owner.target)) throw kotlinx.coroutines.CancellationException()
+        withContext(Dispatchers.IO) { owner.source.checkAccess() }
+        if (textOwner !== owner || !isCurrent(owner.target)) throw kotlinx.coroutines.CancellationException()
+        return result
+    }
+
+    suspend fun extractPage(page: Int, background: Boolean = false): PdfPageText = textOperation(background) { owner ->
+        pageText[page] ?: run {
+            val text = StringBuilder()
+            var offset: Int? = 0
+            var partial = false
+            while (offset != null) {
+                currentCoroutineContext().ensureActive()
+                if (textOwner !== owner || !isCurrent(owner.target)) throw kotlinx.coroutines.CancellationException()
+                if (background) rasterPriority.first { !it }
+                val chunk = owner.access.textChunk(page, offset)
+                text.append(chunk.text)
+                if (text.length > MAX_PAGE_TEXT) throw PdfException(PdfFailure.TEXT_LIMIT)
+                partial = partial || chunk.partial
+                offset = chunk.next
+            }
+            PdfPageText(text.toString(), partial).also {
+                if (textOwner === owner && isCurrent(owner.target)) pageText.put(page, it)
+            }
+        }
+    }
+
+    suspend fun findOnPage(page: Int, query: TextQuery): PdfSearchBatch = textOperation(true) { owner ->
+        owner.access.find(page, query, owner.cache.geometry(owner.document, page))
+    }
+
+    suspend fun selectText(page: Int, start: PdfBoundary, end: PdfBoundary): PdfSelection? =
+        textOperation(false) { owner ->
+            owner.access.select(page, start, end, owner.cache.geometry(owner.document, page))
+        }
+
+    suspend fun pageLinks(page: Int): List<PdfLink> = textOperation(false) { owner ->
+        owner.access.links(page, owner.cache.geometry(owner.document, page))
+    }
+
+    suspend fun pageGeometry(page: Int): PageGeometry = textOperation(false) { owner ->
+        owner.cache.geometry(owner.document, page)
+    }
+
+    suspend fun bookmarks() = target.value?.id?.let { repository.bookmarks(it) }.orEmpty()
+
+    suspend fun addBookmark(page: Int, label: String): Boolean {
+        val id = target.value?.id ?: return false
+        val ready = _state.value as? ReaderState.Ready ?: return false
+        if (page !in 0 until ready.count) return false
+        val position = checkpoint?.takeIf { it.page == page } ?: ReadingPosition(page)
+        return repository.addBookmark(id, position, label)
+    }
+
+    suspend fun nameBookmark(bookmark: Long, label: String) {
+        target.value?.id?.let { repository.nameBookmark(it, bookmark, label) }
+    }
+
+    suspend fun deleteBookmarks(ids: Set<Long>) {
+        target.value?.id?.let { repository.deleteBookmarks(it, ids) }
+    }
 
     private fun isCurrent(selected: Target): Boolean = foreground.value && target.value == selected
 
@@ -198,14 +276,16 @@ internal class ReaderSession(
             if (!isCurrent(selected)) return
             val ready = ReaderState.Ready(name, position.page, opened.pageCount, opened.capabilities,
                 position = position, revision = selected.revision)
+            cache = SessionCache(cacheLimit)
+            currentCache = cache
+            opened.textAccess?.let { textOwner = TextOwner(selected, source, opened, cache, it) }
+            if (cacheLimit > 0) pageText.resize(480_000)
             _state.value = ready
             scope.launch {
                 try { repository.recordReaderOpen(selected.id, location) }
                 catch (error: CancellationException) { throw error }
                 catch (_: Exception) { /* A history write must not prevent reading. */ }
             }
-            cache = SessionCache(cacheLimit)
-            currentCache = cache
             present(selected, ready, source, opened, cache)
         } catch (error: PdfException) {
             if (isCurrent(selected)) { _rasters.value = ReaderRasters(); _state.value = ReaderState.Failed(name, error.failure) }
@@ -217,6 +297,8 @@ internal class ReaderSession(
             passwordPrompt?.cancel()
             passwordPrompt = null
             cache?.trim()
+            textOwner = null
+            pageText.resize(0)
             currentCache = null
             withContext(NonCancellable) {
                 try {
@@ -340,10 +422,18 @@ internal class ReaderSession(
                     }
                 }
 
-                for (work in frame.work(document.pageCount, tileLimit(), prefetch = cacheLimit > 0)) {
-                    if (viewport.value != scheduled || !isCurrent(selected)) break
-                    if (work.priority == ViewportPriority.NEARBY) delay(100)
-                    perform(work.page, work.edge, work.priority, work.tile)
+                rasterPriority.value = true
+                try {
+                    for (work in frame.work(document.pageCount, tileLimit(), prefetch = cacheLimit > 0)) {
+                        if (viewport.value != scheduled || !isCurrent(selected)) break
+                        if (work.priority == ViewportPriority.NEARBY || work.priority == ViewportPriority.THUMBNAIL) {
+                            rasterPriority.value = false
+                        }
+                        if (work.priority == ViewportPriority.NEARBY) delay(100)
+                        perform(work.page, work.edge, work.priority, work.tile)
+                    }
+                } finally {
+                    rasterPriority.value = false
                 }
             }
         } finally { monitor.cancel() }

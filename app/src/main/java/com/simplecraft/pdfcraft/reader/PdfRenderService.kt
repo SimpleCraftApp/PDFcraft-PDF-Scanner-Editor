@@ -25,6 +25,8 @@ class PdfRenderService : Service() {
     private val access = ReentrantLock()
     private val watchdog = ScheduledThreadPoolExecutor(1).apply { removeOnCancelPolicy = true }
     private var document: PlatformPdf? = null
+    private val textCache = RenderCache<Int, PdfPageText>(640_000) { it.text.length * 2 + 32 }
+    private val trimText = AtomicBoolean(false)
     @Volatile private var destroyed = false
 
     private val binder = object : IPdfWorker.Stub() {
@@ -105,9 +107,49 @@ class PdfRenderService : Service() {
             release()
             Bundle()
         }
+
+        override fun textChunk(page: Int, offset: Int): Bundle = guarded(8, PdfFailure.TEXT_UNAVAILABLE) {
+            val owner = pageOwner(page)
+            val text = textCache[page] ?: owner.withTextPage(page) { it.text() }.also { textCache.put(page, it) }
+            if (offset !in 0..text.text.length ||
+                (offset in 1 until text.text.length && text.text[offset].isLowSurrogate() && text.text[offset - 1].isHighSurrogate())
+            ) throw PdfException(PdfFailure.INVALID_PAGE)
+            val end = unicodeEnd(text.text, offset + TEXT_CHUNK)
+            PdfTextChunk(text.text.substring(offset, end), end.takeIf { it < text.text.length }, text.partial).toWire()
+        }
+
+        override fun find(page: Int, query: String, matchCase: Boolean, wholeWord: Boolean): Bundle =
+            guarded(8, PdfFailure.TEXT_UNAVAILABLE) {
+                if (query.length !in 1..MAX_QUERY || query.isBlank() || safeUnicode(query) != query) {
+                    throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
+                }
+                pageOwner(page).withTextPage(page) {
+                    val text = textCache[page] ?: it.text().also { value -> textCache.put(page, value) }
+                    it.find(text, TextQuery(query, matchCase, wholeWord)).toWire()
+                }
+            }
+
+        override fun select(page: Int, start: Bundle, end: Bundle): Bundle = guarded(8, PdfFailure.TEXT_UNAVAILABLE) {
+            pageOwner(page).withTextPage(page) {
+                it.select(checkedBoundary(start, it.geometry), checkedBoundary(end, it.geometry)).toWire()
+            }
+        }
+
+        override fun links(page: Int): Bundle = guarded(8, PdfFailure.TEXT_UNAVAILABLE) {
+            val owner = pageOwner(page)
+            owner.withTextPage(page) { it.links(owner.pageCount).linksToWire() }
+        }
     }
 
     override fun onBind(intent: Intent): IPdfWorker.Stub? = binder.takeIf { Process.isIsolated() }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        trimText.set(true)
+        if (access.tryLock()) {
+            try { trimTextCache() } finally { access.unlock() }
+        }
+    }
 
     override fun onDestroy() {
         destroyed = true
@@ -126,7 +168,12 @@ class PdfRenderService : Service() {
     private fun release() {
         val current = document
         document = null
+        textCache.resize(0)
         current?.close()
+    }
+
+    private fun trimTextCache() {
+        if (trimText.getAndSet(false)) textCache.resize(0)
     }
 
     private inline fun guarded(seconds: Long, fallback: PdfFailure, block: () -> Bundle): Bundle {
@@ -156,6 +203,7 @@ class PdfRenderService : Service() {
                 deadline.cancel(false)
             }
         } finally {
+            trimTextCache()
             access.unlock()
         }
     }

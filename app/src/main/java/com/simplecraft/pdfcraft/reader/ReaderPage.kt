@@ -36,8 +36,9 @@ internal fun ReaderPage(
     onShare: () -> Unit,
     onChoose: () -> Unit,
 ) {
+    val export = rememberTextExport(session)
     if (state is ReaderState.Ready) {
-        PremiumReader(state, session, onClose, onDetails, onShare, onChoose)
+        PremiumReader(state, session, onClose, onDetails, onShare, onChoose, export)
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -92,6 +93,8 @@ private fun PasswordDialog(retry: Boolean, onPassword: (String) -> Unit, onClose
 @Composable
 internal fun ReaderFailure(failure: PdfFailure, retry: () -> Unit, choose: () -> Unit) {
     val message = when (failure) {
+        PdfFailure.TEXT_UNAVAILABLE -> "This page does not expose usable text."
+        PdfFailure.TEXT_LIMIT -> "This text exceeds the reader’s limit."
         PdfFailure.ACCESS_REVOKED -> "PDF access expired. Choose the file again to restore access."
         PdfFailure.SOURCE_CHANGED -> "The PDF changed while it was open. Reopen it to see the current file."
         PdfFailure.SOURCE_UNAVAILABLE -> "The file or its storage provider is unavailable."

@@ -19,6 +19,10 @@ import android.system.OsConstants
 import androidx.core.content.FileProvider
 import com.simplecraft.pdfcraft.documents.AndroidDocumentProviders
 import com.simplecraft.pdfcraft.documents.DocumentRepository
+import com.simplecraft.pdfcraft.documents.DocumentRecord
+import com.simplecraft.pdfcraft.documents.Grant
+import com.simplecraft.pdfcraft.documents.Location
+import com.simplecraft.pdfcraft.documents.Metadata
 import com.simplecraft.pdfcraft.documents.Origin
 import com.simplecraft.pdfcraft.documents.SqliteDocumentStore
 import kotlinx.coroutines.CoroutineScope
@@ -55,6 +59,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
             }
             verifyReaderSession(file)
             verifyReadingMigration()
+            verifyBookmarks()
             check(file.readBytes().contentEquals(bytes))
         } finally { file.delete() }
     }
@@ -66,6 +71,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
                 val page = doc.startPage(AndroidPdfDocument.PageInfo.Builder(shape.first, shape.second, index + 1).create())
                 val paint = Paint().apply { color = if (index == 0) Color.RED else Color.BLUE }
                 page.canvas.drawRect(120f, 120f, 360f, 360f, paint)
+                page.canvas.drawText("Reader anchor café", 32f, 54f, Paint().apply { textSize = 20f })
                 doc.finishPage(page)
             }
             file.outputStream().use(doc::writeTo)
@@ -120,6 +126,20 @@ internal class ReaderDeviceChecks(private val context: Context) {
             try {
                 check(document.pageCount == 2 && document.capabilities.path == currentPlatformPath())
                 check(document.geometry(1) == PageGeometry(640, 480))
+                val text = document.textAccess
+                if (document.capabilities.textInteraction) {
+                    checkNotNull(text)
+                    val geometry = document.geometry(0)
+                    val extracted = text.textChunk(0, 0)
+                    val start = extracted.text.indexOf("Reader")
+                    check(start >= 0 && !extracted.partial)
+                    val hit = text.find(0, TextQuery("Reader", matchCase = true), geometry).matches.single()
+                    check(hit.boxes.isNotEmpty() && hit.boxes.all { it.valid(geometry) })
+                    val exact = checkNotNull(text.select(0, PdfBoundary(index = start),
+                        PdfBoundary(index = start + "Reader".length), geometry))
+                    check(exact.text == "Reader" && exact.boxes.all { it.valid(geometry) })
+                    check(text.links(0, geometry).isEmpty())
+                } else check(text == null)
                 val invalid = runCatching { document.geometry(2) }.exceptionOrNull()
                 check((invalid as? PdfException)?.failure == PdfFailure.INVALID_PAGE)
                 bitmap = document.render(0, RenderRegion.fit(document.geometry(0), 1024, 1024))
@@ -203,6 +223,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
                 val old = store.writableDatabase
                 old.execSQL("INSERT INTO documents (id, name, search_name, mime, opened, favourite) VALUES ('fixture', 'Test.pdf', 'test.pdf', 'application/pdf', 10, 1)")
                 old.execSQL("DROP TABLE reading_positions")
+                old.execSQL("DROP TABLE reading_bookmarks")
                 old.version = 2
             }
             SqliteDocumentStore(context, db).use { store ->
@@ -217,6 +238,36 @@ internal class ReaderDeviceChecks(private val context: Context) {
         } finally { context.deleteDatabase(db) }
     }
 
+    private fun verifyBookmarks() {
+        val db = "bookmark-migration-${UUID.randomUUID()}.db"
+        try {
+            SqliteDocumentStore(context, db).use { store ->
+                val old = store.writableDatabase
+                old.execSQL("INSERT INTO documents (id, name, search_name, mime, opened, favourite) VALUES ('fixture', 'Test.pdf', 'test.pdf', 'application/pdf', 10, 1)")
+                old.execSQL("DROP TABLE reading_bookmarks")
+                old.version = 3
+            }
+            SqliteDocumentStore(context, db).use { store ->
+                check(store.addBookmark("fixture", 7, .375f, "Reference", 100))
+                check(!store.addBookmark("fixture", 7, 0f, "Duplicate", 101))
+                val bookmark = store.bookmarks("fixture").single()
+                check(bookmark.page == 7 && bookmark.fraction == .375f)
+                store.clearHistory(null)
+                check(store.bookmarks("fixture").single() == bookmark)
+                store.nameBookmark("fixture", bookmark.id, "New label")
+                check(store.bookmarks("fixture").single().label == "New label")
+                val before = Location("fixture", "content://fixtures/old", "fixtures", Origin.PRIVATE, Grant.PRIVATE)
+                val after = before.copy(id = "renamed", uri = "content://fixtures/new")
+                store.replaceAfterMutation(before, DocumentRecord(after, Metadata("Renamed.pdf", "application/pdf", 500, 20)))
+                check(store.bookmarks("fixture").isEmpty())
+                val moved = store.bookmarks(after.id).single()
+                check(moved.page == bookmark.page && moved.fraction == bookmark.fraction && moved.label == "New label")
+                store.deleteBookmarks(after.id, setOf(moved.id))
+                check(store.bookmarks(after.id).isEmpty())
+            }
+        } finally { context.deleteDatabase(db) }
+    }
+
     suspend fun benchmark(args: Bundle): JSONObject {
         val fixtures = args.getString("fixture", "").split(',')
         check(fixtures.isNotEmpty() && fixtures.all { it in knownFixtures })
@@ -224,11 +275,12 @@ internal class ReaderDeviceChecks(private val context: Context) {
         val output = File(context.filesDir, "reader-test-results").apply { mkdirs() }
         val n = if (args.getString("quick") == "true") 5 else 25
         val capture = args.getString("capture") == "true"
+        val advanced = args.getString("advanced-text") == "true"
         val results = JSONObject()
         for (name in fixtures) {
             val file = File(input, "$name.pdf")
             check(file.isFile)
-            results.put(name, measureFixture(name, file, n, output.takeIf { capture }))
+            results.put(name, measureFixture(name, file, n, output.takeIf { capture }, advanced))
         }
         return JSONObject().put("engine", currentPlatformPath().name).put("sdk", Build.VERSION.SDK_INT)
             .put("build_fingerprint", Build.FINGERPRINT).put("abis", JSONArray(Build.SUPPORTED_ABIS.toList()))
@@ -236,7 +288,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
             .put("page_size_bytes", Os.sysconf(OsConstants._SC_PAGESIZE)).put("fixtures", results)
     }
 
-    private suspend fun measureFixture(name: String, file: File, n: Int, capture: File?): JSONObject {
+    private suspend fun measureFixture(name: String, file: File, n: Int, capture: File?, advanced: Boolean): JSONObject {
         val result = JSONObject()
         val encrypted = name == "encrypted"
         if (encrypted) {
@@ -281,6 +333,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
                     result.put("sequential", samples(count) { renderPage(document, it, 1024) })
                     result.put("random", samples(count) { renderPage(document, random.nextInt(document.pageCount), 1024) })
                 }
+                if (advanced) result.put("text", measureText(document))
                 if (capture != null) {
                     val captured = JSONArray()
                     fun filename(index: Int) = if (index == 0) "foundation-$name.png" else "foundation-$name-p${index + 1}.png"
@@ -309,6 +362,45 @@ internal class ReaderDeviceChecks(private val context: Context) {
             result.put("app_memory_closed", memory())
         }
         return result
+    }
+
+    private suspend fun measureText(document: PdfDocument<Bitmap>): JSONObject {
+        val access = document.textAccess ?: return JSONObject().put("available", false)
+        val result = JSONObject().put("available", true)
+        val first = SystemClock.elapsedRealtimeNanos()
+        val data = access.textChunk(0, 0)
+        result.put("first_chunk_ms", elapsed(first)).put("first_chunk_chars", data.text.length)
+        if (data.text.isBlank() || data.partial) return result.put("first_chunk_partial", data.partial)
+        val word = if ("ANCHOR" in data.text) "ANCHOR"
+            else Regex("[\\p{L}]{3,}").find(data.text)?.value?.take(30) ?: return result
+        val searchStart = SystemClock.elapsedRealtimeNanos()
+        var firstMatch: Double? = null
+        var last = SearchProgress()
+        scanDocument(document.pageCount, 0, { page ->
+            access.find(page, TextQuery(word), document.geometry(page))
+        }) {
+            if (firstMatch == null && it.confirmedMatches > 0) firstMatch = elapsed(searchStart)
+            last = it
+        }
+        result.put("first_match_ms", firstMatch ?: JSONObject.NULL)
+            .put("search_ms", elapsed(searchStart)).put("searched_pages", last.processed)
+            .put("matches", last.confirmedMatches).put("partial", last.incomplete)
+        val extractionStart = SystemClock.elapsedRealtimeNanos()
+        var units = 0L
+        var partialPages = 0
+        for (page in 0 until document.pageCount) {
+            var offset: Int? = 0
+            var partial = false
+            while (offset != null) {
+                val chunk = access.textChunk(page, offset)
+                units += chunk.text.length
+                partial = partial || chunk.partial
+                offset = chunk.next
+            }
+            if (partial) partialPages++
+        }
+        return result.put("extraction_ms", elapsed(extractionStart)).put("extracted_utf16_units", units)
+            .put("partial_extraction_pages", partialPages)
     }
 
     private suspend fun renderPage(document: PdfDocument<Bitmap>, page: Int, size: Int) {
@@ -346,7 +438,7 @@ internal class ReaderDeviceChecks(private val context: Context) {
     private fun elapsed(start: Long) = (SystemClock.elapsedRealtimeNanos() - start) / 1e6
 
     private companion object {
-        val knownFixtures = setOf("text-small", "text-medium", "text-long", "multilingual", "vector-mixed", "images-scan",
+        val knownFixtures = setOf("text-small", "text-medium", "text-long", "text-extended", "multilingual", "advanced-text", "vector-mixed", "images-scan",
             "large-images", "oversize-page", "forms-annotations", "encrypted", "truncated")
     }
 }

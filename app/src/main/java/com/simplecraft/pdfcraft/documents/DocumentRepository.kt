@@ -153,6 +153,20 @@ internal class DocumentRepository(
 
     suspend fun readingPosition(id: String): ReadingPosition? = read { store.readingPosition(id) }.getOrNull()
 
+    suspend fun bookmarks(id: String) = withContext(io) { store.bookmarks(id) }
+
+    suspend fun addBookmark(id: String, position: ReadingPosition, label: String) = maintainIndex {
+        store.addBookmark(id, position.page, position.fraction, bookmarkLabel(label), clock())
+    }
+
+    suspend fun nameBookmark(id: String, bookmark: Long, label: String) = maintainIndex {
+        store.nameBookmark(id, bookmark, bookmarkLabel(label))
+    }
+
+    suspend fun deleteBookmarks(id: String, bookmarks: Set<Long>) = maintainIndex { store.deleteBookmarks(id, bookmarks) }
+
+    private fun bookmarkLabel(label: String) = label.take(80).filterNot { it.isISOControl() }.trim()
+
     suspend fun saveReadingPosition(id: String, position: ReadingPosition, time: Long) = withContext(io) {
         store.saveReadingPosition(id, position, time)
     }
