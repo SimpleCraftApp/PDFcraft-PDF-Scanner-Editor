@@ -21,3 +21,7 @@ The reader uses existing Compose foundation, the platform renderer and the exist
 ## Stage 3B.3
 
 The reader uses the installed Android PDF and speech APIs, existing AndroidX libraries and the SQLite index. There are no new production dependencies, packaged corpus files, bundled fonts or speech models. API-visible speech-engine discovery declares a single TTS service query without adding a permission. The external Windows lab stages pinned SIL Open Font License Noto fonts and their notices separately. PDFium remains research-only. [Engine licensing](PDF_ENGINE_LICENSING.md) · [Fallback assessment](PDF_ENGINE_EVALUATION.md#stage-3b3-fallback-assessment)
+
+## Stage 4A.1
+
+QPDF, zlib, libjpeg-turbo and the NDK C++ runtime are statically linked in the standalone lab. The existing app dependency graph is unchanged, and both builds reuse the same reader source-staging code. [Source pins and notices](QPDF_QUALIFICATION.md) · [Lab SBOM](../tools/pdf-structural-evaluation/evidence/android-lab.cdx.json)

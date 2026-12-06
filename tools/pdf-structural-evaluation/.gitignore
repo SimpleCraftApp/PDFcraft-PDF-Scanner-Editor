@@ -1,0 +1,6 @@
+/work/
+__pycache__/
+/.gradle/
+/android/.gradle/
+/android/build/
+/android/local.properties

@@ -1,0 +1,304 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "lab",
+      "name": "PDFcraft structural Android lab",
+      "version": "4A.1",
+      "description": "Standalone evaluation APK on arm64-v8a, armeabi-v7a and x86_64. Production APK is outside this SBOM."
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "qpdf",
+      "name": "QPDF",
+      "version": "12.4.3-dev.534fa9a",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://codeload.github.com/qpdf/qpdf/tar.gz/534fa9a3c02378ea4725d9361dde16bf3d3d3d32",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "729e4c0129fe1a3ae624d10db162f619363990d67556ca94fbbfae3e4aadac62"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "zlib",
+      "name": "zlib",
+      "version": "1.4",
+      "licenses": [
+        {
+          "expression": "Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jpeg",
+      "name": "libjpeg-turbo",
+      "version": "3.2.1",
+      "licenses": [
+        {
+          "expression": "IJG AND BSD-3-Clause"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.1/libjpeg-turbo-3.2.1.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "qpdf-native-crypto",
+      "name": "QPDF native crypto",
+      "version": "12.4.3-dev.534fa9a",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/qpdf/qpdf/blob/534fa9a3c02378ea4725d9361dde16bf3d3d3d32/NOTICE.md"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "aes-rijndael",
+      "name": "Erdelsky Rijndael",
+      "version": "QPDF snapshot",
+      "licenses": [
+        {
+          "expression": "LicenseRef-Public-Domain"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "sphlib",
+      "name": "sphlib SHA-2",
+      "version": "3.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "cxx",
+      "name": "Android NDK libc++/libc++abi/compiler-rt",
+      "version": "28.2.13676358",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://developer.android.com/ndk/downloads/revision_history"
+        }
+      ]
+    },
+    {
+      "type": "platform",
+      "bom-ref": "android-platform",
+      "name": "Android bionic libc/libm/libdl and framework",
+      "version": "API 29+",
+      "licenses": [
+        {
+          "expression": "LicenseRef-Android-platform-notices"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://android.googlesource.com/platform/bionic/"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "kotlin-stdlib",
+      "name": "Kotlin standard library",
+      "version": "2.2.10",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/JetBrains/kotlin"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "coroutines-android",
+      "name": "Kotlin coroutines Android",
+      "version": "1.10.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/Kotlin/kotlinx.coroutines"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "coroutines-core-jvm",
+      "name": "Kotlin coroutines core JVM",
+      "version": "1.10.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/Kotlin/kotlinx.coroutines"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jetbrains-annotations",
+      "name": "JetBrains annotations",
+      "version": "23.0.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/JetBrains/java-annotations"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "qpdf",
+      "dependsOn": [
+        "zlib",
+        "jpeg",
+        "qpdf-native-crypto",
+        "cxx",
+        "android-platform"
+      ]
+    },
+    {
+      "ref": "zlib",
+      "dependsOn": []
+    },
+    {
+      "ref": "jpeg",
+      "dependsOn": []
+    },
+    {
+      "ref": "qpdf-native-crypto",
+      "dependsOn": [
+        "aes-rijndael",
+        "sphlib",
+        "android-platform"
+      ]
+    },
+    {
+      "ref": "aes-rijndael",
+      "dependsOn": []
+    },
+    {
+      "ref": "sphlib",
+      "dependsOn": []
+    },
+    {
+      "ref": "cxx",
+      "dependsOn": []
+    },
+    {
+      "ref": "android-platform",
+      "dependsOn": []
+    },
+    {
+      "ref": "kotlin-stdlib",
+      "dependsOn": [
+        "jetbrains-annotations"
+      ]
+    },
+    {
+      "ref": "coroutines-android",
+      "dependsOn": [
+        "coroutines-core-jvm",
+        "kotlin-stdlib"
+      ]
+    },
+    {
+      "ref": "coroutines-core-jvm",
+      "dependsOn": [
+        "kotlin-stdlib",
+        "jetbrains-annotations"
+      ]
+    },
+    {
+      "ref": "jetbrains-annotations",
+      "dependsOn": []
+    },
+    {
+      "ref": "lab",
+      "dependsOn": [
+        "qpdf",
+        "cxx",
+        "android-platform",
+        "kotlin-stdlib",
+        "coroutines-android"
+      ]
+    }
+  ]
+}

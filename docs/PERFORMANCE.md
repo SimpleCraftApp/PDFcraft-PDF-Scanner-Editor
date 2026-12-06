@@ -79,3 +79,18 @@ The viewport, controls, gestures and saved reader state add Android code and one
 | Signed instrumentation | 157,700 | 180,248 | 22,548 bytes (14.2980%) |
 
 The release increase covers reader text interaction, bookmark navigation, speech, export and Binder contracts. The instrumentation increase adds engine, database and benchmark cases. R8 and resource shrinking remain enabled. The app retains the same four ABI entries for AndroidX graphics-path and the existing signature-level receiver permission. Its one manifest addition is a query for installed speech engines. Windows PDFium timings are documented separately. Android performance remains unmeasured. [Host lab and device procedures](PDF_ENGINE_BENCHMARKS.md#stage-3b3-text-and-navigation)
+
+## Stage 4A.1 APK sizes
+
+| Local artifact | Bytes | Difference from equivalent Stage 3B.3 production APK |
+| --- | ---: | ---: |
+| Production signed debug | 25,609,358 | +1,400 (0.0055%) |
+| Production optimised unsigned release | 2,727,688 | 0 |
+| Production instrumentation | 180,248 | 0 |
+| Lab signed universal debug | 8,882,406 | Separate package |
+| Lab optimised unsigned universal release | 4,878,533 | Separate package |
+| Lab optimised unsigned ARM64 release | 1,875,420 | Separate package |
+| Lab unsigned ARM64 AAB | 1,672,877 | Separate package |
+| Lab instrumentation | 46,892 | Separate package |
+
+The ARM64 release library stored in the lab APK accounts for 1,691,624 bytes. The universal lab holds 4,670,392 native bytes across three ABIs. The apparent difference between the two lab release APKs measures the additional ABI entries and alignment, while production receives no QPDF native library. Compare future optional delivery using per-device APK sets and actual installation, rather than comparing the standalone lab APK with the shipping app. [Library sizes and Windows timing](PDF_STRUCTURAL_BENCHMARKS.md)

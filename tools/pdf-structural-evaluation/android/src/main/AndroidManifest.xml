@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:allowBackup="false"
+        android:fullBackupContent="@xml/structural_full_backup_rules"
+        android:dataExtractionRules="@xml/structural_backup_rules"
+        android:label="PDFcraft structural lab"
+        tools:ignore="MissingApplicationIcon">
+        <service
+            android:name=".StructuralService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":structural" />
+    </application>
+</manifest>

@@ -18,8 +18,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 
-internal const val MAX_SOURCE_BYTES = 2L * 1024 * 1024 * 1024
-
 /** Only the reader passes us descriptors. This process has no app UID, provider credentials or permissions. */
 class PdfRenderService : Service() {
     private val access = ReentrantLock()

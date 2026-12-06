@@ -106,3 +106,24 @@ Install the signed debug and instrumentation APKs and run both instrumentation s
 | Switch airplane mode on and test installed, missing and uninstalled voices. Interrupt audio, background and close | Installed offline speech succeeds. Unavailable voices report a state. Focus loss or background pauses and close stops playback. |
 
 Capture actual APK screenshots in each theme and on mixed-page, search, selection and bookmark screens. Use System Trace or frame stats for responsiveness during search. Sample app and worker memory at open, during search, after cache trim and after close. Record selection, navigation, cancellation and TTS latency separately from isolated benchmark calls.
+
+## Stage 4A.1 structural lab
+
+The production Kotlin, AIDL and host test build passed all 53 unit tests and reported zero lint errors and five existing warnings. The standalone lab compiled Kotlin, AIDL and native code and passed eight unit tests. The Windows source harness passed the synthetic corpus and independent checks. Both Android instrumentation packages compiled. Local ADB showed no device and the emulator executable was unavailable. Live compatibility, provider behavior, cancellation, process isolation and 16 KiB loading remain device gates.
+
+Build using the pinned recipe, then use the matching signed lab pair on a test device. Commands are run from the repository. [Build and host tests](PDF_STRUCTURAL_BENCHMARKS.md#reproduce)
+
+```powershell
+adb devices -l
+adb -s $deviceSerial shell getprop ro.build.fingerprint
+adb -s $deviceSerial shell getprop ro.product.cpu.abi
+adb -s $deviceSerial shell getconf PAGE_SIZE
+$labApks = '.\tools\pdf-structural-evaluation\work\artifacts'
+adb -s $deviceSerial install -r "$labApks\structural-lab-debug.apk"
+adb -s $deviceSerial install -r "$labApks\structural-lab-androidTest.apk"
+adb -s $deviceSerial shell am instrument -w com.simplecraft.pdfcraft.structural.test/com.simplecraft.pdfcraft.structural.StructuralInstrumentation
+```
+
+Look for `structural=PASS`. The runner creates a synthetic private PDF, checks split ordering via the real Binder and JNI paths, samples output with PdfRenderer, exercises a pipe, denies a simulated revoked source and cancels before publication. It verifies source hashes and removes its intermediate files. Production reader suites can also run on the same device. [Production test commands](#stage-3b1-reader-foundation)
+
+Run on API 29, recent ARM64, a low-memory device, an x86_64 emulator and Android reporting 16384-byte pages. Verify worker process isolation with ADB while running the fixture tests. On a lab device, stop only the isolated structural worker during processing and verify typed failure, a fresh bind, cleanup and a live reader in the separate app. Add cancellation during native writing and immediately before publish. Use a test document provider with pipe input, revoked access, write refusal, sync failure and read-back changes. Repeat against removable storage and a remote provider's authorized sandbox when practical. Verify that partial publication never returns success. Measure actual worker startup, cancellation, end-to-end time, app and worker PSS and temporary storage, including while the production renderer is also active. Use matching local debug symbols for native crash triage and avoid logging document content or passwords.

@@ -59,3 +59,7 @@ The Compose viewport publishes bounded demand by document revision and viewport 
 ## Stage 3B.3 text transport
 
 The document exposes an optional text-access contract. API 35 and S extension 13 adapters implement it inside the isolated worker. AIDL carries primitive page text chunks, selected spans, rectangles and links through the same serial session gate as rendering. Visible raster work takes priority over background text. Direct selection is issued without waiting for the background queue, and queued calls yield per page or chunk. A native call already in progress finishes or reaches the worker deadline before another can proceed. Generation and revision checks discard stale results. A capped page cache in the worker lets text and search reuse extraction. [Capability matrix and response caps](PDF_TEXT_INTERACTION.md)
+
+## Stage 4A.1 structural processing
+
+The standalone lab adds a replaceable engine contract and a single-job transaction. Its isolated worker borrows descriptors per call and hands the native layer only typed flags and bounded page maps. Native verification, independent checks and a separate publication step precede completion. The production reader has its own process and service lifetime. [Structural engine](PDF_STRUCTURAL_ENGINE.md)

@@ -31,3 +31,7 @@ An indexed PDF opens through the reader session. The existing provider layer val
 ## Stage 3B.2 reader
 
 The reader separates UI modes and viewport geometry from the bounded rendering session. SQLite stores per-document reading checkpoints and private preferences store reader-wide settings. The document index, provider grants and isolated platform engine are reused. See [reader architecture](PDF_READER.md).
+
+## Stage 4A.1 structural lab
+
+The standalone lab shares the seekable descriptor staging code. It owns a separate job contract, renderer-independent service and output publisher. QPDF parses inside the lab's isolated service. The reader app continues to own its database, capabilities and data grants. [Structural engine](PDF_STRUCTURAL_ENGINE.md) · [Output transactions](PDF_OUTPUT_TRANSACTIONS.md)

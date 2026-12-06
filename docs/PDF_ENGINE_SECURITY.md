@@ -37,3 +37,7 @@ The manifest declares a non-exported isolated worker. Binder receives read-only 
 ## Stage 3B.3 untrusted text and links
 
 The same worker reads text, selection rectangles and link data. The app checks the bounded primitive payload before use, including UTF-16 validity, signed page indices, finite geometry and HTTP(S) URI structure. Only a user-confirmed URI may launch a new browsable Android intent. No document-controlled flags, parcels or local grants are forwarded. A stall in a native text operation uses the same watchdog recovery path. [Text interaction](PDF_TEXT_INTERACTION.md) · [Security](SECURITY.md#stage-3b3-text-and-navigation)
+
+## Stage 4A.1 QPDF maintenance
+
+The pinned development revision contains upstream fixes for GHSA-248r-xqc3-9538, GHSA-xx67-gh88-599v and GHSA-32m2-2vwh-qvhw. It is restricted to the isolated lab. Strict parsing, bounded descriptors and output, worker deadlines and independent validation are required for the evaluated path. Verify maintenance status, audit transitive libraries and run Android device, provider and corpus checks before production approval. [Pinned sources and advisory evidence](QPDF_QUALIFICATION.md#pinned-sources-and-security)
