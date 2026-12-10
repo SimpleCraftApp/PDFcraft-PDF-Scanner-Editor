@@ -19,12 +19,17 @@ class ManifestSmokeTest {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
         val services = doc.getElementsByTagName("service")
-        assertEquals(1, services.length)
-        val service = services.item(0).attributes
         val ns = "http://schemas.android.com/apk/res/android"
-        assertEquals(".reader.PdfRenderService", service.getNamedItemNS(ns, "name").nodeValue)
-        assertEquals("false", service.getNamedItemNS(ns, "exported").nodeValue)
-        assertEquals("true", service.getNamedItemNS(ns, "isolatedProcess").nodeValue)
-        assertEquals(":pdf_render", service.getNamedItemNS(ns, "process").nodeValue)
+        assertEquals(2, services.length)
+        val workers = (0 until services.length).map { services.item(it).attributes }
+            .associateBy { it.getNamedItemNS(ns, "name").nodeValue }
+        val expected = mapOf(".reader.PdfRenderService" to ":pdf_render", ".structural.StructuralService" to ":structural")
+        for ((name, process) in expected) {
+            val service = checkNotNull(workers[name])
+            assertEquals("false", service.getNamedItemNS(ns, "exported").nodeValue)
+            assertEquals("true", service.getNamedItemNS(ns, "isolatedProcess").nodeValue)
+            assertEquals(process, service.getNamedItemNS(ns, "process").nodeValue)
+        }
+        assertEquals("${'$'}{structuralTools}", workers.getValue(".structural.StructuralService").getNamedItemNS(ns, "enabled").nodeValue)
     }
 }

@@ -23,3 +23,5 @@ See the [PDF rendering foundation](docs/PDF_RENDERING.md) for reader capabilitie
 The [PDF reader](docs/PDF_READER.md) provides continuous, horizontal and single-page reading, thumbnail navigation, progressive tiled zoom and saved positions. Android runtime qualification is pending.
 
 Stage 4A.1 adds a standalone developer lab for QPDF structural processing. The pinned build ran the synthetic Windows corpus and cross-compiled for three Android ABIs. The shipping app still uses the Android reader and its existing dependency set. [QPDF qualification](docs/QPDF_QUALIFICATION.md) · [Output transactions](docs/PDF_OUTPUT_TRANSACTIONS.md)
+
+Stage 4A.2 implements six structural tools in the explicitly gated app build. It uses stable QPDF 12.4.3 offline and keeps outputs separate from their sources. See [manipulation tools](docs/PDF_MANIPULATION.md), [job recovery](docs/PDF_PROCESSING_JOBS.md) and the [preservation policy](docs/PDF_PRESERVATION_POLICY.md).

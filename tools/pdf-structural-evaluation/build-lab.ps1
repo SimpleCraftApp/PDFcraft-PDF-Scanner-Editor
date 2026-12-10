@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Path $notices,$artifacts -Force | Out-Null
 $sdk = $env:ANDROID_HOME
 if (!$sdk) { $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $ndk = Join-Path $sdk 'ndk\28.2.13676358'
-$qpdf = Join-Path $source 'qpdf-534fa9a3c02378ea4725d9361dde16bf3d3d3d32'
+$qpdf = Join-Path $source 'qpdf-12.4.3'
 $jpeg = Join-Path $source 'libjpeg-turbo-3.2.1'
 $files = @{
     'QPDF-LICENSE.txt' = Join-Path $qpdf 'LICENSE.txt'

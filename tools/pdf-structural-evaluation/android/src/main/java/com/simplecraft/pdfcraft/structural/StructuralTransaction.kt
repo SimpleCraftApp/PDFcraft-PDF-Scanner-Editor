@@ -51,6 +51,25 @@ internal class StructuralTransaction(
     private val sourceStaging = SeekablePdfSources(context, StagingBudget(maximum = MAX_BYTES))
     private val work get() = File(context.cacheDir, "pdf-structural-stage")
 
+    suspend fun reapAbandoned() {
+        if (!active.tryLock()) return
+        try {
+            withContext(Dispatchers.IO) {
+                work.listFiles()?.filter { it.isDirectory && runCatching { UUID.fromString(it.name) }.isSuccess }
+                    ?.forEach { it.deleteRecursively() }
+            }
+        } finally { active.unlock() }
+    }
+
+    suspend fun inspect(input: StructuralInput, password: ByteArray): StructuralReport = try {
+        acquire(input).use { lease ->
+            val size = withContext(Dispatchers.IO) { Os.fstat(lease.descriptor.fileDescriptor).st_size }
+            lease.checkAccess()
+            if (size !in 1..MAX_BYTES) fail(StructuralError.SIZE_LIMIT)
+            engine().use { it.inspect(lease.descriptor, password, deadlineSeconds(size)) }
+        }
+    } finally { password.fill(0) }
+
     suspend fun execute(inputs: List<StructuralInput>, operation: Operation, names: List<String>, password: ByteArray,
         destination: OutputDestination, progress: (Phase) -> Unit = {}): CompletedJob {
         if (!active.tryLock()) {
@@ -156,7 +175,7 @@ internal class StructuralTransaction(
         }
     }
 
-    private suspend fun acquire(input: StructuralInput): PdfSourceLease = coroutineScope {
+    suspend fun acquire(input: StructuralInput): PdfSourceLease = coroutineScope {
         val signal = CancellationSignal()
         var opened: ParcelFileDescriptor? = null
         var transferred = false
@@ -166,7 +185,11 @@ internal class StructuralTransaction(
         try {
             withContext(Dispatchers.IO) {
                 if (!input.authorized()) fail(StructuralError.SOURCE)
-                input.open(signal).use { asset -> opened = sourceStaging.acquire(asset, signal) { _, _ -> } }
+                input.open(signal).use { asset ->
+                    signal.setOnCancelListener { runCatching { asset.close() } }
+                    try { opened = sourceStaging.acquire(asset, signal) { _, _ -> } }
+                    finally { signal.setOnCancelListener(null) }
+                }
             }
             PdfSourceLease(opened ?: fail(StructuralError.SOURCE), input.authorized).also { transferred = true }
         } finally {

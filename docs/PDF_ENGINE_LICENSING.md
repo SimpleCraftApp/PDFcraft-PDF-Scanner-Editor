@@ -26,3 +26,7 @@ Archive an SBOM, source/pin, build recipe, asset rights, attribution and NOTICE 
 ## Stage 4A.1 lab notices
 
 The standalone Android build uses Apache-2.0 QPDF, zlib, the pinned libjpeg API and its IJG notice, QPDF's own crypto dependencies, and the NDK C++ runtime notices. Pinned source notices are packaged in the lab. Proprietary distribution requires exact attribution and commercial cryptography review for the intended jurisdictions and channel. [Licensing and provenance](QPDF_QUALIFICATION.md#licences-and-build) · [Android lab SBOM](../tools/pdf-structural-evaluation/evidence/android-lab.cdx.json)
+
+## Stage 4A.2 distribution inventory
+
+Production testing artifacts use the audited native dependency versions recorded in the structural SBOM. The Tools notice viewer reads the included upstream notices for QPDF, zlib, IJG/JPEG and the NDK. Commercial cryptography review is an outstanding activation gate. [Structural SBOM](../tools/pdf-structural-evaluation/evidence/stage-4a2-structural.cdx.json)

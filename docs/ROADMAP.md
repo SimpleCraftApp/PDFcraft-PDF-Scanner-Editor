@@ -18,3 +18,5 @@ The [proposed Stage 3B sequence](PDF_ENGINE_ARCHITECTURE.md#proposed-stage-3b-pl
 The [rendering foundation](PDF_RENDERING.md) describes the implemented reader and the device qualification needed before the next phase.
 
 Stage 4A.1 qualifies a pinned QPDF candidate in a standalone lab. Before Stage 4A.2, complete device and provider checks, review native dependency servicing and approve deployment explicitly. After that approval, begin with separate output files and preserve or clearly reject unsupported document structures in each proposed operation. Reader device qualification remains open. [QPDF qualification](QPDF_QUALIFICATION.md) · [Device test gates](TESTING.md#stage-4a1-structural-lab)
+
+Stage 4A.2 adds gated merge, split, extract, rotate, delete and duplicate tools. After qualification and approval, Stage 4B can reuse the page-range model, isolated thumbnails, output manifests and preservation checks for visual organisation. Keep form, annotation, link and signed-document remapping behind operation-specific evidence. [Manipulation tools](PDF_MANIPULATION.md)

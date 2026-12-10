@@ -36,6 +36,12 @@
             </intent-filter>
         </activity>
         <service
+            android:name=".structural.StructuralService"
+            android:enabled="${structuralTools}"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":structural" />
+        <service
             android:name=".reader.PdfRenderService"
             android:exported="false"
             android:isolatedProcess="true"

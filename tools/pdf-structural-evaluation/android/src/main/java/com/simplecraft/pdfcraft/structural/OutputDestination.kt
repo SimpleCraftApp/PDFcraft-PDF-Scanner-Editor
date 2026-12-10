@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.system.Os
+import android.system.OsConstants
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -26,19 +27,30 @@ internal interface OutputDestination {
 
 internal fun validateNames(names: List<String>) {
     if (names.size !in 1..MAX_OUTPUTS ||
-        names.any { !it.matches(Regex("[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}\\.pdf")) } ||
+        names.any { name ->
+            val stem = name.dropLast(4).trimEnd()
+            !name.endsWith(".pdf", ignoreCase = true) || name.length !in 5..84 || stem.isBlank() ||
+                stem.startsWith(".") || stem.endsWith(".") || stem.first().isWhitespace() ||
+                name.any { it.isISOControl() || Character.getType(it) == Character.FORMAT.toInt() || it in "\\/:*?\"<>|" } ||
+                stem.substringBefore('.').uppercase(java.util.Locale.ROOT) in reservedNames
+        } ||
         names.map { it.lowercase(java.util.Locale.ROOT) }.toSet().size != names.size) fail(StructuralError.CONFLICT)
 }
+
+private val reservedNames = setOf("CON", "PRN", "AUX", "NUL") + (1..9).flatMap { listOf("COM$it", "LPT$it") }
 
 @SuppressLint("UsableSpace")
 internal fun reserve(directory: File, next: Long = 0) {
     if (next < 0 || directory.usableSpace - 64L * 1024 * 1024 < next) fail(StructuralError.STORAGE)
 }
 
-internal class PrivateDestination(private val context: Context) : OutputDestination {
+internal class PrivateDestination(
+    private val context: Context,
+    private val root: File = File(context.filesDir, "pdf-structural-results"),
+    private val operation: String? = null,
+) : OutputDestination {
     override suspend fun publish(id: UUID, names: List<String>, artifacts: List<Artifact>, inputUris: List<Uri>,
         sources: List<ParcelFileDescriptor>, phase: (Phase) -> Unit): List<Uri> {
-        val root = File(context.filesDir, "pdf-structural-results")
         val final = File(root, id.toString())
         var moved = false
         try {
@@ -72,6 +84,19 @@ internal class PrivateDestination(private val context: Context) : OutputDestinat
                     stream.fd.sync()
                 }
             }
+            if (operation != null) {
+                val manifest = org.json.JSONObject().put("operation", operation)
+                    .put("outputs", org.json.JSONArray().apply {
+                        names.zip(artifacts).forEach { (name, artifact) ->
+                            put(org.json.JSONObject().put("name", name).put("bytes", artifact.fingerprint.bytes)
+                                .put("sha256", artifact.fingerprint.sha256))
+                        }
+                    })
+                FileOutputStream(File(pending, "result.json")).use {
+                    it.write(manifest.toString().toByteArray(Charsets.UTF_8))
+                    it.fd.sync()
+                }
+            }
             phase(Phase.VERIFYING)
             names.zip(artifacts).forEach { (name, artifact) ->
                 privateRead(File(pending, name)) {
@@ -90,7 +115,12 @@ internal class PrivateDestination(private val context: Context) : OutputDestinat
     }
 }
 
-internal class TreeDestination(private val context: Context, private val tree: Uri) : OutputDestination {
+internal class TreeDestination(
+    private val context: Context,
+    private val tree: Uri,
+    private val recordPending: (Uri, Fingerprint) -> Unit = { _, _ -> },
+    private val clearPending: (Uri) -> Unit = {},
+) : OutputDestination {
     override suspend fun publish(id: UUID, names: List<String>, artifacts: List<Artifact>, inputUris: List<Uri>,
         sources: List<ParcelFileDescriptor>, phase: (Phase) -> Unit): List<Uri> {
         var completed: Uri? = null
@@ -100,7 +130,7 @@ internal class TreeDestination(private val context: Context, private val tree: U
             }
         } catch (e: CancellationException) {
             completed?.let { output ->
-                withContext(NonCancellable + Dispatchers.IO) { delete(output) }
+                withContext(NonCancellable + Dispatchers.IO) { if (delete(output)) clearPending(output) }
             }
             throw e
         }
@@ -113,11 +143,27 @@ internal class TreeDestination(private val context: Context, private val tree: U
             fail(StructuralError.VALIDATION_UNAVAILABLE)
         val resolver = context.contentResolver
         val document = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val requested = names.single().removeSuffix(".pdf") + " - " + id.toString() + ".pdf"
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val ids = LinkedHashSet<String>()
+        val existingNames = HashSet<String>()
+        resolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                currentCoroutineContext().ensureActive()
+                if (ids.size >= 10_000) fail(StructuralError.PUBLICATION)
+                val key = cursor.getString(0) ?: fail(StructuralError.PUBLICATION)
+                if (!ids.add(key)) fail(StructuralError.PUBLICATION)
+                cursor.getString(1)?.let { existingNames.add(it.lowercase(java.util.Locale.ROOT)) }
+            }
+        } ?: fail(StructuralError.PUBLICATION)
+        val name = names.single()
+        val requested = if (name.lowercase(java.util.Locale.ROOT) in existingNames)
+            name.dropLast(4).take(65) + " - " + id.toString().take(8) + ".pdf" else name
         phase(Phase.PUBLISHING)
         val output = DocumentsContract.createDocument(resolver, document, "application/pdf", requested)
             ?: fail(StructuralError.PUBLICATION)
         if (output.authority != tree.authority || !DocumentsContract.isDocumentUri(context, output) ||
+            DocumentsContract.getDocumentId(output) in ids ||
             inputUris.any { input -> input == output || (input.authority == output.authority &&
                 runCatching { DocumentsContract.getDocumentId(input) == DocumentsContract.getDocumentId(output) }.getOrDefault(false)) })
             fail(StructuralError.PUBLICATION)
@@ -129,11 +175,12 @@ internal class TreeDestination(private val context: Context, private val tree: U
             val sink = resolver.openFileDescriptor(output, "rw") ?: fail(StructuralError.PUBLICATION)
             sink.use {
                 val stat = Os.fstat(it.fileDescriptor)
-                if (stat.st_size != 0L || sources.any { source ->
+                if (!OsConstants.S_ISREG(stat.st_mode) || stat.st_size != 0L || sources.any { source ->
                         val metadata = Os.fstat(source.fileDescriptor)
                         metadata.st_dev == stat.st_dev && metadata.st_ino == stat.st_ino
                     }) fail(StructuralError.PUBLICATION)
                 safeToClean = true
+                recordPending(output, artifact.fingerprint)
                 ParcelFileDescriptor.AutoCloseOutputStream(ParcelFileDescriptor.dup(it.fileDescriptor)).use { stream ->
                     copy(artifact, stream) {}
                     stream.fd.sync()
@@ -148,12 +195,13 @@ internal class TreeDestination(private val context: Context, private val tree: U
             return output
         } finally {
             if (!verified && safeToClean) withContext(NonCancellable) {
-                delete(output)
+                if (delete(output)) clearPending(output)
             }
         }
     }
 
-    private fun delete(output: Uri) { runCatching { DocumentsContract.deleteDocument(context.contentResolver, output) } }
+    private fun delete(output: Uri): Boolean =
+        runCatching { DocumentsContract.deleteDocument(context.contentResolver, output) }.getOrDefault(false)
 }
 
 private suspend fun copy(artifact: Artifact, output: OutputStream, checkSpace: () -> Unit) {

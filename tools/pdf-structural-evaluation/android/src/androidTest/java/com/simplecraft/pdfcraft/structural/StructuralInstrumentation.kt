@@ -4,8 +4,6 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.Context
 import android.content.res.AssetFileDescriptor
-import android.graphics.Paint
-import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -41,15 +39,7 @@ private suspend fun exercise(context: Context) {
     var directory: File? = null
     try {
         withContext(Dispatchers.IO) {
-            val pdf = PdfDocument()
-            try {
-                for (index in 0..2) {
-                    val page = pdf.startPage(PdfDocument.PageInfo.Builder(300 + index * 31, 500, index + 1).create())
-                    page.canvas.drawText("Synthetic page ${index + 1}", 20f, 50f, Paint().apply { textSize = 20f })
-                    pdf.finishPage(page)
-                }
-                fixture.outputStream().use(pdf::writeTo)
-            } finally { pdf.close() }
+            unadornedPdf(fixture, listOf(300, 331, 362))
         }
         val original = privateRead(fixture) { withContext(Dispatchers.IO) { fingerprint(it, MAX_BYTES) } }
         val input = StructuralInput({

@@ -75,7 +75,11 @@ internal class DocumentRepository(
                 val document = providers.inspect(uri, origin, verifyHeader = true)
                 permissionChanges.withLock {
                     val saved = if (requestPersistence) providers.persistRead(uri) else false
-                    val grant = if (saved || uri in providers.persistedReads()) Grant.PERSISTED else Grant.TEMPORARY
+                    val grant = when {
+                        origin == Origin.PRIVATE -> Grant.PRIVATE
+                        saved || uri in providers.persistedReads() -> Grant.PERSISTED
+                        else -> Grant.TEMPORARY
+                    }
                     if (grant == Grant.TEMPORARY) temporary++
                     val opened = if (recordOpen && first == null) clock() else null
                     store.upsert(document.copy(location = document.location.copy(grant = grant)), opened)

@@ -1,0 +1,18 @@
+# PDF preservation policy
+
+Sources are read-only. Each operation creates a separate output. The native worker uses strict QPDF parsing, discards warning-producing output, and preserves encoded streams. It checks the resulting page tree, count, media and crop boxes, rotation, and encryption properties. Android independently samples page dimensions. The Windows corpus supplements those checks with content, text, form, annotation and representative raster comparisons.
+
+| Operation | What changes and what is preserved |
+| --- | --- |
+| Merge | Page order follows the chosen source order. Existing page dimensions and rotations follow each selected page. Native remapping rejects unqualified catalogs and annotated or structured pages. |
+| Split | The requested page groups produce separate verified PDFs. Range order is explicit. Overlaps and empty groups are rejected. |
+| Extract | Output keeps the selected pages in source order. The native structural restrictions apply. |
+| Rotate | Only selected relative rotations change. The original catalog stays in the output, subject to structural verification. Stage 4A.1 and 4A.2 Windows fixtures verify forms, widgets, attachments, annotations and links on a controlled case. |
+| Delete | The new document retains the remaining page order. Removing every page is rejected. The remapping restrictions apply. |
+| Duplicate | Each selected page is followed by the requested number of copies. Interactive page references require a qualified remapping policy before duplication. |
+
+Preflight identifies signature fields, encryption, catalog features and page annotations. Remapping conservatively blocks documents with known annotations or unsupported catalog features. For eligible remapping, document-level Info metadata can be omitted, and the UI announces that before processing. Preservation of arbitrary forms, links, outlined and tagged document structure, page labels, ICC profiles and attachments cannot be inferred from raster or geometry checks alone.
+
+The tools reject signatures when indicators are found. Detection is not certificate or signature verification. Password entry is used for preflight inspection. Failed retries clear the temporary password buffer. Protected inputs cannot be published in the Android qualification build. Controlled Windows rotation of an encrypted fixture preserved encryption. Android independent encrypted-output verification and commercial crypto distribution remain activation gates.
+
+[Structural engine policy](PDF_STRUCTURAL_ENGINE.md) · [Independent evidence](PDF_STRUCTURAL_BENCHMARKS.md)

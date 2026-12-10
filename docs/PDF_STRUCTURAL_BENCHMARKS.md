@@ -50,3 +50,9 @@ $env:GRADLE_USER_HOME = 'C:\Users\ADMIN\PDFcraft-gradle-cache'
 ```
 
 Build-lab outputs are staged under `tools/pdf-structural-evaluation/work/artifacts`. Windows host outputs and manifests remain in the ignored lab work directory. The production app, lab APKs, ELF LOAD alignment and static release ZIP alignment were checked locally. The [Android test procedure](TESTING.md#stage-4a1-structural-lab) describes the outstanding timing, worker recovery, provider and runtime release gates.
+
+## Stage 4A.2 stable candidate
+
+The Windows suite reran 13 workloads with five samples per workload on stable QPDF 12.4.3. The scan merge produced 249,880,874 bytes with a 176.192 ms median and 187.346 ms p95. The 1,000-page split took 348.477 ms median and 354.284 ms p95. Reversing 1,000 pages took 158.332 ms median. Independent pypdf checks and selected Poppler raster comparisons passed. The JSON records open, write, reopen, independent inspection, process working set, staged bytes and qualified inputs. Desktop timings include process launch and exclude Android provider publication. [Stable Windows evidence](../tools/pdf-structural-evaluation/evidence/stage-4a2-windows.json)
+
+The x86_64 Android 35 emulator reported 16,384-byte pages. A debug suite exercised all six operations through genuine Binder/JNI, private save and native and platform checks. A single final invocation took 3.489 seconds including instrumentation launch and assertions. A separately debug-signed optimized release copy processed a four-page mixed-size PDF via the Android picker, published a SAF export and recovered the completed result after force-stop. The exported file measured 39,240 bytes and retained the exact content streams and boxes with the requested relative rotation on all four pages. No per-phase Android latency distribution, worker PSS, cancellation timing or concurrent memory result is claimed. [Device procedure](TESTING.md#stage-4a2-app-qualification)

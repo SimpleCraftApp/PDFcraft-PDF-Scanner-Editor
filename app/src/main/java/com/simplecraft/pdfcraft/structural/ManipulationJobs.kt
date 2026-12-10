@@ -1,0 +1,307 @@
+package com.simplecraft.pdfcraft.structural
+
+import android.app.ActivityManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.provider.OpenableColumns
+import android.util.AtomicFile
+import androidx.core.content.FileProvider
+import androidx.core.content.edit
+import androidx.core.net.toUri
+import com.simplecraft.pdfcraft.documents.DocumentRecord
+import com.simplecraft.pdfcraft.documents.DocumentRepository
+import com.simplecraft.pdfcraft.documents.Origin
+import com.simplecraft.pdfcraft.reader.IsolatedPdfEngine
+import com.simplecraft.pdfcraft.reader.PdfDocument
+import com.simplecraft.pdfcraft.reader.PdfSourceLease
+import com.simplecraft.pdfcraft.reader.RenderRegion
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import org.json.JSONObject
+import java.io.File
+import java.util.UUID
+
+internal data class ToolSource(val uri: Uri, val name: String, val bytes: Long?, val report: StructuralReport? = null,
+    val error: StructuralError? = null) {
+    val pages get() = report?.pages ?: 0
+}
+internal data class ToolOutput(val name: String, val bytes: Long, val uri: Uri, val indexId: String?, val file: File)
+internal data class ToolResult(val id: UUID, val tool: Manipulation, val outputs: List<ToolOutput>, val notes: List<String>)
+internal data class ToolState(val tool: Manipulation? = null, val sources: List<ToolSource> = emptyList(),
+    val phase: Phase? = null, val checking: Boolean = false, val message: String? = null, val result: ToolResult? = null)
+
+internal class ManipulationJobs(private val context: Context, private val repository: DocumentRepository,
+    private val scope: CoroutineScope) {
+    private val transaction = StructuralTransaction(context)
+    private val root = File(context.filesDir, "documents/Generated")
+    private val marker = AtomicFile(File(context.filesDir, "structural-export.json"))
+    private val _state = MutableStateFlow(ToolState())
+    val state = _state.asStateFlow()
+    private var active: Job? = null
+    private val preferences = context.getSharedPreferences("structural-results", Context.MODE_PRIVATE)
+
+    fun open(tool: Manipulation, indexed: List<String> = emptyList()) {
+        if (active?.isActive == true) return
+        _state.value = ToolState(tool)
+        if (indexed.isNotEmpty()) addIndexed(indexed)
+    }
+
+    fun close() {
+        if (active?.isActive == true) return
+        _state.value.result?.let { result -> preferences.edit { putString("acknowledged", result.id.toString()) } }
+        _state.value = ToolState()
+    }
+
+    fun addIndexed(ids: List<String>) = updateSources {
+        for (id in ids.take(MAX_INPUTS)) {
+            val document = repository.readerEntry(id).getOrNull()?.first ?: continue
+            append(document.toToolSource())
+        }
+    }
+
+    fun addPicker(uris: List<Uri>) = updateSources {
+        for (uri in uris.distinct().take(MAX_INPUTS)) {
+            if (uri.scheme != "content") continue
+            val source = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                    null, null, null)?.use { cursor ->
+                    if (!cursor.moveToFirst()) null else ToolSource(uri,
+                        cursor.getString(0)?.take(160) ?: "PDF", if (cursor.isNull(1)) null else cursor.getLong(1))
+                } }.getOrNull() ?: ToolSource(uri, "PDF", null)
+            }
+            append(source)
+        }
+    }
+
+    fun retry(source: ToolSource, password: ByteArray) {
+        if (active?.isActive == true) { password.fill(0); return }
+        updateSources { try { inspect(source, password) } finally { password.fill(0) } }
+    }
+
+    private fun updateSources(block: suspend () -> Unit) {
+        if (active?.isActive == true || _state.value.tool == null) return
+        _state.update { it.copy(checking = true, message = null) }
+        active = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try { block() }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { message("One or more PDFs could not be inspected.") }
+            finally { _state.update { it.copy(checking = false) } }
+        }
+    }
+
+    private suspend fun append(source: ToolSource) {
+        val current = _state.value
+        if (current.sources.any { it.uri == source.uri }) return
+        val limit = if (current.tool == Manipulation.MERGE) MAX_INPUTS else 1
+        if (current.sources.size >= limit) { message("Choose up to $limit PDF documents."); return }
+        _state.update { it.copy(sources = it.sources + source) }
+        inspect(source, byteArrayOf())
+    }
+
+    private suspend fun inspect(source: ToolSource, password: ByteArray) {
+        val report = try { transaction.inspect(input(source), password) }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { StructuralReport(StructuralError.SOURCE, 0, 0) }
+        val updated = source.copy(report = report.takeIf { it.error == StructuralError.SUCCESS },
+            error = report.error.takeUnless { it == StructuralError.SUCCESS })
+        _state.update { state -> state.copy(sources = state.sources.map { if (it.uri == source.uri) updated else it }) }
+    }
+
+    fun remove(source: ToolSource) {
+        if (active?.isActive != true) _state.update { it.copy(sources = it.sources.filterNot { item -> item.uri == source.uri }) }
+    }
+
+    fun move(uri: Uri, delta: Int) {
+        if (active?.isActive == true) return
+        _state.update { state ->
+            val order = state.sources.toMutableList()
+            val from = order.indexOfFirst { it.uri == uri }
+            val to = from + delta
+            if (from < 0 || to !in order.indices) state else {
+                order.add(to, order.removeAt(from))
+                state.copy(sources = order)
+            }
+        }
+    }
+
+    fun run(operation: Operation, names: List<String>, tree: Uri?) {
+        val current = _state.value
+        val tool = current.tool ?: return
+        if (active?.isActive == true || current.sources.any { it.report == null }) return
+        val lowMemory = context.getSystemService(ActivityManager::class.java).isLowRamDevice
+        if (lowMemory && (current.sources.size > 4 || current.sources.sumOf { (it.bytes ?: MAX_BYTES).coerceIn(0, MAX_BYTES) } > 128L * 1024 * 1024)) {
+            message("This device can process up to four PDFs and 128 MiB at once.")
+            return
+        }
+        _state.update { it.copy(phase = Phase.PREPARING, message = null, result = null) }
+        active = scope.launch {
+            var committed: ToolResult? = null
+            try {
+                val result = transaction.execute(current.sources.map(::input), operation, names, byteArrayOf(),
+                    PrivateDestination(context, root, tool.name)) { phase ->
+                    if (phase != Phase.COMPLETE) _state.update { it.copy(phase = phase) }
+                }
+                withContext(NonCancellable) {
+                    committed = readResult(File(root, result.id.toString()), result.reports.mapNotNull {
+                        if (it.features and METADATA_OMITTED != 0) "Some document-level metadata was omitted." else null
+                    }.distinct())
+                    _state.update { it.copy(result = committed) }
+                }
+                if (tree != null && committed != null) exportOutput(committed!!.outputs.single(), tree)
+            } catch (e: CancellationException) {
+                val residual = withContext(NonCancellable + Dispatchers.IO) { exportResidual() }
+                message(if (residual != null) "Saving was interrupted. Check the destination for ${residual.take(120)}."
+                    else if (committed == null) "Processing cancelled." else "The verified PDFs are saved in PDFcraft.")
+                throw e
+            } catch (e: StructuralException) {
+                message(problem(e.error))
+            } catch (_: Exception) {
+                message("The PDF operation could not finish.")
+            } finally { _state.update { it.copy(phase = null) } }
+        }
+    }
+
+    fun export(output: ToolOutput, tree: Uri) {
+        if (active?.isActive == true) return
+        _state.update { it.copy(phase = Phase.PUBLISHING, message = null) }
+        active = scope.launch {
+            try { exportOutput(output, tree) }
+            catch (e: CancellationException) {
+                val residual = withContext(NonCancellable + Dispatchers.IO) { exportResidual() }
+                message(residual?.let { "Saving was interrupted. Check the destination for ${it.take(120)}." } ?: "Export cancelled.")
+                throw e
+            } catch (_: Exception) { message("The export could not finish. Your verified copy is in PDFcraft.") }
+            finally { _state.update { it.copy(phase = null) } }
+        }
+    }
+
+    private suspend fun exportOutput(output: ToolOutput, tree: Uri) {
+        if (withContext(Dispatchers.IO) { exportResidual() } != null) fail(StructuralError.PUBLICATION)
+        val expected = withContext(Dispatchers.IO) { privateRead(output.file) { fingerprint(it, MAX_BYTES) } }
+        val destination = TreeDestination(context, tree, ::recordExport) { marker.delete() }
+        val published = privateRead(output.file) { source ->
+            destination.publish(UUID.randomUUID(), listOf(output.name), listOf(Artifact(output.file, expected)),
+                listOf(output.uri), listOf(source)) { stage -> _state.update { it.copy(phase = stage) } }.single()
+        }
+        withContext(NonCancellable + Dispatchers.IO) {
+            marker.delete()
+            repository.import(listOf(published.toString()), Origin.PICKER, requestPersistence = false, recordOpen = false)
+            val name = runCatching { context.contentResolver.query(published, arrayOf(OpenableColumns.DISPLAY_NAME),
+                null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull()
+            message("Verified copy saved to the selected folder${name?.let { " as ${it.take(120)}" } ?: ""}.")
+        }
+    }
+
+    private fun recordExport(uri: Uri, fingerprint: Fingerprint) {
+        val data = JSONObject().put("uri", uri.toString()).put("sha256", fingerprint.sha256)
+            .put("bytes", fingerprint.bytes).toString().toByteArray(Charsets.UTF_8)
+        val stream = marker.startWrite()
+        try { stream.write(data); marker.finishWrite(stream) }
+        catch (e: Exception) { marker.failWrite(stream); throw e }
+    }
+
+    private fun exportResidual(): String? = runCatching {
+        marker.openRead().use { stream ->
+            val buffer = ByteArray(16_384)
+            var length = 0
+            while (length < buffer.size) {
+                val count = stream.read(buffer, length, buffer.size - length)
+                if (count <= 0) break
+                length += count
+            }
+            if (length == buffer.size) "the export" else
+                JSONObject(String(buffer, 0, length, Charsets.UTF_8)).getString("uri").toUri().lastPathSegment ?: "the export"
+        }
+    }.getOrNull()
+
+    fun acknowledgeExport() {
+        if (active?.isActive == true) return
+        scope.launch { withContext(Dispatchers.IO) { marker.delete() }; message(null) }
+    }
+
+    fun recover() {
+        if (_state.value != ToolState() || active?.isActive == true) return
+        active = scope.launch {
+            transaction.reapAbandoned()
+            val pending = withContext(Dispatchers.IO) {
+                root.listFiles()?.filter { it.isDirectory && it.name.startsWith(".pending-") &&
+                    runCatching { UUID.fromString(it.name.removePrefix(".pending-")) }.isSuccess }
+                    ?.forEach { it.deleteRecursively() }
+                val acknowledged = preferences.getString("acknowledged", null)
+                root.listFiles()?.filter { runCatching { UUID.fromString(it.name) }.isSuccess }
+                    ?.maxByOrNull(File::lastModified)?.takeUnless { it.name == acknowledged }
+            }
+            if (_state.value != ToolState()) return@launch
+            val result = pending?.let { folder ->
+                try { readResult(folder, emptyList()) } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { null }
+            }
+            val residual = withContext(Dispatchers.IO) { exportResidual() }
+            if (result != null || residual != null) _state.value = ToolState(tool = result?.tool ?: Manipulation.MERGE,
+                result = result, message = residual?.let { "An interrupted export may remain in the destination: ${it.take(120)}" })
+        }
+    }
+
+    private suspend fun readResult(folder: File, notes: List<String>): ToolResult = withContext(Dispatchers.IO) {
+        val manifest = File(folder, "result.json")
+        if (!manifest.isFile || manifest.length() !in 1..32_768L) fail(StructuralError.INVALID_OUTPUT)
+        val json = JSONObject(manifest.readText(Charsets.UTF_8))
+        val entries = json.getJSONArray("outputs")
+        if (entries.length() !in 1..MAX_OUTPUTS) fail(StructuralError.INVALID_OUTPUT)
+        val outputs = List(entries.length()) { index ->
+            val entry = entries.getJSONObject(index)
+            val name = entry.getString("name")
+            validateNames(listOf(name))
+            val file = File(folder, name)
+            val bytes = entry.getLong("bytes")
+            if (privateRead(file) { fingerprint(it, MAX_BYTES) } != Fingerprint(bytes, entry.getString("sha256")))
+                fail(StructuralError.INVALID_OUTPUT)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.documents", file)
+            val result = repository.import(listOf(uri.toString()), Origin.PRIVATE, requestPersistence = false, recordOpen = false)
+            ToolOutput(name, bytes, uri, result.documentId, file)
+        }
+        ToolResult(UUID.fromString(folder.name), Manipulation.valueOf(json.getString("operation")), outputs, notes)
+    }
+
+    fun cancel() { active?.cancel() }
+    fun message(value: String?) { _state.update { it.copy(message = value) } }
+
+    private fun input(source: ToolSource) = StructuralInput.granted(context, source.uri) {
+        source.uri.authority == "${context.packageName}.documents" ||
+            context.checkUriPermission(source.uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
+    suspend fun preview(source: ToolSource): ToolPreview {
+        val lease = transaction.acquire(input(source))
+        return try { ToolPreview(IsolatedPdfEngine(context).open(lease, null), lease) }
+        catch (error: Throwable) { lease.close(); throw error }
+    }
+}
+
+internal class ToolPreview(private val document: PdfDocument<Bitmap>, private val lease: PdfSourceLease) {
+    suspend fun page(index: Int): Bitmap = document.render(index, RenderRegion.fit(document.geometry(index), 144, 144))
+    suspend fun close() = withContext(NonCancellable) { try { document.close() } finally { lease.close() } }
+}
+
+private fun DocumentRecord.toToolSource() = ToolSource(location.uri.toUri(), metadata.name, metadata.bytes)
+
+internal fun problem(error: StructuralError): String = when (error) {
+    StructuralError.PASSWORD -> "The PDF needs a password, or the password was incorrect."
+    StructuralError.SIGNED_DOCUMENT -> "This PDF contains signature fields. PDFcraft keeps signed documents intact."
+    StructuralError.PRESERVATION -> "This edit cannot safely preserve the PDF’s forms, links or other document features."
+    StructuralError.UNSUPPORTED_SECURITY, StructuralError.VALIDATION_UNAVAILABLE -> "This protected PDF cannot be processed with the available verification."
+    StructuralError.SIZE_LIMIT, StructuralError.MEMORY -> "The PDF exceeds the processing limit."
+    StructuralError.STORAGE -> "There is not enough free storage for a verified copy."
+    StructuralError.SOURCE, StructuralError.SOURCE_CHANGED -> "A source PDF changed or is inaccessible. Select it again."
+    StructuralError.DAMAGED, StructuralError.WARNINGS -> "This PDF could not be verified without repair."
+    StructuralError.CONFLICT -> "Choose a different output name."
+    StructuralError.PUBLICATION -> "The destination could not be verified. Check it for an incomplete copy before trying again."
+    StructuralError.BUSY -> "Another PDF operation is running."
+    StructuralError.DEADLINE, StructuralError.WORKER -> "The PDF worker stopped. You can try again."
+    else -> "The operation could not produce a verified PDF."
+}

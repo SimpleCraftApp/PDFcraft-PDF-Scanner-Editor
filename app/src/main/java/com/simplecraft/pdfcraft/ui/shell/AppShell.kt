@@ -17,6 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.net.toUri
 import com.simplecraft.pdfcraft.documents.*
+import com.simplecraft.pdfcraft.BuildConfig
+import com.simplecraft.pdfcraft.structural.Manipulation
+import com.simplecraft.pdfcraft.structural.ManipulationScreen
+import com.simplecraft.pdfcraft.structural.ToolState
 import com.simplecraft.pdfcraft.reader.ReaderPage
 import com.simplecraft.pdfcraft.ui.theme.AppearanceStore
 import com.simplecraft.pdfcraft.ui.theme.DocumentSpacing
@@ -34,6 +38,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val repository = session.repository
     val intakeBusy by session.intakeBusy.collectAsState()
     val readerState by session.reader.state.collectAsState()
+    val jobs = if (BuildConfig.STRUCTURAL_TOOLS) session.manipulation else null
+    val toolState = if (jobs != null) jobs.state.collectAsState().value else ToolState()
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     var folders by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
@@ -43,6 +49,18 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val folderBack = navigation.destination == Destination.FILES && navigation.panel == null && currentFolder != null
     val reducedMotion = LocalReducedMotion.current
     var backProgress by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(jobs) { jobs?.recover() }
+
+    fun startTool(tool: Manipulation, ids: List<String> = emptyList()) {
+        val manager = jobs ?: return
+        session.reader.hide()
+        readerId = null
+        details = null
+        route = Destination.TOOLS.route
+        selection = arrayListOf()
+        manager.open(tool, ids)
+    }
+    val onTool: (PdfTool) -> Unit = { candidate -> ToolRegistry.manipulation(candidate.id)?.let { startTool(it) } }
 
     fun notify(message: String?) {
         if (message != null) scope.launch {
@@ -75,12 +93,13 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 session.reader.hide()
                 readerId = null
             }
+            toolState.tool != null -> jobs?.close()
             selection.isNotEmpty() -> selection = arrayListOf()
             folderBack -> folders = ArrayList(folders.dropLast(1))
             back != null -> route = back.route
         }
     }
-    PredictiveBackHandler(enabled = readerId != null || details != null || folderBack || back != null || selection.isNotEmpty()) { events ->
+    PredictiveBackHandler(enabled = readerId != null || details != null || toolState.tool != null || folderBack || back != null || selection.isNotEmpty()) { events ->
         try {
             events.collect { backProgress = it.progress }
             navigateBack()
@@ -165,7 +184,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = useNavigationRail(maxWidth.value, maxHeight.value)
-        val showNav = readerId == null && details == null && navigation.panel?.showsNavigation != false
+        val showNav = readerId == null && details == null && toolState.tool == null && navigation.panel?.showsNavigation != false
         val select: (Destination) -> Unit = { selection = arrayListOf(); route = navigation.select(it).route }
         val search: (() -> Unit)? = if (readerId == null && details == null && navigation.panel == null &&
             (navigation.destination == Destination.HOME || navigation.destination == Destination.FILES)
@@ -188,11 +207,12 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                         title = when {
                             details != null -> "Document details"
                             readerId != null -> readerState.name ?: "PDF reader"
+                            toolState.tool != null -> toolState.tool.title
                             else -> navigation.panel?.title ?: if (navigation.destination == Destination.HOME) "PDFcraft"
                             else navigation.destination.label
                         },
-                        up = if (readerId != null || details != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
-                        search = search,
+                        up = if (readerId != null || details != null || toolState.tool != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
+                        search = search.takeIf { toolState.tool == null },
                         wordmark = readerId == null && details == null && navigation.destination == Destination.HOME,
                     )
                     if (intakeBusy) {
@@ -218,7 +238,13 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     onDetails = { session.reader.hide(); details = currentReader },
                                     onShare = { management.share(currentReader) },
                                     onChoose = openPdf,
+                                    onRotate = if (jobs != null) ({ startTool(Manipulation.ROTATE, listOf(currentReader)) }) else null,
                                 )
+                            }
+                        } else if (jobs != null && toolState.tool != null) {
+                            key(toolState.tool) {
+                                ManipulationScreen(jobs, toolState, repository, openRecord,
+                                    files = { jobs.close(); route = Destination.FILES.route }, back = navigateBack)
                             }
                         } else {
                             val key = if (navigation.panel == Panel.SEARCH) Destination.FILES.route else navigation.route
@@ -230,6 +256,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                         Destination.HOME -> HomePage(
                                             repository, openPdf, openRecord, browseFiles = { select(Destination.FILES) },
                                             allTools = { select(Destination.TOOLS) },
+                                            onTool = onTool,
                                         )
                                         Destination.FILES -> FilesPage(
                                             navigation.panel == Panel.SEARCH, currentFolder, repository,
@@ -244,8 +271,11 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             selectedIds = selection,
                                             selectIds = { selection = ArrayList(it) },
                                             closeSearch = { if (navigation.panel == Panel.SEARCH) route = Destination.FILES.route },
+                                            manipulate = if (jobs != null) ({ ids ->
+                                                startTool(if (ids.size > 1) Manipulation.MERGE else Manipulation.EXTRACT, ids)
+                                            }) else null,
                                         )
-                                        Destination.TOOLS -> ToolsPage(openPdf)
+                                        Destination.TOOLS -> ToolsPage(openPdf, onTool)
                                         Destination.SETTINGS -> SettingsPage(appearance.value, debug, version) {
                                             route = navigation.open(it).route
                                         }

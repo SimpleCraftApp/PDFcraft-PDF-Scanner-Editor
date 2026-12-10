@@ -52,6 +52,7 @@ internal fun FilesPage(
     selectedIds: List<String>,
     selectIds: (Set<String>) -> Unit,
     closeSearch: () -> Unit,
+    manipulate: ((List<String>) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("files_view", Context.MODE_PRIVATE) }
@@ -173,6 +174,11 @@ internal fun FilesPage(
                     clear = { selectIds(emptySet()) },
                     manage = { management.documents(selected, collectionId.takeIf { currentMode == ViewMode.COLLECTION }) },
                 )
+                if (manipulate != null && selected.isNotEmpty()) {
+                    TextButton(onClick = { manipulate(selected.map { it.id }) }) {
+                        Text(if (selected.size > 1) "Merge selected PDFs" else "Extract pages")
+                    }
+                }
             } else if (folderId == null) {
                 AccessActions(openPdf, selectPdfs, addFolder)
                 FileModes(currentMode) { mode = it; collectionId = null; selectIds(emptySet()) }
