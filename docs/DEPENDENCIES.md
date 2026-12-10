@@ -25,3 +25,7 @@ The reader uses the installed Android PDF and speech APIs, existing AndroidX lib
 ## Stage 4A.1
 
 QPDF, zlib, libjpeg-turbo and the NDK C++ runtime are statically linked in the standalone lab. The existing app dependency graph is unchanged, and both builds reuse the same reader source-staging code. [Source pins and notices](QPDF_QUALIFICATION.md) · [Lab SBOM](../tools/pdf-structural-evaluation/evidence/android-lab.cdx.json)
+
+## Stage 4A.2
+
+Stable QPDF 12.4.3 and its pinned native dependencies are included only in the structural qualification configuration. The app's managed dependency declarations are unchanged. The shared sources are compiled by both the standalone lab and the app. [Native dependency inventory](../tools/pdf-structural-evaluation/evidence/stage-4a2-structural.cdx.json)

@@ -1,0 +1,65 @@
+{
+  "stage": "4A.2",
+  "qualificationDate": "2026-12-10",
+  "engine": {
+    "qpdf": "12.4.3",
+    "sourceRevision": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7"
+  },
+  "appBuild": {
+    "debugUnitTestsPassed": 58,
+    "lintErrors": 0,
+    "lintWarnings": 3,
+    "defaultStructuralToolsEnabled": false
+  },
+  "labBuild": {
+    "unitTestsPassed": 8
+  },
+  "appInstrumentation": {
+    "debugApkSha256": "af5e1e2273aca1bc7100cf2ea6a69cc3161b5b5ec341f0f43f3759b376f57d75",
+    "instrumentationApkSha256": "0f27d4e2d6acec4a605164e092015e2821c8c67194da95b3e0a6dc4ab84bec3f"
+  },
+  "devices": [
+    {
+      "sdk": 35,
+      "abi": "x86_64",
+      "pageSizeBytes": 16384,
+      "buildFingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+      "passedSuites": [
+        "structural",
+        "reader",
+        "documents",
+        "lab"
+      ]
+    },
+    {
+      "sdk": 29,
+      "abi": "x86_64",
+      "pageSizeBytes": 4096,
+      "buildFingerprint": "google/sdk_gphone_x86_64/generic_x86_64:10/QSR1.211112.011/13135432:userdebug/dev-keys",
+      "passedSuites": [
+        "structural",
+        "reader",
+        "documents",
+        "lab"
+      ]
+    }
+  ],
+  "optimizedWorkflow": {
+    "sdk": 35,
+    "action": "Rotate pages, export through local Android SAF, force-stop, and reopen the committed result",
+    "sourceSha256BeforeAndAfter": "18803d513dc9d3a2e9cce43d9d2800d2ab9bb1ce4f50bfd70a870c5c7c0a8a1e",
+    "exportedSha256": "e500edc92b9f3fc55b72e143f0e2eda1715504f525c5fe8c2f89655611a14136",
+    "exportedBytes": 39240,
+    "independentChecks": [
+      "selected relative rotations",
+      "media boxes",
+      "crop boxes",
+      "exact decoded page content streams"
+    ],
+    "screenshots": [
+      "stage-4a2-rotate.png",
+      "stage-4a2-export.png"
+    ],
+    "buildNote": "The captured UI run preceded the final legacy SQLite rename metadata correction."
+  }
+}

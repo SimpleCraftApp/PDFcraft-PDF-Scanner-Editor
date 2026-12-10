@@ -105,7 +105,7 @@ private fun NavigationItem(destination: Destination, selected: Boolean, modifier
 
 @Composable
 internal fun ToolRow(tool: PdfTool, open: () -> Unit) {
-    val available = tool.capability == ToolCapability.SELECT_PDF
+    val available = tool.capability != ToolCapability.PLANNED
     val behavior = if (available) Modifier.clickable(role = Role.Button, onClick = open)
     else Modifier.semantics(mergeDescendants = true) { disabled() }
     Row(

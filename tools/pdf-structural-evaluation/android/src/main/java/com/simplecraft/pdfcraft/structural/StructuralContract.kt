@@ -9,6 +9,12 @@ internal const val ENCRYPTED = 1
 internal const val SIGNATURE = 2
 internal const val METADATA_OMITTED = 4
 internal const val COMPLEX_CATALOG = 8
+internal const val PAGE_ANNOTATIONS = 16
+internal const val FORMS = 32
+internal const val OUTLINES = 64
+internal const val NAVIGATION = 128
+internal const val ATTACHMENTS = 256
+internal const val TAGGED = 512
 
 internal enum class StructuralError {
     SUCCESS, INVALID_REQUEST, SOURCE, SIZE_LIMIT, DAMAGED, PASSWORD, UNSUPPORTED_SECURITY,
@@ -35,6 +41,7 @@ internal sealed interface Operation {
     data class Merge(val order: List<PageRef>) : Operation
     data class Extract(val pages: List<Int>) : Operation
     data class Split(val boundaries: List<Int>) : Operation
+    data class SplitRanges(val ranges: List<IntRange>) : Operation
     data class Rotate(val pages: List<Int>, val degrees: Int) : Operation
     data class Delete(val pages: List<Int>) : Operation
     data class Reorder(val order: List<Int>) : Operation
@@ -62,6 +69,16 @@ internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
             check(boundaries.size in 1 until MAX_OUTPUTS && boundaries.all { it in 1 until total })
             check(boundaries.zipWithNext().all { (left, right) -> left < right })
             (listOf(0) + boundaries + total).zipWithNext { start, end -> pagePlan((start until end).toList()) }
+        }
+        is Operation.SplitRanges -> {
+            check(ranges.size in 1..MAX_OUTPUTS)
+            val used = BooleanArray(total)
+            ranges.map { range ->
+                check(!range.isEmpty() && range.first in 0 until total && range.last in 0 until total)
+                check(range.none { used[it] })
+                range.forEach { used[it] = true }
+                pagePlan(range.toList())
+            }
         }
         is Operation.Rotate -> {
             check(degrees in listOf(90, 180, 270) && valid(pages) && pages.toSet().size == pages.size)
@@ -97,7 +114,7 @@ internal data class StructuralReport(
         fun read(values: IntArray?): StructuralReport {
             if (values == null || values.size != 6) fail(StructuralError.WORKER)
             val error = StructuralError.entries.getOrNull(values[0]) ?: fail(StructuralError.WORKER)
-            if (values[1] !in 0..MAX_PAGES || values[2] !in 0..15 || values.drop(3).any { it < 0 } ||
+            if (values[1] !in 0..MAX_PAGES || values[2] !in 0..1023 || values.drop(3).any { it < 0 } ||
                 (error == StructuralError.SUCCESS && values[1] == 0)) fail(StructuralError.WORKER)
             return StructuralReport(error, values[1], values[2], values[3], values[4], values[5])
         }

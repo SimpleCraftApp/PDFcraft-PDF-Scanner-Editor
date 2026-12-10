@@ -31,11 +31,13 @@ class ShellTest {
         assertEquals(ShellNavigation(Destination.FILES), search.select(Destination.FILES))
     }
 
-    @Test fun catalogueIdsAreUniqueAndOnlyPdfSelectionIsAvailable() {
+    @Test fun catalogueIdsAreUniqueAndStructuralToolsRequireAnExplicitBuildFlag() {
         val all = ToolRegistry.all
         assertEquals(all.size, all.map(PdfTool::id).toSet().size)
         assertEquals(ToolCategory.entries.toSet(), ToolRegistry.byCategory.keys)
-        assertEquals(listOf(ToolRegistry.openPdf), all.filter { it.capability != ToolCapability.PLANNED })
+        assertEquals(listOf(ToolRegistry.openPdf), all.filter { it.capability == ToolCapability.SELECT_PDF })
+        assertEquals(if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) 6 else 0,
+            all.count { it.capability == ToolCapability.MANIPULATE })
         assertTrue(all.all { it.icon != 0 })
         assertEquals(listOf("compress", "merge"), ToolRegistry.quickTools(listOf("compress", "stale", "compress", "merge")).map(PdfTool::id))
         assertTrue(ToolRegistry.quickTools().size < all.size)

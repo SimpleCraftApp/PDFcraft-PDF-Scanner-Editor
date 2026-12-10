@@ -35,3 +35,7 @@ The reader separates UI modes and viewport geometry from the bounded rendering s
 ## Stage 4A.1 structural lab
 
 The standalone lab shares the seekable descriptor staging code. It owns a separate job contract, renderer-independent service and output publisher. QPDF parses inside the lab's isolated service. The reader app continues to own its database, capabilities and data grants. [Structural engine](PDF_STRUCTURAL_ENGINE.md) · [Output transactions](PDF_OUTPUT_TRANSACTIONS.md)
+
+## Stage 4A.2 manipulation workflows
+
+The Compose tools share a page-range parser, lazy page picker, output configuration and results screen. The document ViewModel retains active jobs. A gated build wires the structural worker into the app while the qualification lab keeps the same native and AIDL source. [Architecture and recovery](PDF_PROCESSING_JOBS.md)

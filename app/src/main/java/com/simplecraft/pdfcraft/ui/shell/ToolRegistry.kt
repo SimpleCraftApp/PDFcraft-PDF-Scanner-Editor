@@ -2,6 +2,8 @@ package com.simplecraft.pdfcraft.ui.shell
 
 import androidx.annotation.DrawableRes
 import com.simplecraft.pdfcraft.R
+import com.simplecraft.pdfcraft.BuildConfig
+import com.simplecraft.pdfcraft.structural.Manipulation
 
 internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: Int) {
     CREATE("Create and scan", R.drawable.ic_shell_add),
@@ -12,7 +14,7 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE }
 
 internal data class PdfTool(
     val id: String,
@@ -23,6 +25,18 @@ internal data class PdfTool(
 )
 
 internal object ToolRegistry {
+    fun manipulation(id: String): Manipulation? = if (!BuildConfig.STRUCTURAL_TOOLS) null else when (id) {
+        "merge" -> Manipulation.MERGE
+        "split" -> Manipulation.SPLIT
+        "extract-pages" -> Manipulation.EXTRACT
+        "rotate" -> Manipulation.ROTATE
+        "delete-pages" -> Manipulation.DELETE
+        "duplicate-pages" -> Manipulation.DUPLICATE
+        else -> null
+    }
+
+    private fun structural(id: String, label: String) = PdfTool(id, label, ToolCategory.EDIT,
+        if (manipulation(id) != null) ToolCapability.MANIPULATE else ToolCapability.PLANNED)
     val openPdf = PdfTool("open-pdf", "Open PDF", ToolCategory.CREATE, ToolCapability.SELECT_PDF, R.drawable.ic_shell_folder)
     private val scan = PdfTool("scan", "Scan to PDF", ToolCategory.CREATE, icon = R.drawable.ic_shell_scan)
     private val blank = PdfTool("create-blank", "Create blank PDF", ToolCategory.CREATE)
@@ -33,15 +47,16 @@ internal object ToolRegistry {
         PdfTool("image-to-pdf", "Image to PDF", ToolCategory.CREATE),
         PdfTool("import", "Import documents", ToolCategory.CREATE),
         PdfTool("edit-pdf", "Edit text and images", ToolCategory.EDIT),
-        PdfTool("merge", "Merge PDFs", ToolCategory.EDIT),
-        PdfTool("split", "Split PDF", ToolCategory.EDIT),
-        PdfTool("extract-pages", "Extract pages", ToolCategory.EDIT),
+        structural("merge", "Merge PDFs"),
+        structural("split", "Split PDF"),
+        structural("extract-pages", "Extract pages"),
         PdfTool("organise", "Organise pages", ToolCategory.EDIT),
         PdfTool("reorder", "Reorder pages", ToolCategory.EDIT),
-        PdfTool("rotate", "Rotate pages", ToolCategory.EDIT),
+        structural("rotate", "Rotate pages"),
         PdfTool("crop", "Crop pages", ToolCategory.EDIT),
         PdfTool("resize", "Resize pages", ToolCategory.EDIT),
-        PdfTool("delete-pages", "Delete pages", ToolCategory.EDIT),
+        structural("delete-pages", "Delete pages"),
+        structural("duplicate-pages", "Duplicate pages"),
         PdfTool("compress", "Compress PDF", ToolCategory.CONVERT),
         PdfTool("pdf-to-images", "PDF to images", ToolCategory.CONVERT),
         PdfTool("office", "Convert Office documents", ToolCategory.CONVERT),

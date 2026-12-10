@@ -25,3 +25,7 @@ Queries, selection and extracted text remain ephemeral unless the user copies, s
 ## Stage 4A.1 lab safeguards
 
 Structural jobs pass restricted descriptors to a non-exported isolated service and produce new files. The lab rejects document and page-level structures that could be silently lost during mapping and blocks transformations when it detects signature fields. It checks staged outputs and source hashes before publication. Private publication uses an atomic move of a verified set. Provider publication is limited to a new document, with read-back and best-effort cleanup on failure. [Output transactions](PDF_OUTPUT_TRANSACTIONS.md) · [QPDF security and licence review](QPDF_QUALIFICATION.md)
+
+## Stage 4A.2 source and destination safety
+
+The app rechecks grants and source hashes before committing a new verified set. Provider publication uses a separate created file, rejects source and existing destination aliases, and verifies the destination by read-back. Interrupted provider exports retain a private marker for review. Signature and encryption limitations are enforced before publication. [Preservation policy](PDF_PRESERVATION_POLICY.md) · [Recovery](PDF_PROCESSING_JOBS.md)

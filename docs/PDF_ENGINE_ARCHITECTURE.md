@@ -63,3 +63,7 @@ The document exposes an optional text-access contract. API 35 and S extension 13
 ## Stage 4A.1 structural processing
 
 The standalone lab adds a replaceable engine contract and a single-job transaction. Its isolated worker borrows descriptors per call and hands the native layer only typed flags and bounded page maps. Native verification, independent checks and a separate publication step precede completion. The production reader has its own process and service lifetime. [Structural engine](PDF_STRUCTURAL_ENGINE.md)
+
+## Stage 4A.2 production architecture
+
+The gated app shares the structural AIDL interface and managed worker with the standalone lab. Independent rendering and preflight still use the existing descriptor I/O and process boundaries. One ViewModel job owns a verified output set and its publication. [Structural job architecture](PDF_PROCESSING_JOBS.md)

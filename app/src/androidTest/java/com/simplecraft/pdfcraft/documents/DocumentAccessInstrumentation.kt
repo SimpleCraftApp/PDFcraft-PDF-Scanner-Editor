@@ -29,6 +29,10 @@ class DocumentAccessInstrumentation : Instrumentation() {
         val results = Bundle()
         val code = try {
             when (arguments.getString("suite")) {
+                "structural" -> {
+                    runBlocking { com.simplecraft.pdfcraft.structural.verifyManipulation(targetContext) }
+                    results.putString("stream", "\nStructural manipulation checks passed.\n")
+                }
                 "reader-benchmark" -> {
                     val evidence = runBlocking { ReaderDeviceChecks(targetContext).benchmark(arguments) }
                     results.putString("stream", "\nPDFCRAFT_LAB_JSON $evidence\n")

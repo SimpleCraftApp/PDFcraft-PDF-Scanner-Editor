@@ -342,9 +342,9 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
             }
         } else {
             execSQL("""
-                UPDATE documents SET favourite = max(favourite, coalesce((SELECT favourite FROM documents WHERE id = ?), 0)),
+                UPDATE documents SET favourite = max(coalesce(favourite, 0), coalesce((SELECT favourite FROM documents WHERE id = ?), 0)),
                     opened = coalesce((SELECT opened FROM documents WHERE id = ?), opened),
-                    added = (SELECT added FROM documents WHERE id = ?)
+                    added = coalesce((SELECT added FROM documents WHERE id = ?), added)
                 WHERE id = ?
             """.trimIndent(), arrayOf(before.id, before.id, before.id, after.id))
             execSQL("INSERT OR IGNORE INTO collection_docs SELECT collection, ? FROM collection_docs WHERE doc = ?", arrayOf(after.id, before.id))
@@ -433,10 +433,10 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
         }
         if (query.search.isNotBlank()) {
             conditions += """
-                (d.search_name LIKE ? ESCAPE '\\' OR
-                EXISTS (SELECT 1 FROM tags t WHERE t.doc = d.id AND t.search_name LIKE ? ESCAPE '\\') OR
-                EXISTS (SELECT 1 FROM collection_docs c JOIN collections k ON k.id = c.collection WHERE c.doc = d.id AND k.search_name LIKE ? ESCAPE '\\') OR
-                EXISTS (SELECT 1 FROM locations x JOIN folders f ON f.id = x.parent WHERE x.doc = d.id AND f.search_name LIKE ? ESCAPE '\\'))
+                (d.search_name LIKE ? ESCAPE '\' OR
+                EXISTS (SELECT 1 FROM tags t WHERE t.doc = d.id AND t.search_name LIKE ? ESCAPE '\') OR
+                EXISTS (SELECT 1 FROM collection_docs c JOIN collections k ON k.id = c.collection WHERE c.doc = d.id AND k.search_name LIKE ? ESCAPE '\') OR
+                EXISTS (SELECT 1 FROM locations x JOIN folders f ON f.id = x.parent WHERE x.doc = d.id AND f.search_name LIKE ? ESCAPE '\'))
             """.trimIndent()
             repeat(4) { args += searchPattern(query.search) }
         }

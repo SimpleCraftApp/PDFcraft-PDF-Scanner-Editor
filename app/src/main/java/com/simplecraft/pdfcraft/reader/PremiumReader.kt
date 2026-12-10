@@ -100,6 +100,7 @@ private fun ReaderIcon(icon: Int, label: String, onClick: () -> Unit, enabled: B
 internal fun PremiumReader(
     ready: ReaderState.Ready, session: ReaderSession, onClose: () -> Unit, onDetails: () -> Unit,
     onShare: () -> Unit, onChoose: () -> Unit, onExport: (IntRange) -> Unit,
+    onRotate: (() -> Unit)? = null,
 ) {
     val raster by session.rasters.collectAsState()
     val scope = rememberCoroutineScope()
@@ -268,6 +269,7 @@ internal fun PremiumReader(
                             DropdownMenuItem(text = { Text("Read aloud") }, onClick = { menu = false; speech = SpeechTarget(current) })
                         }
                         DropdownMenuItem(text = { Text("Document details") }, onClick = { menu = false; onDetails() })
+                        if (onRotate != null) DropdownMenuItem(text = { Text("Rotate pages") }, onClick = { menu = false; onRotate() })
                         DropdownMenuItem(text = { Text("Share original PDF") }, onClick = { menu = false; onShare() })
                         DropdownMenuItem(text = { Text("Reader preferences") }, onClick = { menu = false; settings = true })
                     }

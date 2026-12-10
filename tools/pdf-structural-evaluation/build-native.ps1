@@ -9,9 +9,9 @@ $ErrorActionPreference = 'Stop'
 $work = Join-Path $PSScriptRoot 'work'
 $archives = Join-Path $work 'downloads'
 $source = Join-Path $work 'source'
-$revision = '534fa9a3c02378ea4725d9361dde16bf3d3d3d32'
+$qpdfVersion = '12.4.3'
 $pins = @(
-    @{name='qpdf'; directory="qpdf-$revision"; url="https://codeload.github.com/qpdf/qpdf/tar.gz/$revision"; sha='729E4C0129FE1A3AE624D10DB162F619363990D67556CA94FBBFAE3E4AADAC62'},
+    @{name="qpdf-$qpdfVersion"; directory="qpdf-$qpdfVersion"; url="https://github.com/qpdf/qpdf/releases/download/v$qpdfVersion/qpdf-$qpdfVersion.tar.gz"; sha='C65364F01A47BDBBE3347288FCB47974138192B780827EF815FC677429733563'},
     @{name='zlib'; directory='zlib-1.4'; url='https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz'; sha='02DD159783677A749C04ADBDD02B55B8A2BCC7E054F51B76B549199A916AD584'},
     @{name='jpeg'; directory='libjpeg-turbo-3.2.1'; url='https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.1/libjpeg-turbo-3.2.1.tar.gz'; sha='C27AD72A68DA151177929AA969AE773A2DA5AC2AF9CE946079314FDAC8CECE7F'}
 )
@@ -49,7 +49,7 @@ foreach ($abi in $Target) {
     $prefix = Join-Path $root 'deps'
     $zlib = Join-Path $source 'zlib-1.4'
     $jpeg = Join-Path $source 'libjpeg-turbo-3.2.1'
-    $qpdf = Join-Path $source "qpdf-$revision"
+    $qpdf = Join-Path $source "qpdf-$qpdfVersion"
     $common = @('-G','Ninja',"-DCMAKE_MAKE_PROGRAM=$ninja",'-DCMAKE_BUILD_TYPE=RelWithDebInfo',
         '-DCMAKE_POSITION_INDEPENDENT_CODE=ON')
     $qflags = @()
@@ -73,7 +73,7 @@ foreach ($abi in $Target) {
     $jArchive = Get-ChildItem (Join-Path $prefix 'lib') -File | Where-Object { $_.BaseName -match '^(lib)?jpeg(-static)?$' } | Select-Object -First 1
     if (!$zArchive -or !$jArchive) { throw 'Expected pinned dependency archives were not installed' }
     $include = Join-Path $prefix 'include'
-    $qbuild = Join-Path $root 'qpdf'
+    $qbuild = Join-Path $root "qpdf-$qpdfVersion"
     Invoke-CMake (@('-S',$qpdf,'-B',$qbuild,'-DBUILD_SHARED_LIBS=OFF','-DBUILD_STATIC_LIBS=ON',
         '-DBUILD_DOC=OFF','-DINSTALL_MANUAL=OFF','-DINSTALL_EXAMPLES=OFF','-DUSE_IMPLICIT_CRYPTO=OFF',
         '-DREQUIRE_CRYPTO_NATIVE=ON','-DUSE_INSECURE_RANDOM=OFF','-DSKIP_OS_SECURE_RANDOM=OFF',
@@ -92,6 +92,7 @@ foreach ($abi in $Target) {
             $out = Join-Path $work "jniLibs/$abi"
             New-Item -ItemType Directory -Path $out -Force | Out-Null
             Copy-Item -LiteralPath (Join-Path $bridge 'libpdfcraft_structural.so') -Destination $out
+            Set-Content -LiteralPath (Join-Path $out 'qpdf-version.txt') -Value $qpdfVersion
         }
     }
 }

@@ -48,6 +48,7 @@ android {
     }
     buildFeatures { aidl true }
     sourceSets {
+        androidTest { kotlin.srcDir '../fixtures' }
         main {
             jniLibs.srcDir '../work/jniLibs'
             assets.srcDir '../work/notices'

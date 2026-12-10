@@ -263,7 +263,7 @@ def main():
         assert collision.read_bytes() == b"untouched"
 
     assert all(origins[path.name]["sha256"] == sha(path) for path in inputs)
-    evidence = {"version": "12.4.3-dev snapshot", "revision": "534fa9a3c02378ea4725d9361dde16bf3d3d3d32",
+    evidence = {"version": "12.4.3", "revision": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7",
                 "host": "Windows x64, MSVC 19.44, RelWithDebInfo", "fixtures": origins, "results": results,
                 "expected_rejections": rejected, "filename_conflict_preserved": True, "sources_unchanged": True}
     output = WORK / "host-qualification.json"

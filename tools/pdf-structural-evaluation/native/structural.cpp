@@ -207,6 +207,18 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             if (pdf->isEncrypted()) result.features |= encrypted;
             if (signed_fields(root)) result.features |= has_signature;
             if (complex(root)) result.features |= complex_catalog;
+            if (!root.getKey("/AcroForm").isNull()) result.features |= forms;
+            if (!root.getKey("/Outlines").isNull()) result.features |= outlines;
+            if (!root.getKey("/PageLabels").isNull() || !root.getKey("/Dests").isNull() ||
+                !root.getKey("/Names").getKeyIfDict("/Dests").isNull()) result.features |= navigation;
+            if (!root.getKey("/AF").isNull() || !root.getKey("/Names").getKeyIfDict("/EmbeddedFiles").isNull())
+                result.features |= attachments;
+            if (!root.getKey("/StructTreeRoot").isNull() || !root.getKey("/MarkInfo").isNull()) result.features |= tagged;
+            if (std::any_of(pdf_pages.begin(), pdf_pages.end(), [](auto& page) {
+                return !page.getObjectHandle().getKey("/Annots").isNull();
+            })) result.features |= page_annotations;
+            if (mode == Mode::inspect && !pdf->getTrailer().getKey("/Info").isNull())
+                result.features |= metadata_omitted;
             if (pdf->anyWarnings()) throw Code::warnings;
             pages.push_back(std::move(pdf_pages));
             sources.push_back(std::move(pdf));

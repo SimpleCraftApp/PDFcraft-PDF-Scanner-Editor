@@ -41,3 +41,7 @@ The same worker reads text, selection rectangles and link data. The app checks t
 ## Stage 4A.1 QPDF maintenance
 
 The pinned development revision contains upstream fixes for GHSA-248r-xqc3-9538, GHSA-xx67-gh88-599v and GHSA-32m2-2vwh-qvhw. It is restricted to the isolated lab. Strict parsing, bounded descriptors and output, worker deadlines and independent validation are required for the evaluated path. Verify maintenance status, audit transitive libraries and run Android device, provider and corpus checks before production approval. [Pinned sources and advisory evidence](QPDF_QUALIFICATION.md#pinned-sources-and-security)
+
+## Stage 4A.2 deployed testing boundary
+
+The explicit testing build bundles the stable candidate and a non-exported, isolated structural service. JNI receives descriptors, bounded maps and temporary passwords. Native libraries are absent from default APKs and the service is disabled there. [Current source and advisory evidence](QPDF_QUALIFICATION.md#stage-4a2-stable-release)

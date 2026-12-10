@@ -94,3 +94,18 @@ The release increase covers reader text interaction, bookmark navigation, speech
 | Lab instrumentation | 46,892 | Separate package |
 
 The ARM64 release library stored in the lab APK accounts for 1,691,624 bytes. The universal lab holds 4,670,392 native bytes across three ABIs. The apparent difference between the two lab release APKs measures the additional ABI entries and alignment, while production receives no QPDF native library. Compare future optional delivery using per-device APK sets and actual installation, rather than comparing the standalone lab APK with the shipping app. [Library sizes and Windows timing](PDF_STRUCTURAL_BENCHMARKS.md)
+
+## Stage 4A.2 APK sizes
+
+| Artifact | Bytes |
+| --- | ---: |
+| Default signed debug | 25,311,754 |
+| Default optimized unsigned release | 2,744,124 |
+| Default instrumentation | 190,990 |
+| Gated signed debug | 30,214,417 |
+| Gated optimized unsigned universal release | 7,728,803 |
+| Gated optimized unsigned ARM64 release | 4,692,539 |
+| Gated AAB | 8,317,696 |
+| Gated instrumentation | 193,506 |
+
+The gated release includes 1,694,696 bytes of ARM64 JNI, 1,120,952 ARMv7 and 1,863,416 x86_64. The universal APK adds 5,001,115 bytes over the Stage 4A.1 release baseline. The ARM64-only APK is a different ABI set from that baseline. The default release adds 16,436 bytes and retains its four existing graphics libraries. The AAB is a local archive, not a measured download size. R8 and resource shrinking remain enabled. [Operational benchmarks](PDF_STRUCTURAL_BENCHMARKS.md#stage-4a2-stable-candidate)

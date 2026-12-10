@@ -11,7 +11,10 @@ enum class Code {
     success, invalid_request, source, size_limit, damaged, password, unsupported_security,
     signed_document, preservation, warnings, output, invalid_output, memory, internal
 };
-enum Feature { encrypted = 1, has_signature = 2, metadata_omitted = 4, complex_catalog = 8 };
+enum Feature {
+    encrypted = 1, has_signature = 2, metadata_omitted = 4, complex_catalog = 8,
+    page_annotations = 16, forms = 32, outlines = 64, navigation = 128, attachments = 256, tagged = 512
+};
 constexpr int max_pages = 10'000;
 constexpr int max_selections = 10'000;
 constexpr int max_inputs = 100;

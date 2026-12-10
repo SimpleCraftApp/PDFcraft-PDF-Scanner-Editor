@@ -27,6 +27,7 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     val management = DocumentManagement(store, providers, SafFileOperations(application), repository)
     private val pdfSources = PdfSources(application, providers)
     val reader = ReaderSession(application, repository, pdfSources, viewModelScope)
+    val manipulation by lazy { com.simplecraft.pdfcraft.structural.ManipulationJobs(application, repository, viewModelScope) }
     private val events = Channel<IntakeResult>(Channel.CONFLATED)
     val intake = events.receiveAsFlow()
     private val _intakeBusy = MutableStateFlow(false)
