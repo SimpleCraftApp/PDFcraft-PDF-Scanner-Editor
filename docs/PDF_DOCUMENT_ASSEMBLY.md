@@ -9,3 +9,7 @@ Blank pages contain only geometry and resources. Image insertion uses Android's 
 Cropping adjusts the existing CropBox in rotated display coordinates and requires a valid visible rectangle inside the MediaBox. Resize centres a form backed by the same page contents. Canvas mode keeps the appearance at its existing scale and refuses a canvas too small for that area. Fit mode uses a proportional transform and configurable margins. Hidden content stays in the referenced stream. Auxiliary print boxes, alternate page units, viewports, signed and encrypted PDFs, annotations, and unqualified interactive or document-level structures remain protected by explicit rejection rules.
 
 The app stores unsaved history in the ViewModel and commits only verified output. Draft recovery across process death would need durable references and revalidation, especially for temporary grants. This stage keeps draft history in memory. Export retains prior provider guarantees and failure reporting.
+
+## Stage 5 shared image generation
+
+The scanner and organiser share the image-page writer and platform decoder. Scanner PDF output streams multiple pages and selects one-bit, grayscale, RGB Flate or final JPEG based on the chosen settings. The organiser can copy an eligible baseline JFIF stream without a pixel round trip. [Image processing](IMAGE_PROCESSING.md)

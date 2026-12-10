@@ -29,6 +29,14 @@ class DocumentAccessInstrumentation : Instrumentation() {
         val results = Bundle()
         val code = try {
             when (arguments.getString("suite")) {
+                "scanner" -> {
+                    val evidence = runBlocking { com.simplecraft.pdfcraft.scanner.verifyScanner(targetContext) }
+                    results.putString("stream", "\nScanner checks passed. $evidence\n")
+                }
+                "scanner-corpus" -> {
+                    val evidence = runBlocking { com.simplecraft.pdfcraft.scanner.evaluateScannerCorpus(targetContext) }
+                    results.putString("stream", "\nPDFCRAFT_SCANNER_CORPUS $evidence\n")
+                }
                 "organiser" -> {
                     val evidence = runBlocking { com.simplecraft.pdfcraft.structural.verifyOrganiser(targetContext) }
                     results.putString("stream", "\nPage organiser checks passed. $evidence\n")

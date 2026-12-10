@@ -1,0 +1,101 @@
+{
+  "stage": 5,
+  "apps": {
+    "default": {
+      "unitTests": 65,
+      "lintErrors": 0,
+      "existingLintWarnings": 3
+    },
+    "qualification": {
+      "unitTests": 65,
+      "lintErrors": 0,
+      "existingLintWarnings": 3
+    }
+  },
+  "lab": {
+    "unitTests": 8
+  },
+  "devices": [
+    {
+      "api": 29,
+      "abi": "x86_64",
+      "pageSize": 4096,
+      "checks": [
+        "scanner",
+        "labelled scanner corpus",
+        "organiser",
+        "structural",
+        "reader",
+        "documents",
+        "lab"
+      ],
+      "threePageScanMs": 445,
+      "cropAndEnhanceMs": 37,
+      "threePageBytes": 47091
+    },
+    {
+      "api": 35,
+      "abi": "x86_64",
+      "pageSize": 16384,
+      "checks": [
+        "scanner",
+        "labelled scanner corpus",
+        "organiser",
+        "structural",
+        "reader",
+        "documents",
+        "lab"
+      ],
+      "readerFirstPass": "45-second timeout, isolated retry passed",
+      "threePageScanMs": 423,
+      "cropAndEnhanceMs": 212,
+      "threePageBytes": 47061
+    }
+  ],
+  "simulatedCamera": {
+    "api": 35,
+    "verified": [
+      "foreground camera denial and retry",
+      "live preview",
+      "manual capture",
+      "private PDF save",
+      "local SAF PNG export",
+      "signed optimized verified draft reopening"
+    ],
+    "independentPdf": {
+      "pages": 1,
+      "widthPoints": 632,
+      "heightPoints": 842,
+      "bytes": 46337,
+      "sha256": "8a8b5bffc98e5ced042885521d2f21a8236b9636c8e12c972fc4b8e29173c822"
+    },
+    "independentPng": {
+      "width": 1350,
+      "height": 1800,
+      "mode": "RGB",
+      "bytes": 76354,
+      "exifTags": 0
+    }
+  },
+  "apkBytes": {
+    "defaultDebug": 26557241,
+    "defaultUnsignedRelease": 2973748,
+    "defaultInstrumentation": 294952,
+    "qualificationDebug": 32190683,
+    "qualificationUniversalUnsigned": 8138647,
+    "qualificationArm64Unsigned": 5051095,
+    "qualificationUniversalSigned": 8155402,
+    "qualificationArm64Signed": 5066674,
+    "qualificationInstrumentation": 341076,
+    "qualificationBundle": 8825118
+  },
+  "jniBytes": {
+    "arm64-v8a": 1725328,
+    "armeabi-v7a": 1144192,
+    "x86_64": 1896184
+  },
+  "optimisedSigning": "both qualification APKs match the Stage 4B local development certificate and pass 16 KiB ZIP alignment",
+  "newManifestPermissions": [
+    "android.permission.CAMERA"
+  ]
+}

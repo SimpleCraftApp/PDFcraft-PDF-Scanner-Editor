@@ -33,3 +33,7 @@ The app rechecks grants and source hashes before committing a new verified set. 
 ## Stage 4B assembly boundary
 
 The app shares only read-only source descriptors and a bounded typed plan with the isolated structural worker. An image is decoded on a bounded temporary snapshot and converted into a single page with a controlled image stream. Stage 4B leaves signatures, encrypted output, complex interactive and semantic structures, and ordinary-user structural processing gated. The local optimized APK uses the existing debug identity for authorised testing. [Assembly safeguards](PDF_DOCUMENT_ASSEMBLY.md)
+
+## Stage 5 camera and images
+
+Foreground camera access is the only new permission. Image Picker, SAF and the share target use scoped read grants and validate actual content. Originals and drafts live in private no-backup storage outside share paths. Generated JPEG and PNG files are encoded from pixels. Direct JPEG passthrough admits a narrow, metadata-free baseline JFIF profile. Output verification still uses an isolated renderer and separate files. [Scanner safeguards](SCAN_SESSIONS.md)

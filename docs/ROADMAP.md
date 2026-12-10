@@ -26,3 +26,7 @@ Stage 4A.2 adds gated merge, split, extract, rotate, delete and duplicate tools.
 Prioritise completing major app capabilities and maintaining the consolidated signed qualification APK. Continue unit tests, lint, emulator regression and critical security, integrity and stability fixes in each phase. Record non-blocking issues and defer broad manual, visual and accessibility refinement to the consolidated audit. Existing production release gates still apply. [Known issues](KNOWN_ISSUES.md)
 
 Stage 4B adds gated page organisation and assembly. A later Stage 5 brief can define acquisition and scanning scope. Reuse the authorised source model, image-to-page generation, verified outputs, emulator test harness and issue register. Keep scanner image acquisition separate from structural editing and qualify scanner-specific work in its own phase.
+
+## Stage 5 and follow-on reuse
+
+Stage 5 implements offline camera capture, image processing, recoverable drafts and verified PDF and image export. Stage 6 can reuse the bounded image pipeline, encoding policies and verified publication for conversion and compression. Stage 8 can consume the corrected scan coordinates and pixel input for OCR, with separate language-model licence, quality and privacy qualification. [Scanner architecture](DOCUMENT_SCANNER.md)

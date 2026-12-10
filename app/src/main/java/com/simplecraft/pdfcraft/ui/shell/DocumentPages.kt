@@ -54,6 +54,7 @@ internal fun FilesPage(
     closeSearch: () -> Unit,
     manipulate: ((List<String>) -> Unit)? = null,
     organise: ((String) -> Unit)? = null,
+    scan: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("files_view", Context.MODE_PRIVATE) }
@@ -185,6 +186,7 @@ internal fun FilesPage(
                 }
             } else if (folderId == null) {
                 AccessActions(openPdf, selectPdfs, addFolder)
+                if (scan != null) TextButton(onClick = scan) { Text("Scan documents or import images") }
                 FileModes(currentMode) { mode = it; collectionId = null; selectIds(emptySet()) }
                 if (currentMode == ViewMode.RECENT) TextButton(onClick = management.clearHistory) { Text("Clear history") }
                 if (currentMode == ViewMode.LARGE) Text("PDFs with a known size of at least 10 MiB.", style = Type.metadata)

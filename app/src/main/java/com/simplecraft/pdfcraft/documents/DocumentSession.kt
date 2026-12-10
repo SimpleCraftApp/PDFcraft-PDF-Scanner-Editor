@@ -28,6 +28,9 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     private val pdfSources = PdfSources(application, providers)
     val reader = ReaderSession(application, repository, pdfSources, viewModelScope)
     val manipulation by lazy { com.simplecraft.pdfcraft.structural.ManipulationJobs(application, repository, viewModelScope) }
+    val scanner by lazy { com.simplecraft.pdfcraft.scanner.ScanJobs(application, repository, viewModelScope) }
+    private val scanRequests = Channel<Unit>(Channel.CONFLATED)
+    val scanOpen = scanRequests.receiveAsFlow()
     private val events = Channel<IntakeResult>(Channel.CONFLATED)
     val intake = events.receiveAsFlow()
     private val _intakeBusy = MutableStateFlow(false)
@@ -61,6 +64,14 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     }
 
     fun receive(intent: Intent) {
+        com.simplecraft.pdfcraft.scanner.incomingImages(intent)?.let { images ->
+            if (images.isEmpty()) events.trySend(IntakeResult(message = "Share images with read access to import them."))
+            else {
+                scanRequests.trySend(Unit)
+                scanner.importShared(images)
+            }
+            return
+        }
         if (intent.action != Intent.ACTION_VIEW && intent.action != Intent.ACTION_SEND) return
         val uri = incomingPdf(intent)
         launchIntake {

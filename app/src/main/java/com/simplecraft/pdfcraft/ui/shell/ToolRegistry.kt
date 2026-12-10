@@ -14,7 +14,7 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN }
 
 internal data class PdfTool(
     val id: String,
@@ -40,7 +40,7 @@ internal object ToolRegistry {
     private fun structural(id: String, label: String) = PdfTool(id, label, ToolCategory.EDIT,
         if (manipulation(id) != null) ToolCapability.MANIPULATE else ToolCapability.PLANNED, requiresQualification = true)
     val openPdf = PdfTool("open-pdf", "Open PDF", ToolCategory.CREATE, ToolCapability.SELECT_PDF, R.drawable.ic_shell_folder)
-    private val scan = PdfTool("scan", "Scan to PDF", ToolCategory.CREATE, icon = R.drawable.ic_shell_scan)
+    private val scan = PdfTool("scan", "Scan to PDF", ToolCategory.CREATE, ToolCapability.SCAN, icon = R.drawable.ic_shell_scan)
     private val blank = PdfTool("create-blank", "Create blank PDF", ToolCategory.CREATE)
     val homeActions = listOf(scan.copy(label = "Scan document"), openPdf, blank.copy(label = "Create PDF"))
 
