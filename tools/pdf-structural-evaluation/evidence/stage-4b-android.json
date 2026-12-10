@@ -1,0 +1,88 @@
+{
+  "stage": "4B",
+  "date": "2026-12-10",
+  "qpdf": {
+    "version": "12.4.3",
+    "revision": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7"
+  },
+  "android": [
+    {
+      "api": 29,
+      "abi": "x86_64",
+      "pageSizeBytes": 4096,
+      "fingerprint": "google/sdk_gphone_x86_64/generic_x86_64:10/QSR1.211112.011/13135432:userdebug/dev-keys",
+      "passed": [
+        "organiser",
+        "structural",
+        "reader",
+        "documents",
+        "standalone lab"
+      ]
+    },
+    {
+      "api": 35,
+      "abi": "x86_64",
+      "pageSizeBytes": 16384,
+      "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+      "passed": [
+        "organiser",
+        "structural",
+        "reader",
+        "documents",
+        "standalone lab"
+      ]
+    }
+  ],
+  "organiserScenario": [
+    "ordered mixed PDFs",
+    "delete a page",
+    "undo and redo insertion",
+    "90-degree rotation and crop",
+    "fit resize",
+    "native blank page",
+    "PNG pixel sampling",
+    "reject changed source",
+    "cancel before publishing",
+    "success after retry",
+    "check verified private output"
+  ],
+  "optimizedSmoke": {
+    "api": 35,
+    "signature": "existing local debug identity",
+    "source": "synthetic four-page result from Stage 4A.2",
+    "steps": [
+      "open from existing result",
+      "long-press drag reorder",
+      "insert A4 blank page",
+      "use Android Back and save from the unsaved-changes prompt",
+      "view the verified result"
+    ],
+    "result": "pass"
+  },
+  "buildChecks": {
+    "unitTestsPerAppConfiguration": 62,
+    "labUnitTests": 8,
+    "appLintErrors": 0,
+    "existingAppLintWarnings": 3,
+    "defaultStructuralWorkerEnabled": false,
+    "defaultContainsQpdfLibrary": false,
+    "newPermissions": 0,
+    "optimizedApk16KiBZipAlignment": "pass"
+  },
+  "packagingBytes": {
+    "defaultDebug": 25852426,
+    "defaultUnsignedRelease": 2744124,
+    "defaultInstrumentation": 223374,
+    "qualificationDebug": 31904104,
+    "qualificationUnsignedUniversal": 7941795,
+    "qualificationUnsignedArm64": 4854243,
+    "qualificationSignedOptimized": 7958794,
+    "qualificationInstrumentation": 252946,
+    "qualificationBundle": 8568330
+  },
+  "nativeLibraryBytes": {
+    "arm64-v8a": 1725328,
+    "armeabi-v7a": 1144192,
+    "x86_64": 1896184
+  }
+}

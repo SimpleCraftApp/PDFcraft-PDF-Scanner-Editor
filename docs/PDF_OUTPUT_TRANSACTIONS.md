@@ -22,3 +22,7 @@ The lab has no user-facing overwrite, export or password interface. Future opera
 ## Stage 4A.2 publication and recovery
 
 Verified sets are moved into the app's generated-document area with a SHA-256 manifest. A result can be independently rechecked and indexed on startup. The tree exporter compares provider identities before writing, preserves conflicting names and journals a write before streaming. Multi-file results are available as a private set for individual export. [Job lifecycle and recovery](PDF_PROCESSING_JOBS.md)
+
+## Stage 4B assembly output
+
+The organiser uses the existing approved descriptors, private destination, manifest, indexing and SAF export. The job checks each source fingerprint captured during selection and then rechecks the source before commit. Mixed-source output is staged and verified before a complete private copy becomes visible. Saving from the organiser and extracting its selection both create independent PDFs. [Assembly source model and limits](PDF_DOCUMENT_ASSEMBLY.md)

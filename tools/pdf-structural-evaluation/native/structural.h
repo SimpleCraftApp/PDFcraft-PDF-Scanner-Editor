@@ -6,7 +6,7 @@
 #include <span>
 
 namespace structural {
-enum class Mode { inspect, select, rotate };
+enum class Mode { inspect, select, rotate, assemble };
 enum class Code {
     success, invalid_request, source, size_limit, damaged, password, unsupported_security,
     signed_document, preservation, warnings, output, invalid_output, memory, internal
@@ -17,6 +17,7 @@ enum Feature {
 };
 constexpr int max_pages = 10'000;
 constexpr int max_selections = 10'000;
+constexpr int assembly_stride = 11;
 constexpr int max_inputs = 100;
 constexpr int max_password = 256;
 constexpr std::uint64_t max_bytes = 512ULL * 1024 * 1024;

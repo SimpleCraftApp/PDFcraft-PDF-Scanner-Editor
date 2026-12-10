@@ -2,7 +2,8 @@ package com.simplecraft.pdfcraft.structural
 
 internal enum class Manipulation(val title: String, val suffix: String) {
     MERGE("Merge PDFs", ""), SPLIT("Split PDF", "_part"), EXTRACT("Extract pages", "_extracted"),
-    ROTATE("Rotate pages", "_rotated"), DELETE("Delete pages", "_modified"), DUPLICATE("Duplicate pages", "_duplicated")
+    ROTATE("Rotate pages", "_rotated"), DELETE("Delete pages", "_modified"), DUPLICATE("Duplicate pages", "_duplicated"),
+    ORGANISE("Organise pages", "_organised")
 }
 
 internal class RangeError(message: String) : IllegalArgumentException(message)

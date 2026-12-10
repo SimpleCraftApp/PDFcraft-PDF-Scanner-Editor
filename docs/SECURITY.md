@@ -29,3 +29,7 @@ Structural jobs pass restricted descriptors to a non-exported isolated service a
 ## Stage 4A.2 source and destination safety
 
 The app rechecks grants and source hashes before committing a new verified set. Provider publication uses a separate created file, rejects source and existing destination aliases, and verifies the destination by read-back. Interrupted provider exports retain a private marker for review. Signature and encryption limitations are enforced before publication. [Preservation policy](PDF_PRESERVATION_POLICY.md) · [Recovery](PDF_PROCESSING_JOBS.md)
+
+## Stage 4B assembly boundary
+
+The app shares only read-only source descriptors and a bounded typed plan with the isolated structural worker. An image is decoded on a bounded temporary snapshot and converted into a single page with a controlled image stream. Stage 4B leaves signatures, encrypted output, complex interactive and semantic structures, and ordinary-user structural processing gated. The local optimized APK uses the existing debug identity for authorised testing. [Assembly safeguards](PDF_DOCUMENT_ASSEMBLY.md)

@@ -30,7 +30,11 @@ internal class StructuralInput(
     val open: (CancellationSignal) -> AssetFileDescriptor,
     val authorized: () -> Boolean = { true },
     val uri: Uri? = null,
+    val expected: Fingerprint? = null,
+    val image: ImagePlacement? = null,
 ) {
+    fun expecting(snapshot: Fingerprint, placement: ImagePlacement? = null) =
+        StructuralInput(open, authorized, uri, snapshot, placement)
     companion object {
         fun granted(context: Context, uri: Uri, authorized: () -> Boolean): StructuralInput {
             if (uri.scheme != "content") fail(StructuralError.SOURCE)
@@ -49,6 +53,7 @@ internal class StructuralTransaction(
     private val engine: () -> StructuralEngine = { IsolatedStructuralEngine(context) },
 ) {
     private val sourceStaging = SeekablePdfSources(context, StagingBudget(maximum = MAX_BYTES))
+    private val imageStaging = SeekablePdfSources(context, StagingBudget(maximum = MAX_IMAGE_BYTES))
     private val work get() = File(context.cacheDir, "pdf-structural-stage")
 
     suspend fun reapAbandoned() {
@@ -70,6 +75,16 @@ internal class StructuralTransaction(
         }
     } finally { password.fill(0) }
 
+    suspend fun snapshot(input: StructuralInput): Pair<Fingerprint, StructuralReport> = acquire(input).use { lease ->
+        val before = withContext(Dispatchers.IO) { fingerprint(lease.descriptor, MAX_BYTES) }
+        val report = engine().use { it.inspect(lease.descriptor, byteArrayOf(), deadlineSeconds(before.bytes)).requireSuccess() }
+        withContext(Dispatchers.IO) {
+            lease.checkAccess()
+            if (fingerprint(lease.descriptor, MAX_BYTES) != before) fail(StructuralError.SOURCE_CHANGED)
+        }
+        before to report
+    }
+
     suspend fun execute(inputs: List<StructuralInput>, operation: Operation, names: List<String>, password: ByteArray,
         destination: OutputDestination, progress: (Phase) -> Unit = {}): CompletedJob {
         if (!active.tryLock()) {
@@ -79,6 +94,7 @@ internal class StructuralTransaction(
         val id = UUID.randomUUID()
         val stage = File(work, id.toString())
         val leases = ArrayList<PdfSourceLease>()
+        val generated = ArrayList<ParcelFileDescriptor>()
         try {
             if (inputs.size !in 1..MAX_INPUTS || password.size > MAX_PASSWORD || password.any { it == 0.toByte() })
                 fail(StructuralError.INVALID_REQUEST)
@@ -94,16 +110,32 @@ internal class StructuralTransaction(
             val fingerprints = ArrayList<Fingerprint>()
             var total = 0L
             for (input in inputs) {
-                val lease = acquire(input)
+                val lease = acquire(input, image = input.image != null)
                 leases.add(lease)
-                val fingerprint = withContext(Dispatchers.IO) { fingerprint(lease.descriptor, MAX_BYTES - total) }
+                val limit = minOf(MAX_BYTES - total, if (input.image == null) MAX_BYTES else MAX_IMAGE_BYTES)
+                val fingerprint = withContext(Dispatchers.IO) { fingerprint(lease.descriptor, limit) }
+                if (input.expected != null && input.expected != fingerprint) fail(StructuralError.SOURCE_CHANGED)
                 fingerprints.add(fingerprint)
                 total += fingerprint.bytes
+            }
+            val descriptors = withContext(Dispatchers.IO) {
+                if (inputs.any { it.image != null } && operation !is Operation.Assemble) fail(StructuralError.INVALID_REQUEST)
+                inputs.mapIndexed { index, input ->
+                    val descriptor = leases[index].descriptor
+                    val image = input.image
+                    if (image == null) descriptor else {
+                        reserve(stage, fingerprints[index].bytes + 16L * 1024 * 1024)
+                        val pdf = File(stage, "image-$index.pdf")
+                        val data = imageSnapshot(descriptor, File(stage, "source-$index.image"), fingerprints[index])
+                        try { writeImagePage(data, pdf, image) } finally { data.delete() }
+                        ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).also(generated::add)
+                    }
+                }
             }
             val seconds = deadlineSeconds(total)
             return engine().use { worker ->
                 progress(Phase.OPENING)
-                val inspections = leases.map { worker.inspect(it.descriptor, password, seconds).requireSuccess() }
+                val inspections = descriptors.map { worker.inspect(it, password, seconds).requireSuccess() }
                 if (inspections.any { it.features and SIGNATURE != 0 }) fail(StructuralError.SIGNED_DOCUMENT)
                 val counts = inspections.map { it.pages }
                 val plans = operation.plan(counts)
@@ -121,16 +153,16 @@ internal class StructuralTransaction(
                     }
                     val report = ParcelFileDescriptor.open(local, ParcelFileDescriptor.MODE_READ_WRITE).use { file ->
                         progress(Phase.PROCESSING)
-                        worker.transform(leases.map { it.descriptor }, file, plan, password, seconds).requireSuccess()
+                        worker.transform(descriptors, file, plan, password, seconds).requireSuccess()
                     }
-                    val expected = if (plan.rotation == 0) plan.pages.size else counts.single()
+                    val expected = if (plan.rotation == 0) plan.outputCount else counts.single()
                     if (report.pages != expected || (report.features and ENCRYPTED != 0) != encrypted)
                         fail(StructuralError.INVALID_OUTPUT)
                     progress(Phase.VALIDATING)
                     // API-independent geometry validation is required before publication.
                     if (encrypted) fail(StructuralError.VALIDATION_UNAVAILABLE)
                     val hash = privateRead(local) { descriptor ->
-                        independentlyCheck(worker, leases, counts, descriptor, plan, expected)
+                        independentlyCheck(worker, descriptors, counts, descriptor, plan, expected)
                         withContext(Dispatchers.IO) { fingerprint(descriptor, MAX_BYTES - outputBytes) }
                     }
                     outputBytes += hash.bytes
@@ -168,6 +200,7 @@ internal class StructuralTransaction(
             try {
                 withContext(NonCancellable + Dispatchers.IO) {
                     password.fill(0)
+                    generated.asReversed().forEach { runCatching { it.close() } }
                     leases.asReversed().forEach { runCatching { it.close() } }
                     stage.deleteRecursively()
                 }
@@ -175,7 +208,7 @@ internal class StructuralTransaction(
         }
     }
 
-    suspend fun acquire(input: StructuralInput): PdfSourceLease = coroutineScope {
+    suspend fun acquire(input: StructuralInput, image: Boolean = false): PdfSourceLease = coroutineScope {
         val signal = CancellationSignal()
         var opened: ParcelFileDescriptor? = null
         var transferred = false
@@ -187,7 +220,8 @@ internal class StructuralTransaction(
                 if (!input.authorized()) fail(StructuralError.SOURCE)
                 input.open(signal).use { asset ->
                     signal.setOnCancelListener { runCatching { asset.close() } }
-                    try { opened = sourceStaging.acquire(asset, signal) { _, _ -> } }
+                    val staging = if (image) imageStaging else sourceStaging
+                    try { opened = staging.acquire(asset, signal, requirePdf = !image) { _, _ -> } }
                     finally { signal.setOnCancelListener(null) }
                 }
             }
@@ -198,14 +232,34 @@ internal class StructuralTransaction(
         }
     }
 
-    private suspend fun independentlyCheck(worker: StructuralEngine, sources: List<PdfSourceLease>, counts: List<Int>,
+    private suspend fun independentlyCheck(worker: StructuralEngine, sources: List<ParcelFileDescriptor>, counts: List<Int>,
         output: ParcelFileDescriptor, plan: PagePlan, expected: Int) {
         val sample = listOf(0, expected / 2, expected - 1).distinct()
         val actual = worker.sample(output, sample.toIntArray())
         if (actual[0] != expected) fail(StructuralError.INVALID_OUTPUT)
+        val assembly = plan.assembly
+        if (assembly != null) {
+            val pages = sample.map(assembly::get)
+            val sizes = arrayOfNulls<Paper>(pages.size)
+            pages.withIndex().filter { it.value.ref != null }.groupBy { it.value.ref!!.document }.forEach { (doc, group) ->
+                val geometry = worker.sample(sources[doc], group.map { it.value.ref!!.page }.toIntArray())
+                if (geometry[0] != counts[doc]) fail(StructuralError.INVALID_OUTPUT)
+                group.forEachIndexed { index, (position, _) ->
+                    sizes[position] = Paper(geometry[1 + index * 2], geometry[2 + index * 2])
+                }
+            }
+            pages.forEachIndexed { index, page ->
+                val expectedSize = page.resize?.paper ?: page.crop.visible(
+                    (page.blank ?: sizes[index] ?: fail(StructuralError.INVALID_OUTPUT)).rotated(page.rotation))
+                val tolerance = if (page.resize == null && page.ref != null && page.crop != PageCrop()) 1 else 0
+                if (kotlin.math.abs(actual[1 + index * 2] - expectedSize.width) > tolerance ||
+                    kotlin.math.abs(actual[2 + index * 2] - expectedSize.height) > tolerance) fail(StructuralError.INVALID_OUTPUT)
+            }
+            return
+        }
         val pairs = sample.map { page -> if (plan.rotation == 0) plan.pages[page] else PageRef(0, page) }
         for ((document, group) in pairs.withIndex().groupBy { it.value.document }) {
-            val reference = worker.sample(sources[document].descriptor, group.map { it.value.page }.toIntArray())
+            val reference = worker.sample(sources[document], group.map { it.value.page }.toIntArray())
             if (reference[0] != counts[document]) fail(StructuralError.INVALID_OUTPUT)
             group.forEachIndexed { index, (position, item) ->
                 val swapped = plan.rotation in listOf(90, 270) && plan.pages.contains(item)

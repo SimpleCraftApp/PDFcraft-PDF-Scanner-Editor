@@ -29,6 +29,10 @@ class DocumentAccessInstrumentation : Instrumentation() {
         val results = Bundle()
         val code = try {
             when (arguments.getString("suite")) {
+                "organiser" -> {
+                    val evidence = runBlocking { com.simplecraft.pdfcraft.structural.verifyOrganiser(targetContext) }
+                    results.putString("stream", "\nPage organiser checks passed. $evidence\n")
+                }
                 "structural" -> {
                     runBlocking { com.simplecraft.pdfcraft.structural.verifyManipulation(targetContext) }
                     results.putString("stream", "\nStructural manipulation checks passed.\n")
@@ -50,7 +54,8 @@ class DocumentAccessInstrumentation : Instrumentation() {
             }
             Activity.RESULT_OK
         } catch (failure: Throwable) {
-            results.putString("stream", "\nPDFcraft instrumentation failed: ${failure.stackTraceToString()}\n")
+            val phase = (failure as? com.simplecraft.pdfcraft.structural.StructuralException)?.error
+            results.putString("stream", "\nPDFcraft instrumentation failed${phase?.let { " ($it)" } ?: ""}: ${failure.stackTraceToString()}\n")
             Activity.RESULT_CANCELED
         }
         finish(code, results)

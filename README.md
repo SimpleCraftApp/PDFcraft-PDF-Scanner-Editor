@@ -2,7 +2,7 @@
 
 PDFcraft is SimpleCraft’s planned premium, lightweight, offline-first Android PDF scanner, reader, editor and document manager. Our goal is powerful, approachable document work with privacy and no mandatory account.
 
-**Status: Stage 3B.3 advanced PDF reader.** Select PDFs and folders with Android’s picker, then browse, search and organise the index with favourites, collections and tags. Files supports batch operations where a provider grants access. The reader offers tiled zoom and personal bookmarks on all supported versions. Enhanced Android renderers add document search, text selection, plain-text export, links and offline read aloud. Android device qualification and PDF editing remain open. [Document management](docs/DOCUMENT_MANAGEMENT.md) · [Advanced reader](docs/PDF_ADVANCED_READER.md)
+**Stage 4B qualification.** Select PDFs and folders with Android’s picker, then browse, search and organise the index with favourites, collections and tags. Files supports batch operations where a provider grants access. The reader offers tiled zoom and personal bookmarks, with text features on supported Android versions. The signed qualification build also includes structural tools and the visual page organiser. [Document management](docs/DOCUMENT_MANAGEMENT.md) · [Advanced reader](docs/PDF_ADVANCED_READER.md) · [Page organiser](docs/PDF_PAGE_ORGANISER.md)
 
 Planned capabilities include reading, true text and image editing, scanning, multilingual OCR and searchable PDFs, page organisation, compression, image and Office conversion, annotation, forms and signatures, encryption, redaction, comparison, repair, validation, PDF/A, document management, vault, batch processing, automated workflows, version history, accessibility, localisation and appearance customisation.
 
@@ -25,3 +25,5 @@ The [PDF reader](docs/PDF_READER.md) provides continuous, horizontal and single-
 Stage 4A.1 adds a standalone developer lab for QPDF structural processing. The pinned build ran the synthetic Windows corpus and cross-compiled for three Android ABIs. The shipping app still uses the Android reader and its existing dependency set. [QPDF qualification](docs/QPDF_QUALIFICATION.md) · [Output transactions](docs/PDF_OUTPUT_TRANSACTIONS.md)
 
 Stage 4A.2 implements six structural tools in the explicitly gated app build. It uses stable QPDF 12.4.3 offline and keeps outputs separate from their sources. See [manipulation tools](docs/PDF_MANIPULATION.md), [job recovery](docs/PDF_PROCESSING_JOBS.md) and the [preservation policy](docs/PDF_PRESERVATION_POLICY.md).
+
+Development prioritises functional capabilities and automated regression checks. Consolidated visual and functional audits follow the major implementation stages. [Known issues](docs/KNOWN_ISSUES.md)

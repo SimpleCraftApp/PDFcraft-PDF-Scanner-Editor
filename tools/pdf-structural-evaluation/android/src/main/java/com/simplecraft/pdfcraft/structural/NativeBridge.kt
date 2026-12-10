@@ -8,8 +8,9 @@ internal object NativeBridge {
         angle: Int, password: ByteArray): IntArray?
 
     fun run(mode: Int, sources: IntArray, output: Int, pairs: IntArray, angle: Int, password: ByteArray): IntArray {
-        if (mode !in 0..2 || sources.size !in 1..MAX_INPUTS || sources.any { it < 0 } ||
-            pairs.size > MAX_PAGES * 2 || pairs.size % 2 != 0 || password.size > MAX_PASSWORD ||
+        val stride = if (mode == 3) ASSEMBLY_STRIDE else 2
+        if (mode !in 0..3 || sources.size !in 1..MAX_INPUTS || sources.any { it < 0 } ||
+            pairs.size > MAX_PAGES * stride || pairs.size % stride != 0 || password.size > MAX_PASSWORD ||
             password.any { it == 0.toByte() }) fail(StructuralError.INVALID_REQUEST)
         return nativeRun(mode, sources, output, pairs, angle, password) ?: fail(StructuralError.INTERNAL)
     }

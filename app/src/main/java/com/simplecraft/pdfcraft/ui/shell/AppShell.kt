@@ -20,6 +20,7 @@ import com.simplecraft.pdfcraft.documents.*
 import com.simplecraft.pdfcraft.BuildConfig
 import com.simplecraft.pdfcraft.structural.Manipulation
 import com.simplecraft.pdfcraft.structural.ManipulationScreen
+import com.simplecraft.pdfcraft.structural.OrganiserScreen
 import com.simplecraft.pdfcraft.structural.ToolState
 import com.simplecraft.pdfcraft.reader.ReaderPage
 import com.simplecraft.pdfcraft.ui.theme.AppearanceStore
@@ -41,6 +42,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val jobs = if (BuildConfig.STRUCTURAL_TOOLS) session.manipulation else null
     val toolState = if (jobs != null) jobs.state.collectAsState().value else ToolState()
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var organiserReader by rememberSaveable { mutableStateOf<String?>(null) }
+    var organiserRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     var folders by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var selection by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
@@ -53,12 +56,28 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
 
     fun startTool(tool: Manipulation, ids: List<String> = emptyList()) {
         val manager = jobs ?: return
-        session.reader.hide()
+        if (tool == Manipulation.ORGANISE) {
+            if (toolState.tool != Manipulation.ORGANISE) {
+                organiserReader = readerId
+                organiserRoute = route
+            }
+            if (organiserReader == null || readerId != organiserReader) session.reader.hide()
+        } else {
+            session.reader.hide()
+            organiserReader = null
+            organiserRoute = null
+        }
         readerId = null
         details = null
         route = Destination.TOOLS.route
         selection = arrayListOf()
         manager.open(tool, ids)
+    }
+    fun restoreOrganiserEntry() {
+        route = organiserRoute ?: Destination.TOOLS.route
+        readerId = organiserReader
+        organiserReader = null
+        organiserRoute = null
     }
     val onTool: (PdfTool) -> Unit = { candidate -> ToolRegistry.manipulation(candidate.id)?.let { startTool(it) } }
 
@@ -81,9 +100,10 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     }
 
     LaunchedEffect(session) { session.intake.collect(::deliver) }
-    LaunchedEffect(session, readerId, details) {
+    LaunchedEffect(session, readerId, details, organiserReader) {
         val id = readerId
-        if (id == null || details != null) session.reader.hide() else session.reader.show(id, 0)
+        if (id != null && details == null) session.reader.show(id, 0)
+        else if (organiserReader == null) session.reader.hide()
     }
 
     val navigateBack: () -> Unit = {
@@ -92,6 +112,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
             readerId != null -> {
                 session.reader.hide()
                 readerId = null
+            }
+            toolState.tool == Manipulation.ORGANISE -> {
+                if (jobs?.organiserBack() == true) restoreOrganiserEntry()
             }
             toolState.tool != null -> jobs?.close()
             selection.isNotEmpty() -> selection = arrayListOf()
@@ -230,7 +253,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                         val currentDetails = details
                         val currentReader = readerId
                         if (currentDetails != null) {
-                            key(currentDetails) { DetailsPage(currentDetails, session, openPdf, management) }
+                            key(currentDetails) { DetailsPage(currentDetails, session, openPdf, management,
+                                organise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentDetails)) }) else null)
+                            }
                         } else if (currentReader != null) {
                             key(currentReader) {
                                 ReaderPage(readerState, session.reader,
@@ -239,12 +264,23 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     onShare = { management.share(currentReader) },
                                     onChoose = openPdf,
                                     onRotate = if (jobs != null) ({ startTool(Manipulation.ROTATE, listOf(currentReader)) }) else null,
+                                    onOrganise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentReader)) }) else null,
                                 )
                             }
                         } else if (jobs != null && toolState.tool != null) {
                             key(toolState.tool) {
-                                ManipulationScreen(jobs, toolState, repository, openRecord,
-                                    files = { jobs.close(); route = Destination.FILES.route }, back = navigateBack)
+                                if (toolState.tool == Manipulation.ORGANISE && toolState.result == null) {
+                                    OrganiserScreen(jobs, toolState, repository, discard = { jobs.close(); restoreOrganiserEntry() })
+                                } else {
+                                    ManipulationScreen(jobs, toolState, repository, openRecord,
+                                        files = {
+                                            jobs.close()
+                                            organiserReader = null
+                                            organiserRoute = null
+                                            route = Destination.FILES.route
+                                        }, back = navigateBack,
+                                        organise = { startTool(Manipulation.ORGANISE, listOf(it)) })
+                                }
                             }
                         } else {
                             val key = if (navigation.panel == Panel.SEARCH) Destination.FILES.route else navigation.route
@@ -274,6 +310,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             manipulate = if (jobs != null) ({ ids ->
                                                 startTool(if (ids.size > 1) Manipulation.MERGE else Manipulation.EXTRACT, ids)
                                             }) else null,
+                                            organise = if (jobs != null) ({ id -> startTool(Manipulation.ORGANISE, listOf(id)) }) else null,
                                         )
                                         Destination.TOOLS -> ToolsPage(openPdf, onTool)
                                         Destination.SETTINGS -> SettingsPage(appearance.value, debug, version) {

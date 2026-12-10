@@ -33,3 +33,7 @@ QPDF and the lab treat embedded actions as PDF data. No document action, attachm
 ## Stage 4A.2 app integration
 
 The app and lab compile the same managed worker contract and JNI source. An explicit Gradle property controls whether the app bundles the libraries and notices and enables the separate isolated service. All six tool workflows use the same transaction API. The reader remains a separate platform worker. The app reports structural feature flags before processing and retains the stricter Android encryption policy. [Tool scope](PDF_MANIPULATION.md) · [Preservation policy](PDF_PRESERVATION_POLICY.md)
+
+## Stage 4B assembly
+
+Assembly uses QPDF 12.4.3 in the existing isolated process. The new fixed-width plan carries a source page, relative rotation, visual crop margins, and optional resize parameters, or blank-paper geometry. Reopening validates page order geometry, crop boxes and rotations. Android samples dimensions independently and the host checks representative raster bounds and text. The engine preserves vector streams and applies a form placement for both resizing modes. [Assembly architecture](PDF_DOCUMENT_ASSEMBLY.md)

@@ -29,3 +29,7 @@ QPDF, zlib, libjpeg-turbo and the NDK C++ runtime are statically linked in the s
 ## Stage 4A.2
 
 Stable QPDF 12.4.3 and its pinned native dependencies are included only in the structural qualification configuration. The app's managed dependency declarations are unchanged. The shared sources are compiled by both the standalone lab and the app. [Native dependency inventory](../tools/pdf-structural-evaluation/evidence/stage-4a2-structural.cdx.json)
+
+## Stage 4B
+
+The organiser uses existing Compose, Android image decoding, platform rendering, QPDF 12.4.3 and the pinned native dependency stack. It adds no external library, manifest permission or service. Optimized builds retain R8 and resource shrinking. The gate continues to exclude native structural code from default APKs. [Structural inventory](../tools/pdf-structural-evaluation/evidence/stage-4a2-structural.cdx.json)

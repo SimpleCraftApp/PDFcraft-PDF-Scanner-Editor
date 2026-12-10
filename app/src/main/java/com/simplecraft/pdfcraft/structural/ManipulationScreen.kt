@@ -36,7 +36,7 @@ import kotlinx.coroutines.awaitCancellation
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, repository: DocumentRepository,
-    openPdf: (String) -> Unit, files: () -> Unit, back: () -> Unit) {
+    openPdf: (String) -> Unit, files: () -> Unit, back: () -> Unit, organise: (String) -> Unit) {
     val tool = state.tool ?: return
     val context = LocalContext.current
     val result = state.result
@@ -95,6 +95,7 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
                 Manipulation.ROTATE -> Operation.Rotate(selected.sorted(), angle)
                 Manipulation.DELETE -> Operation.Delete(selected.sorted())
                 Manipulation.DUPLICATE -> Operation.Duplicate(selected.sorted().flatMap { page -> List(copies) { page } })
+                Manipulation.ORGANISE -> return@runCatching null
             }
             val plan = op.plan(state.sources.map { it.pages })
             Triple(op, outputNames(name, plan.size), if (op is Operation.Rotate) pages else plan.sumOf { it.pages.size })
@@ -151,6 +152,9 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
                         supportingContent = { Text(Formatter.formatFileSize(context, output.bytes)) })
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(enabled = !busy && output.indexId != null, onClick = { output.indexId?.let(openPdf) }) { Text("Open") }
+                        TextButton(enabled = !busy && output.indexId != null &&
+                            (tool != Manipulation.ORGANISE || !jobs.organiser.value.dirty),
+                            onClick = { output.indexId?.let(organise) }) { Text("Organise pages") }
                         TextButton(enabled = !busy, onClick = {
                             val share = Intent(Intent.ACTION_SEND).apply {
                                 type = "application/pdf"
@@ -166,9 +170,12 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
                 } }
             }
             full { FlowRow {
-                TextButton(onClick = files, enabled = !busy) { Text("View in Files") }
-                TextButton(onClick = back, enabled = !busy) { Text("Back to Tools") }
-                TextButton(onClick = { jobs.close(); jobs.open(tool) }, enabled = !busy) { Text("Repeat") }
+                TextButton(onClick = files, enabled = !busy && (tool != Manipulation.ORGANISE || !jobs.organiser.value.dirty)) { Text("View in Files") }
+                TextButton(onClick = back, enabled = !busy) {
+                    Text(if (tool == Manipulation.ORGANISE && jobs.organiser.value.pages.isNotEmpty()) "Continue editing" else "Back to Tools")
+                }
+                if (tool != Manipulation.ORGANISE)
+                    TextButton(onClick = { jobs.close(); jobs.open(tool) }, enabled = !busy) { Text("Repeat") }
             } }
         } else {
             full { FlowRow {

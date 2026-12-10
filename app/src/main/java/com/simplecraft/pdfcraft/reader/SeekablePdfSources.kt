@@ -60,20 +60,23 @@ internal class SeekablePdfSources(
     }
 
     internal fun acquire(
-        asset: AssetFileDescriptor, signal: CancellationSignal, progress: (Long, Long?) -> Unit,
+        asset: AssetFileDescriptor, signal: CancellationSignal, requirePdf: Boolean = true,
+        progress: (Long, Long?) -> Unit,
     ): ParcelFileDescriptor {
         signal.throwIfCanceled()
         reapAbandoned()
         if (canReadDirectly(asset) && isReadOnly(asset.parcelFileDescriptor)) {
             try {
-                return duplicatePdf(asset, signal)
+                if (requirePdf) return duplicatePdf(asset, signal)
+                if (Os.fstat(asset.fileDescriptor).st_size !in 1..budget.maximum) throw PdfException(PdfFailure.SOURCE_LIMIT)
+                return ParcelFileDescriptor.dup(asset.fileDescriptor)
             } catch (error: ErrnoException) {
                 if (error.errno != OsConstants.ESPIPE && error.errno != OsConstants.EINVAL &&
                     error.errno != OsConstants.EOPNOTSUPP && error.errno != OsConstants.ENOSYS
                 ) throw error
             }
         }
-        return stage(asset, signal, progress)
+        return stage(asset, signal, progress, requirePdf)
     }
 
     private fun canReadDirectly(asset: AssetFileDescriptor): Boolean {
@@ -108,6 +111,7 @@ internal class SeekablePdfSources(
 
     private fun stage(
         asset: AssetFileDescriptor, signal: CancellationSignal, progress: (Long, Long?) -> Unit,
+        requirePdf: Boolean,
     ): ParcelFileDescriptor {
         val expected = asset.declaredLength.takeIf { it >= 0 }
         if (expected != null && expected > budget.maximum) throw PdfException(PdfFailure.SOURCE_LIMIT)
@@ -148,7 +152,7 @@ internal class SeekablePdfSources(
                             nextSpaceCheck = total + 1024 * 1024
                             progress(total, expected)
                         }
-                        if (prefixSize < prefix.size) {
+                        if (requirePdf && prefixSize < prefix.size) {
                             val copied = minOf(prefix.size - prefixSize, read)
                             buffer.copyInto(prefix, prefixSize, 0, copied)
                             prefixSize += copied
@@ -164,7 +168,7 @@ internal class SeekablePdfSources(
                 }
             }
             signal.throwIfCanceled()
-            if (!pdfSignature(prefix, prefixSize)) throw PdfException(PdfFailure.UNSUPPORTED_OR_DAMAGED)
+            if (requirePdf && !pdfSignature(prefix, prefixSize)) throw PdfException(PdfFailure.UNSUPPORTED_OR_DAMAGED)
             if (expected != null && expected != total) throw PdfException(PdfFailure.SOURCE_UNAVAILABLE)
             val descriptor = ParcelFileDescriptor.open(partial, ParcelFileDescriptor.MODE_READ_ONLY)
             // An unlinked file lives only as long as one of the two processes owns a descriptor.

@@ -9,3 +9,7 @@ QPDF closes, reopens and validates each file, then the isolated Android renderer
 A folder export creates one new provider document at a time from the verified set. The app snapshots existing child identities, requires a new empty regular descriptor, checks aliases, streams and syncs, and reopens the destination to verify bytes. The app records a private recovery marker before the first write. It only attempts deletion after establishing ownership. If provider deletion fails or the process stops, the marker prompts the user to inspect the destination. The app never automatically deletes a provider file at startup. Some providers do not expose seekable read and write descriptors, syncing or read-back. Their export can fail while the private verified result remains available. Arbitrary provider writes have no batch atomicity.
 
 [Foundation transaction details](PDF_OUTPUT_TRANSACTIONS.md) · [Manipulation workflows](PDF_MANIPULATION.md)
+
+## Stage 4B drafts and generated inputs
+
+The document ViewModel retains logical edits and 20 history entries. Ordinary Activity recreation can reuse the draft. Closing with unsaved edits prompts the user. Save and Extract compile a bounded plan only when requested. Image input snapshots are checked against their opening fingerprints and generated as plain one-page PDF sources for the same isolated worker. Process restart can recover a verified result from its manifest. Unsaved draft recovery remains open. [Assembly architecture](PDF_DOCUMENT_ASSEMBLY.md)
