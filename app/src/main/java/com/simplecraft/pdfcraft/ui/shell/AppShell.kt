@@ -23,6 +23,7 @@ import com.simplecraft.pdfcraft.structural.ManipulationScreen
 import com.simplecraft.pdfcraft.structural.OrganiserScreen
 import com.simplecraft.pdfcraft.structural.ToolState
 import com.simplecraft.pdfcraft.reader.ReaderPage
+import com.simplecraft.pdfcraft.scanner.ScanScreen
 import com.simplecraft.pdfcraft.ui.theme.AppearanceStore
 import com.simplecraft.pdfcraft.ui.theme.DocumentSpacing
 import com.simplecraft.pdfcraft.ui.theme.LocalReducedMotion
@@ -42,6 +43,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val jobs = if (BuildConfig.STRUCTURAL_TOOLS) session.manipulation else null
     val toolState = if (jobs != null) jobs.state.collectAsState().value else ToolState()
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var scannerOpen by rememberSaveable { mutableStateOf(false) }
     var organiserReader by rememberSaveable { mutableStateOf<String?>(null) }
     var organiserRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
@@ -79,7 +81,10 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
         organiserReader = null
         organiserRoute = null
     }
-    val onTool: (PdfTool) -> Unit = { candidate -> ToolRegistry.manipulation(candidate.id)?.let { startTool(it) } }
+    val onTool: (PdfTool) -> Unit = { candidate ->
+        if (candidate.capability == ToolCapability.SCAN) scannerOpen = true
+        else ToolRegistry.manipulation(candidate.id)?.let { startTool(it) }
+    }
 
     fun notify(message: String?) {
         if (message != null) scope.launch {
@@ -100,14 +105,16 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     }
 
     LaunchedEffect(session) { session.intake.collect(::deliver) }
-    LaunchedEffect(session, readerId, details, organiserReader) {
+    LaunchedEffect(session) { session.scanOpen.collect { scannerOpen = true } }
+    LaunchedEffect(session, readerId, details, organiserReader, scannerOpen) {
         val id = readerId
-        if (id != null && details == null) session.reader.show(id, 0)
+        if (!scannerOpen && id != null && details == null) session.reader.show(id, 0)
         else if (organiserReader == null) session.reader.hide()
     }
 
     val navigateBack: () -> Unit = {
         when {
+            scannerOpen -> scannerOpen = false
             details != null -> details = null
             readerId != null -> {
                 session.reader.hide()
@@ -122,7 +129,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
             back != null -> route = back.route
         }
     }
-    PredictiveBackHandler(enabled = readerId != null || details != null || toolState.tool != null || folderBack || back != null || selection.isNotEmpty()) { events ->
+    PredictiveBackHandler(enabled = scannerOpen || readerId != null || details != null || toolState.tool != null ||
+        folderBack || back != null || selection.isNotEmpty()) { events ->
         try {
             events.collect { backProgress = it.progress }
             navigateBack()
@@ -207,7 +215,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = useNavigationRail(maxWidth.value, maxHeight.value)
-        val showNav = readerId == null && details == null && toolState.tool == null && navigation.panel?.showsNavigation != false
+        val showNav = !scannerOpen && readerId == null && details == null && toolState.tool == null && navigation.panel?.showsNavigation != false
         val select: (Destination) -> Unit = { selection = arrayListOf(); route = navigation.select(it).route }
         val search: (() -> Unit)? = if (readerId == null && details == null && navigation.panel == null &&
             (navigation.destination == Destination.HOME || navigation.destination == Destination.FILES)
@@ -226,17 +234,18 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                     VerticalDivider(color = colors.outlineVariant)
                 }
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (readerId == null || details != null) Toolbar(
+                    if (scannerOpen || readerId == null || details != null) Toolbar(
                         title = when {
+                            scannerOpen -> "Document scanner"
                             details != null -> "Document details"
                             readerId != null -> readerState.name ?: "PDF reader"
                             toolState.tool != null -> toolState.tool.title
                             else -> navigation.panel?.title ?: if (navigation.destination == Destination.HOME) "PDFcraft"
                             else navigation.destination.label
                         },
-                        up = if (readerId != null || details != null || toolState.tool != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
-                        search = search.takeIf { toolState.tool == null },
-                        wordmark = readerId == null && details == null && navigation.destination == Destination.HOME,
+                        up = if (scannerOpen || readerId != null || details != null || toolState.tool != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
+                        search = search.takeIf { !scannerOpen && toolState.tool == null },
+                        wordmark = !scannerOpen && readerId == null && details == null && navigation.destination == Destination.HOME,
                     )
                     if (intakeBusy) {
                         Row(
@@ -252,7 +261,15 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                     }) {
                         val currentDetails = details
                         val currentReader = readerId
-                        if (currentDetails != null) {
+                        if (scannerOpen) {
+                            ScanScreen(session.scanner,
+                                open = { scannerOpen = false; openRecord(it) },
+                                organise = if (jobs != null && toolState.tool == null) ({ id ->
+                                    scannerOpen = false
+                                    startTool(Manipulation.ORGANISE, listOf(id))
+                                }) else null,
+                                files = { scannerOpen = false; readerId = null; details = null; route = Destination.FILES.route })
+                        } else if (currentDetails != null) {
                             key(currentDetails) { DetailsPage(currentDetails, session, openPdf, management,
                                 organise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentDetails)) }) else null)
                             }
@@ -311,6 +328,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                                 startTool(if (ids.size > 1) Manipulation.MERGE else Manipulation.EXTRACT, ids)
                                             }) else null,
                                             organise = if (jobs != null) ({ id -> startTool(Manipulation.ORGANISE, listOf(id)) }) else null,
+                                            scan = { scannerOpen = true },
                                         )
                                         Destination.TOOLS -> ToolsPage(openPdf, onTool)
                                         Destination.SETTINGS -> SettingsPage(appearance.value, debug, version) {

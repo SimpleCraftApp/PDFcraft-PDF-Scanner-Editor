@@ -124,3 +124,19 @@ The gated release includes 1,694,696 bytes of ARM64 JNI, 1,120,952 ARMv7 and 1,8
 | Qualification bundle | 8,317,696 | 8,568,330 |
 
 Stage 4B's optimized JNI libraries are 1,725,328 bytes on ARM64, 1,144,192 on ARMv7 and 1,896,184 on x86_64, up from 1,694,696, 1,120,952 and 1,863,416 bytes respectively. The default optimized package excludes the structural library. The organiser caps its thumbnail cache at 12 MiB, undo at 20 edits, and image decoding at about four million pixels. Android stress benchmarks and peak PSS across large mixed assemblies remain open. [Known issues](KNOWN_ISSUES.md)
+
+## Stage 5 package sizes
+
+| Artifact | Stage 4B bytes | Stage 5 bytes |
+| --- | ---: | ---: |
+| Default signed debug | 25,852,426 | 26,557,241 |
+| Default optimized unsigned | 2,744,124 | 2,973,748 |
+| Qualification signed debug | 31,904,104 | 32,190,683 |
+| Qualification optimized universal unsigned | 7,941,795 | 8,138,647 |
+| Qualification optimized ARM64 unsigned | 4,854,243 | 5,051,095 |
+| Qualification optimized universal signed | 7,958,794 | 8,155,402 |
+| Qualification optimized ARM64 signed | — | 5,066,674 |
+| Qualification instrumentation | 252,946 | 341,076 |
+| Qualification bundle | 8,568,330 | 8,825,118 |
+
+The scanner adds managed camera, processing and session code and reuses the native structural package. The optimized qualification JNI payloads remain 1,725,328 bytes for ARM64, 1,144,192 for ARMv7 and 1,896,184 for x86_64. The default APK keeps structural processing disabled. [Scanner benchmarks](SCANNER_BENCHMARKS.md)

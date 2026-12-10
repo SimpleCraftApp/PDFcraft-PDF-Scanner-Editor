@@ -115,11 +115,16 @@ internal class PrivateDestination(
     }
 }
 
+internal enum class PublicationFormat(val mime: String, val extension: String) {
+    PDF("application/pdf", ".pdf"), JPEG("image/jpeg", ".jpg"), PNG("image/png", ".png")
+}
+
 internal class TreeDestination(
     private val context: Context,
     private val tree: Uri,
     private val recordPending: (Uri, Fingerprint) -> Unit = { _, _ -> },
     private val clearPending: (Uri) -> Unit = {},
+    private val format: PublicationFormat = PublicationFormat.PDF,
 ) : OutputDestination {
     override suspend fun publish(id: UUID, names: List<String>, artifacts: List<Artifact>, inputUris: List<Uri>,
         sources: List<ParcelFileDescriptor>, phase: (Phase) -> Unit): List<Uri> {
@@ -138,7 +143,8 @@ internal class TreeDestination(
 
     private suspend fun publishDocument(id: UUID, names: List<String>, artifacts: List<Artifact>, inputUris: List<Uri>,
         sources: List<ParcelFileDescriptor>, phase: (Phase) -> Unit): Uri {
-        validateNames(names)
+        if (names.any { !it.endsWith(format.extension, ignoreCase = true) }) fail(StructuralError.CONFLICT)
+        validateNames(names.map { it.dropLast(format.extension.length) + ".pdf" })
         if (artifacts.size != 1 || names.size != 1 || !DocumentsContract.isTreeUri(tree))
             fail(StructuralError.VALIDATION_UNAVAILABLE)
         val resolver = context.contentResolver
@@ -158,9 +164,9 @@ internal class TreeDestination(
         } ?: fail(StructuralError.PUBLICATION)
         val name = names.single()
         val requested = if (name.lowercase(java.util.Locale.ROOT) in existingNames)
-            name.dropLast(4).take(65) + " - " + id.toString().take(8) + ".pdf" else name
+            name.dropLast(format.extension.length).take(65) + " - " + id.toString().take(8) + format.extension else name
         phase(Phase.PUBLISHING)
-        val output = DocumentsContract.createDocument(resolver, document, "application/pdf", requested)
+        val output = DocumentsContract.createDocument(resolver, document, format.mime, requested)
             ?: fail(StructuralError.PUBLICATION)
         if (output.authority != tree.authority || !DocumentsContract.isDocumentUri(context, output) ||
             DocumentsContract.getDocumentId(output) in ids ||

@@ -33,3 +33,7 @@ Stable QPDF 12.4.3 and its pinned native dependencies are included only in the s
 ## Stage 4B
 
 The organiser uses existing Compose, Android image decoding, platform rendering, QPDF 12.4.3 and the pinned native dependency stack. It adds no external library, manifest permission or service. Optimized builds retain R8 and resource shrinking. The gate continues to exclude native structural code from default APKs. [Structural inventory](../tools/pdf-structural-evaluation/evidence/stage-4a2-structural.cdx.json)
+
+## Stage 5 scanner
+
+The scanner uses platform Camera2, ImageDecoder, Matrix, bitmap encoding and the established AndroidX activity picker. It adds no dependency, model or native library. CameraX was evaluated for convenience and device workarounds. Platform Camera2 keeps capture within the existing application inventory. The pinned QPDF, zlib, libjpeg-turbo and NDK notices continue to cover the qualification build. [Existing native SBOM](../tools/pdf-structural-evaluation/evidence/stage-4a2-structural.cdx.json)

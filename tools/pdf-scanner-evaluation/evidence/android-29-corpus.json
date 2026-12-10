@@ -1,0 +1,144 @@
+{
+  "cases": [
+    {
+      "file": "printed.jpg",
+      "detected": true,
+      "elapsedMicros": 23100,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "colour.jpg",
+      "detected": true,
+      "elapsedMicros": 620,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "receipt.jpg",
+      "detected": true,
+      "elapsedMicros": 574,
+      "meanNormalisedCornerDistance": 0.005972362938337028,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "card.jpg",
+      "detected": true,
+      "elapsedMicros": 581,
+      "meanNormalisedCornerDistance": 0.004715915420092642,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "handwriting.jpg",
+      "detected": true,
+      "elapsedMicros": 1367,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "diagram.jpg",
+      "detected": true,
+      "elapsedMicros": 578,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "photo.jpg",
+      "detected": false,
+      "elapsedMicros": 7,
+      "requestedPhotoMode": true,
+      "wholeDocument": true
+    },
+    {
+      "file": "book.jpg",
+      "detected": true,
+      "elapsedMicros": 578,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "whiteboard.jpg",
+      "detected": true,
+      "elapsedMicros": 569,
+      "meanNormalisedCornerDistance": 0.007312434958294034,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "rotated.jpg",
+      "detected": true,
+      "elapsedMicros": 537,
+      "meanNormalisedCornerDistance": 0.0059165541315451264,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "perspective.jpg",
+      "detected": true,
+      "elapsedMicros": 527,
+      "meanNormalisedCornerDistance": 0.005669797537848353,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "illumination.jpg",
+      "detected": true,
+      "elapsedMicros": 532,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "low-contrast.jpg",
+      "detected": true,
+      "elapsedMicros": 539,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "shadow.jpg",
+      "detected": true,
+      "elapsedMicros": 550,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "glare.jpg",
+      "detected": true,
+      "elapsedMicros": 528,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    },
+    {
+      "file": "partial.jpg",
+      "detected": true,
+      "elapsedMicros": 532,
+      "meanNormalisedCornerDistance": 0.033569632563740015,
+      "requestedPhotoMode": false,
+      "wholeDocument": false
+    },
+    {
+      "file": "multilingual.jpg",
+      "detected": true,
+      "elapsedMicros": 744,
+      "meanNormalisedCornerDistance": 0.007088864222168922,
+      "requestedPhotoMode": false,
+      "wholeDocument": true
+    }
+  ],
+  "eligibleJpegFixtures": 17,
+  "sourceJpegBytesPreserved": true,
+  "sdk": 29,
+  "pageSizeBytes": 4096,
+  "abi": "x86_64"
+}

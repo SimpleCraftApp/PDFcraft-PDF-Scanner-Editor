@@ -1,0 +1,9 @@
+# Scanner camera architecture
+
+CameraX offers lifecycle binding and device compatibility workarounds. Stage 5 uses platform Camera2 to keep the scanner available with the existing dependency set and no downloaded camera component. It uses a common preview, low-resolution luminance analysis, and full-resolution JPEG capture session on a dedicated handler thread. Camera2 requires device-specific qualification of stream combinations and camera controls. [Android camera library selection](https://developer.android.com/media/camera/choose-camera-library)
+
+The controller queries camera capabilities and chooses similarly proportioned preview, YUV and JPEG streams. It releases surfaces, readers and sessions when the lifecycle pauses, the scanner closes, or an interruption occurs. It bounds the stream buffers and drops stale analysis frames. A narrow luma sample feeds detection about every 125 ms at most. JPEG capture keeps the camera's encoded original and applies the platform orientation setting. The display transforms the outline to the same centred camera viewport as the preview. The editor redetects corners on the separately decoded, upright still image.
+
+The tracker smooths closely aligned corners and requires consecutive stable, adequately sharp, unobstructed frames. Exposure estimates, clipped highlights, coverage, perspective and frame differences affect capture readiness. Comparing the last captured frame and outline suppresses immediate duplicates. Capture has one outstanding request, a timeout and a timestamp check where available. User-initiated capture can proceed when automated guidance reports weak detection or quality.
+
+CAMERA is the only new Android permission and is scoped to foreground capture. Camera and autofocus hardware are optional install features. Image Picker, SAF and image sharing use scoped source grants. The scanner contains no network, telemetry or downloaded-model integration. [Permissions and privacy](SECURITY.md)

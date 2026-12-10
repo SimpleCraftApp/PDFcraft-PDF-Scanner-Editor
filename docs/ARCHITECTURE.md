@@ -43,3 +43,7 @@ The Compose tools share a page-range parser, lazy page picker, output configurat
 ## Stage 4B visual editing
 
 The organiser belongs to the existing document ViewModel, with a stable logical-page model, a virtualized grid and the shared isolated thumbnail renderer. Editors store rotation, crop, resize and selection in memory and only compile the typed structural plan on Save or Extract. The reader can stay open when the organiser is opened from its menu. Existing verified result and provider publication components serve the new workspace. [Assembly architecture](PDF_DOCUMENT_ASSEMBLY.md)
+
+## Stage 5 scanner
+
+Camera2 supplies matched preview, analysis and high-resolution capture streams. The document ViewModel owns scanner jobs and recoverable private originals. Platform decoding, a bounded luminance detector and projective geometry compose with the shared PDF image writer. The existing isolated renderer validates scanner output. [Camera architecture](CAMERA_ARCHITECTURE.md) · [Scanner sessions](SCAN_SESSIONS.md)

@@ -6,10 +6,19 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 class ManifestSmokeTest {
-    @Test fun launchActivityIsExportedWithoutRequestedPermissions() {
+    @Test fun launchActivityOnlyRequestsOptionalForegroundCameraPermission() {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        assertEquals(0, doc.getElementsByTagName("uses-permission").length)
+        val ns = "http://schemas.android.com/apk/res/android"
+        val permissions = doc.getElementsByTagName("uses-permission")
+        assertEquals(listOf("android.permission.CAMERA"), (0 until permissions.length).map {
+            permissions.item(it).attributes.getNamedItemNS(ns, "name").nodeValue
+        })
+        val optional = doc.getElementsByTagName("uses-feature")
+        assertEquals(2, optional.length)
+        assertEquals(listOf("false", "false"), (0 until optional.length).map {
+            optional.item(it).attributes.getNamedItemNS(ns, "required").nodeValue
+        })
         val activities = doc.getElementsByTagName("activity")
         assertEquals(1, activities.length)
         assertEquals("true", activities.item(0).attributes.getNamedItemNS("http://schemas.android.com/apk/res/android", "exported").nodeValue)

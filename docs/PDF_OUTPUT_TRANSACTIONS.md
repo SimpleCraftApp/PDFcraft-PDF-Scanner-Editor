@@ -26,3 +26,7 @@ Verified sets are moved into the app's generated-document area with a SHA-256 ma
 ## Stage 4B assembly output
 
 The organiser uses the existing approved descriptors, private destination, manifest, indexing and SAF export. The job checks each source fingerprint captured during selection and then rechecks the source before commit. Mixed-source output is staged and verified before a complete private copy becomes visible. Saving from the organiser and extracting its selection both create independent PDFs. [Assembly source model and limits](PDF_DOCUMENT_ASSEMBLY.md)
+
+## Stage 5 scan publication
+
+The scanner records a save ID and streams the processed images into a new PDF. An independent isolated renderer verifies its page count, geometry and sample rasters. The established private destination hashes and atomically commits it. The file enters the app index through the normal private-document adapter. The existing SAF destination also handles PNG and JPEG using the same new-file, identity, sync and read-back checks. [Scan sessions](SCAN_SESSIONS.md)

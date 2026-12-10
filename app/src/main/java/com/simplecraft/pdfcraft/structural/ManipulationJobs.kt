@@ -369,7 +369,7 @@ internal class ManipulationJobs(private val context: Context, private val reposi
     private suspend fun exportOutput(output: ToolOutput, tree: Uri) {
         if (withContext(Dispatchers.IO) { exportResidual() } != null) fail(StructuralError.PUBLICATION)
         val expected = withContext(Dispatchers.IO) { privateRead(output.file) { fingerprint(it, MAX_BYTES) } }
-        val destination = TreeDestination(context, tree, ::recordExport) { marker.delete() }
+        val destination = TreeDestination(context, tree, ::recordExport, clearPending = { marker.delete() })
         val published = privateRead(output.file) { source ->
             destination.publish(UUID.randomUUID(), listOf(output.name), listOf(Artifact(output.file, expected)),
                 listOf(output.uri), listOf(source)) { stage -> _state.update { it.copy(phase = stage) } }.single()
