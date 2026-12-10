@@ -39,3 +39,7 @@ The standalone lab shares the seekable descriptor staging code. It owns a separa
 ## Stage 4A.2 manipulation workflows
 
 The Compose tools share a page-range parser, lazy page picker, output configuration and results screen. The document ViewModel retains active jobs. A gated build wires the structural worker into the app while the qualification lab keeps the same native and AIDL source. [Architecture and recovery](PDF_PROCESSING_JOBS.md)
+
+## Stage 4B visual editing
+
+The organiser belongs to the existing document ViewModel, with a stable logical-page model, a virtualized grid and the shared isolated thumbnail renderer. Editors store rotation, crop, resize and selection in memory and only compile the typed structural plan on Save or Extract. The reader can stay open when the organiser is opened from its menu. Existing verified result and provider publication components serve the new workspace. [Assembly architecture](PDF_DOCUMENT_ASSEMBLY.md)

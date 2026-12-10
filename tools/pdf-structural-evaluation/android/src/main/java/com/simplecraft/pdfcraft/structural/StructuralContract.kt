@@ -19,7 +19,7 @@ internal const val TAGGED = 512
 internal enum class StructuralError {
     SUCCESS, INVALID_REQUEST, SOURCE, SIZE_LIMIT, DAMAGED, PASSWORD, UNSUPPORTED_SECURITY,
     SIGNED_DOCUMENT, PRESERVATION, WARNINGS, OUTPUT, INVALID_OUTPUT, MEMORY, INTERNAL,
-    BUSY, WORKER, DEADLINE, SOURCE_CHANGED, VALIDATION_UNAVAILABLE, CONFLICT, STORAGE, PUBLICATION,
+    BUSY, WORKER, DEADLINE, SOURCE_CHANGED, VALIDATION_UNAVAILABLE, CONFLICT, STORAGE, PUBLICATION, IMAGE,
 }
 
 internal enum class Phase { PREPARING, OPENING, PROCESSING, VALIDATING, PUBLISHING, VERIFYING, COMPLETE, CANCELLED, FAILED }
@@ -28,11 +28,49 @@ internal class StructuralException(val error: StructuralError) : Exception()
 internal fun fail(error: StructuralError): Nothing = throw StructuralException(error)
 
 internal data class PageRef(val document: Int, val page: Int)
-internal data class PagePlan(val pages: List<PageRef>, val rotation: Int = 0) {
+internal const val ASSEMBLY_STRIDE = 11
+internal const val MAX_PAPER_SIDE = 4000
+internal const val MIN_VISIBLE_SIDE = 12
+
+internal data class Paper(val width: Int, val height: Int) {
+    fun valid() = width in MIN_VISIBLE_SIDE..MAX_PAPER_SIDE && height in MIN_VISIBLE_SIDE..MAX_PAPER_SIDE
+    fun rotated(degrees: Int) = if (degrees % 180 == 0) this else Paper(height, width)
+}
+
+internal data class PageCrop(val left: Int = 0, val top: Int = 0, val right: Int = 0, val bottom: Int = 0) {
+    fun visible(paper: Paper) = Paper(paper.width - left - right, paper.height - top - bottom)
+    fun rotated(degrees: Int) = when (degrees) {
+        90 -> PageCrop(bottom, left, top, right)
+        180 -> PageCrop(right, bottom, left, top)
+        270 -> PageCrop(top, right, bottom, left)
+        else -> this
+    }
+    fun valid() = listOf(left, top, right, bottom).all { it in 0..MAX_PAPER_SIDE }
+}
+
+internal enum class ResizeMode { CANVAS, FIT }
+internal data class PageResize(val paper: Paper, val margin: Int, val mode: ResizeMode) {
+    fun valid() = paper.valid() && margin in 0..((minOf(paper.width, paper.height) - MIN_VISIBLE_SIDE) / 2)
+}
+internal data class AssemblyPage(val ref: PageRef?, val rotation: Int = 0, val crop: PageCrop = PageCrop(),
+    val resize: PageResize? = null, val blank: Paper? = null) {
+    fun wire() = intArrayOf(ref?.document ?: -1, ref?.page ?: 0, rotation, crop.left, crop.top, crop.right,
+        crop.bottom, resize?.paper?.width ?: blank?.width ?: 0, resize?.paper?.height ?: blank?.height ?: 0,
+        resize?.margin ?: 0, resize?.let { it.mode.ordinal + 1 } ?: 0)
+}
+
+internal data class PagePlan(val pages: List<PageRef>, val rotation: Int = 0, val assembly: List<AssemblyPage>? = null) {
+    val mode get() = if (assembly != null) 3 else if (rotation != 0) 2 else 1
+    val outputCount get() = assembly?.size ?: pages.size
     fun wire() = IntArray(pages.size * 2).apply {
         pages.forEachIndexed { index, ref ->
             this[index * 2] = ref.document
             this[index * 2 + 1] = ref.page
+        }
+    }.let { pairs ->
+        val layout = assembly ?: return@let pairs
+        IntArray(layout.size * ASSEMBLY_STRIDE).apply {
+            layout.forEachIndexed { index, page -> page.wire().copyInto(this, index * ASSEMBLY_STRIDE) }
         }
     }
 }
@@ -46,16 +84,31 @@ internal sealed interface Operation {
     data class Delete(val pages: List<Int>) : Operation
     data class Reorder(val order: List<Int>) : Operation
     data class Duplicate(val pages: List<Int>) : Operation
+    data class Assemble(val pages: List<AssemblyPage>) : Operation
 }
 
 internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
     fun check(ok: Boolean) { if (!ok) fail(StructuralError.INVALID_REQUEST) }
     check(counts.size in 1..MAX_INPUTS && counts.all { it in 1..MAX_PAGES } && counts.sum() <= MAX_PAGES)
     val total = counts.first()
-    if (this !is Operation.Merge) check(counts.size == 1)
+    if (this !is Operation.Merge && this !is Operation.Assemble) check(counts.size == 1)
     fun valid(pages: List<Int>) = pages.size in 1..MAX_PAGES && pages.all { it in 0 until total }
     fun pagePlan(pages: List<Int>, angle: Int = 0) = PagePlan(pages.map { PageRef(0, it) }, angle)
     return when (this) {
+        is Operation.Assemble -> {
+            check(pages.size in 1..MAX_PAGES)
+            pages.forEach {
+                val ref = it.ref
+                check(it.rotation in listOf(0, 90, 180, 270) && it.crop.valid() && it.resize?.valid() != false)
+                if (ref == null) {
+                    check(it.blank?.valid() == true && it.resize == null &&
+                        it.crop.visible(it.blank.rotated(it.rotation)).let { size ->
+                            size.width >= MIN_VISIBLE_SIDE && size.height >= MIN_VISIBLE_SIDE
+                        })
+                } else check(it.blank == null && ref.document in counts.indices && ref.page in 0 until counts[ref.document])
+            }
+            listOf(PagePlan(emptyList(), assembly = pages.toList()))
+        }
         is Operation.Merge -> {
             check(counts.size >= 2 && order.size in 1..MAX_PAGES)
             check(order.all { it.document in counts.indices && it.page in 0 until counts[it.document] })

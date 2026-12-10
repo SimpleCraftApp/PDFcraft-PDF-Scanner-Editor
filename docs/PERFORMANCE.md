@@ -109,3 +109,18 @@ The ARM64 release library stored in the lab APK accounts for 1,691,624 bytes. Th
 | Gated instrumentation | 193,506 |
 
 The gated release includes 1,694,696 bytes of ARM64 JNI, 1,120,952 ARMv7 and 1,863,416 x86_64. The universal APK adds 5,001,115 bytes over the Stage 4A.1 release baseline. The ARM64-only APK is a different ABI set from that baseline. The default release adds 16,436 bytes and retains its four existing graphics libraries. The AAB is a local archive, not a measured download size. R8 and resource shrinking remain enabled. [Operational benchmarks](PDF_STRUCTURAL_BENCHMARKS.md#stage-4a2-stable-candidate)
+
+## Stage 4B package sizes
+
+| Artifact | Stage 4A.2 bytes | Stage 4B bytes |
+| --- | ---: | ---: |
+| Default signed debug | 25,311,754 | 25,852,426 |
+| Default optimized unsigned release | 2,744,124 | 2,744,124 |
+| Qualification signed debug | 30,214,417 | 31,904,104 |
+| Qualification optimized unsigned universal | 7,728,803 | 7,941,795 |
+| Qualification optimized unsigned ARM64 | 4,692,539 | 4,854,243 |
+| Qualification instrumentation | 193,506 | 252,946 |
+| Qualification optimized APK signed for local installation | 7,745,802 | 7,958,794 |
+| Qualification bundle | 8,317,696 | 8,568,330 |
+
+Stage 4B's optimized JNI libraries are 1,725,328 bytes on ARM64, 1,144,192 on ARMv7 and 1,896,184 on x86_64, up from 1,694,696, 1,120,952 and 1,863,416 bytes respectively. The default optimized package excludes the structural library. The organiser caps its thumbnail cache at 12 MiB, undo at 20 edits, and image decoding at about four million pixels. Android stress benchmarks and peak PSS across large mixed assemblies remain open. [Known issues](KNOWN_ISSUES.md)

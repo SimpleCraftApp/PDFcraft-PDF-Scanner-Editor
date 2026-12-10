@@ -16,3 +16,7 @@ Preflight identifies signature fields, encryption, catalog features and page ann
 The tools reject signatures when indicators are found. Detection is not certificate or signature verification. Password entry is used for preflight inspection. Failed retries clear the temporary password buffer. Protected inputs cannot be published in the Android qualification build. Controlled Windows rotation of an encrypted fixture preserved encryption. Android independent encrypted-output verification and commercial crypto distribution remain activation gates.
 
 [Structural engine policy](PDF_STRUCTURAL_ENGINE.md) · [Independent evidence](PDF_STRUCTURAL_BENCHMARKS.md)
+
+## Stage 4B operation-specific checks
+
+The organiser conservatively blocks source annotations and complex catalogs, including interactive forms, links and navigation structures, tagged content, attachments, document-level output intents and signatures. Encrypted output remains disabled. Crop and resize also reject unqualified auxiliary boxes, viewports and alternate user units. Crop changes the visible rectangle and can retain hidden content. Resize keeps content as a vector form and centres it at its original scale or with a proportional fit. A canvas too small for unchanged content is refused. Independent evidence covers synthetic source order, rotated crop, image and blank geometry, fitted vector marks and extractable text. It does not establish general semantic preservation across complex structures. [Known issues](KNOWN_ISSUES.md)

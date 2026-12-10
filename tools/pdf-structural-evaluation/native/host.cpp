@@ -35,11 +35,12 @@ structural::Result execute(int argc, char** argv)
 {
     if (argc < 6 || argc - 5 > structural::max_inputs) return {Code::invalid_request};
     int mode = integer(argv[1]);
-    if (mode < 0 || mode > 2) return {Code::invalid_request};
+    if (mode < 0 || mode > 3) return {Code::invalid_request};
     std::vector<int> mapping;
     std::string_view raw(argv[4]);
     while (!raw.empty()) {
-        if (mapping.size() == 2 * structural::max_selections) return {Code::invalid_request};
+        const size_t stride = mode == 3 ? structural::assembly_stride : 2;
+        if (mapping.size() == stride * structural::max_selections) return {Code::invalid_request};
         auto split = raw.find(',');
         mapping.push_back(integer(raw.substr(0, split)));
         if (split == std::string_view::npos) break;

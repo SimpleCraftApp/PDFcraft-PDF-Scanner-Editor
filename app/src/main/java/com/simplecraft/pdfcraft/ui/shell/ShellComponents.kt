@@ -117,7 +117,8 @@ internal fun ToolRow(tool: PdfTool, open: () -> Unit) {
         ShellIcon(tool.icon, tint = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         Text(tool.label, Modifier.weight(1f), style = Type.body)
         if (available) ShellIcon(R.drawable.ic_shell_forward)
-        else Text("Planned", color = MaterialTheme.colorScheme.onSurfaceVariant, style = Type.caption)
+        else Text(if (tool.requiresQualification) "Qualification build only" else "Planned",
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = Type.caption)
     }
 }
 

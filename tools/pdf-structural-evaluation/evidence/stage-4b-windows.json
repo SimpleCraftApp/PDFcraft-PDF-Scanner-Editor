@@ -1,0 +1,76 @@
+{
+  "engine": "QPDF 12.4.3",
+  "validation": "independent Poppler pdfinfo and pdftoppm, and pypdf text extraction",
+  "operation_result": {
+    "code": 0,
+    "pages": 5,
+    "features": 0,
+    "open_ms": 0,
+    "write_ms": 0,
+    "validate_ms": 0,
+    "peak_working_set_bytes": 7094272
+  },
+  "pages": [
+    {
+      "visible_size_points": [
+        160,
+        240
+      ],
+      "red_mark_bounds": [
+        25,
+        10,
+        45,
+        60
+      ]
+    },
+    {
+      "visible_size_points": [
+        230,
+        180
+      ],
+      "red_mark_bounds": [
+        30,
+        125,
+        80,
+        145
+      ]
+    },
+    {
+      "visible_size_points": [
+        400,
+        300
+      ],
+      "red_mark_bounds": [
+        80,
+        195,
+        130,
+        215
+      ]
+    },
+    {
+      "visible_size_points": [
+        200,
+        160
+      ],
+      "red_mark_bounds": [
+        28,
+        107,
+        58,
+        119
+      ]
+    },
+    {
+      "visible_size_points": [
+        120,
+        180
+      ],
+      "red_mark_bounds": null
+    }
+  ],
+  "unchanged_source_sha256": [
+    "b7341e25f7dbaf6c58fa2c505504c9af76f04c71965a1dc818c9ab4218095ef0",
+    "ab2e7fe4fc9b1ea3b56d488762b6b7490e56515a8fd3402234a84c7fe648285d"
+  ],
+  "output_bytes": 2328,
+  "resized_pages_with_extractable_text": 2
+}

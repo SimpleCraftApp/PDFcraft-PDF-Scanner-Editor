@@ -121,6 +121,30 @@ struct PageShape {
     bool operator==(const PageShape&) const = default;
 };
 
+constexpr int min_visible = 12;
+constexpr int max_side = 4000;
+
+QPDFObjectHandle box(const std::array<double, 4>& values)
+{
+    return QPDFObjectHandle::newArray(QPDFObjectHandle::Rectangle(
+        values[0], values[1], values[2], values[3]));
+}
+
+bool paper(int width, int height)
+{
+    return width >= min_visible && width <= max_side && height >= min_visible && height <= max_side;
+}
+
+QPDFPageObjectHelper blank_page(QPDF& pdf, int width, int height)
+{
+    if (!paper(width, height)) throw Code::invalid_request;
+    auto page = QPDFObjectHandle::newDictionary();
+    page.replaceKey("/Type", QPDFObjectHandle::newName("/Page"));
+    page.replaceKey("/MediaBox", box({0, 0, double(width), double(height)}));
+    page.replaceKey("/Resources", QPDFObjectHandle::newDictionary());
+    return QPDFPageObjectHelper(pdf.makeIndirectObject(page));
+}
+
 std::array<double, 4> rectangle(QPDFObjectHandle box)
 {
     if (!box.isArray() || box.getArrayNItems() != 4) throw Code::damaged;
@@ -142,6 +166,64 @@ PageShape shape(QPDFPageObjectHelper& page)
     auto angle = rotate.isNull() ? 0 : rotate.getIntValue() % 360;
     if (angle % 90 != 0) throw Code::damaged;
     return {rectangle(page.getMediaBox()), rectangle(page.getCropBox()), static_cast<int>((angle + 360) % 360)};
+}
+
+void assemble_page(QPDF& pdf, QPDFPageObjectHelper& page, std::span<const int> edit)
+{
+    const int angle = edit[2], width = edit[7], height = edit[8], margin = edit[9], resize = edit[10];
+    if (angle < 0 || angle > 270 || angle % 90 != 0 || resize < 0 || resize > 2 ||
+        std::any_of(edit.begin() + 3, edit.begin() + 7, [](int value) { return value < 0 || value > max_side; }) ||
+        (resize ? (edit[0] < 0 || !paper(width, height) || margin < 0 ||
+            margin > (std::min(width, height) - min_visible) / 2)
+            : margin != 0 || (edit[0] >= 0 && (width != 0 || height != 0))))
+        throw Code::invalid_request;
+
+    const bool crop = std::any_of(edit.begin() + 3, edit.begin() + 7, [](int i) { return i != 0; });
+    if (angle != 0) page.rotatePage(angle, true);
+    if (!crop && !resize) return;
+
+    auto obj = page.getObjectHandle();
+    // Auxiliary print geometry, viewports and non-default units need separate qualification.
+    for (const auto* key : {"/UserUnit", "/BleedBox", "/TrimBox", "/ArtBox", "/VP", "/Measure", "/Trans", "/PresSteps"})
+        if (!page.getAttribute(key, false).isNull()) throw Code::preservation;
+    auto geometry = shape(page);
+    auto visible = geometry.crop;
+    if (visible[0] < geometry.media[0] || visible[1] < geometry.media[1] ||
+        visible[2] > geometry.media[2] || visible[3] > geometry.media[3]) throw Code::preservation;
+    // Read visual left/top/right/bottom as the original PDF's left/bottom/right/top.
+    constexpr int order[4][4] = {{0, 3, 2, 1}, {1, 0, 3, 2}, {2, 1, 0, 3}, {3, 2, 1, 0}};
+    for (size_t side = 0; side < visible.size(); ++side)
+        visible[side] += (side < 2 ? 1 : -1) * edit[3 + order[geometry.angle / 90][side]];
+    if (visible[2] - visible[0] < min_visible || visible[3] - visible[1] < min_visible)
+        throw Code::invalid_request;
+    if (crop) obj.replaceKey("/CropBox", box(visible));
+    if (!resize) return;
+
+    const bool rotated = geometry.angle % 180 != 0;
+    const auto original_width = visible[rotated ? 3 : 2] - visible[rotated ? 1 : 0];
+    const auto original_height = visible[rotated ? 2 : 3] - visible[rotated ? 0 : 1];
+    if (resize == 1 && (original_width > width - 2 * margin || original_height > height - 2 * margin))
+        throw Code::invalid_request;
+
+    // The form streams the old page content at write time. Keep the original content dictionary
+    // independent of the page whose content and resources are about to be replaced.
+    QPDFPageObjectHelper original(pdf.makeIndirectObject(obj.shallowCopy()));
+    auto form = original.getFormXObjectForPage();
+    auto objects = QPDFObjectHandle::newDictionary();
+    objects.replaceKey("/PageContent", form);
+    auto resources = QPDFObjectHandle::newDictionary();
+    resources.replaceKey("/XObject", objects);
+    auto canvas = box({0, 0, double(width), double(height)});
+    auto placement = page.placeFormXObject(form, "/PageContent",
+        {double(margin), double(margin), double(width - margin), double(height - margin)},
+        false, resize == 2, resize == 2);
+    if (placement.empty()) throw Code::invalid_output;
+    obj.replaceKey("/MediaBox", canvas);
+    obj.replaceKey("/CropBox", canvas);
+    obj.removeKey("/Rotate");
+    obj.removeKey("/Group");
+    obj.replaceKey("/Resources", resources);
+    obj.replaceKey("/Contents", pdf.newStream(placement));
 }
 
 std::vector<QPDFPageObjectHelper> checked_pages(QPDF& pdf)
@@ -186,8 +268,11 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
 {
     Result result;
     try {
-        if (input.empty() || input.size() > max_inputs || pairs.size() % 2 != 0 ||
-            pairs.size() > 2 * max_selections || (mode != Mode::select && input.size() != 1) ||
+        const bool assembling = mode == Mode::assemble;
+        const bool selecting = mode == Mode::select || assembling;
+        const size_t stride = assembling ? assembly_stride : 2;
+        if (input.empty() || input.size() > max_inputs || pairs.size() % stride != 0 ||
+            pairs.size() > stride * max_selections || (!selecting && input.size() != 1) ||
             (mode == Mode::inspect ? output || !pairs.empty() || angle : !output || pairs.empty()) ||
             (mode == Mode::rotate ? angle != 90 && angle != 180 && angle != 270 : angle != 0))
             throw Code::invalid_request;
@@ -227,13 +312,14 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         result.pages = static_cast<int>(opened_pages);
         if (mode == Mode::inspect) return result;
         if (result.features & has_signature) throw Code::signed_document;
-        if (mode == Mode::select && (result.features & encrypted)) throw Code::unsupported_security;
-        if (mode == Mode::select && (result.features & complex_catalog)) throw Code::preservation;
+        if (selecting && (result.features & encrypted)) throw Code::unsupported_security;
+        if (selecting && (result.features & complex_catalog)) throw Code::preservation;
+        if (assembling && (result.features & page_annotations)) throw Code::preservation;
 
         QPDF selected;
         QPDF* destination = sources.front().get();
         QPDFPageDocumentHelper target(selected);
-        if (mode == Mode::select) {
+        if (selecting) {
             selected.emptyPDF();
             destination = &selected;
             for (const auto& source : sources)
@@ -241,9 +327,14 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         }
         std::set<int> rotations;
         std::vector<PageShape> expected_shapes;
-        for (size_t i = 0; i < pairs.size(); i += 2) {
+        for (size_t i = 0; i < pairs.size(); i += stride) {
             int doc = pairs[i];
             int page = pairs[i + 1];
+            if (assembling && doc == -1) {
+                if (page != 0) throw Code::invalid_request;
+                target.addPage(blank_page(selected, pairs[i + 7], pairs[i + 8]), false);
+                continue;
+            }
             if (doc < 0 || static_cast<size_t>(doc) >= pages.size() ||
                 page < 0 || static_cast<size_t>(page) >= pages[doc].size()) throw Code::invalid_request;
             auto& item = pages[doc][page];
@@ -256,12 +347,20 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
                     !obj.getKey("/StructParents").isNull() || !obj.getKey("/AF").isNull() ||
                     !obj.getKey("/Metadata").isNull() || !obj.getKey("/B").isNull())
                     throw Code::preservation;
-                expected_shapes.push_back(shape(item));
+                if (!assembling) expected_shapes.push_back(shape(item));
                 target.addPage(item, false);
             }
         }
         if (mode == Mode::rotate)
             for (auto& page : pages.front()) expected_shapes.push_back(shape(page));
+        if (assembling) {
+            auto ordered = target.getAllPages();
+            if (ordered.size() != pairs.size() / stride) throw Code::invalid_output;
+            for (size_t i = 0; i < ordered.size(); ++i) {
+                assemble_page(selected, ordered[i], pairs.subspan(i * stride, stride));
+                expected_shapes.push_back(shape(ordered[i]));
+            }
+        }
         auto expected = static_cast<int>(expected_shapes.size());
         start = Clock::now();
         BoundedFile sink(output);
@@ -285,8 +384,15 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             auto verified = checked_pages(verify);
             if (static_cast<int>(verified.size()) != expected ||
                 verify.isEncrypted() != bool(result.features & encrypted)) throw Code::invalid_output;
-            for (int i = 0; i < expected; ++i)
-                if (shape(verified[i]) != expected_shapes[i]) throw Code::invalid_output;
+            for (int i = 0; i < expected; ++i) {
+                auto actual = shape(verified[i]);
+                const auto& expected_shape = expected_shapes[i];
+                auto close = [](double a, double b) { return std::abs(a - b) <= 0.00001; };
+                if (actual.angle != expected_shape.angle ||
+                    !std::equal(actual.media.begin(), actual.media.end(), expected_shape.media.begin(), close) ||
+                    !std::equal(actual.crop.begin(), actual.crop.end(), expected_shape.crop.begin(), close))
+                    throw Code::invalid_output;
+            }
             if (verify.isEncrypted()) {
                 auto encryption = [](QPDF& pdf) {
                     int r = 0, p = 0, v = 0;

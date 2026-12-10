@@ -53,6 +53,7 @@ internal fun FilesPage(
     selectIds: (Set<String>) -> Unit,
     closeSearch: () -> Unit,
     manipulate: ((List<String>) -> Unit)? = null,
+    organise: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("files_view", Context.MODE_PRIVATE) }
@@ -178,6 +179,9 @@ internal fun FilesPage(
                     TextButton(onClick = { manipulate(selected.map { it.id }) }) {
                         Text(if (selected.size > 1) "Merge selected PDFs" else "Extract pages")
                     }
+                }
+                if (organise != null && selected.size == 1) {
+                    TextButton(onClick = { organise(selected.single().id) }) { Text("Organise pages") }
                 }
             } else if (folderId == null) {
                 AccessActions(openPdf, selectPdfs, addFolder)
@@ -446,7 +450,8 @@ private fun FolderRow(folder: FolderRecord, onManage: () -> Unit, open: () -> Un
 }
 
 @Composable
-internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Unit, management: ManagementUi) {
+internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Unit, management: ManagementUi,
+    organise: (() -> Unit)? = null) {
     val detail by collectResult(remember(session, id) { session.repository.details(id) })
     val annotations by collectResult(remember(session, id) { session.management.annotations(id) })
     val document = detail?.getOrNull()
@@ -469,6 +474,8 @@ internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Uni
                     }
                     SectionDivider()
                     TextButton(onClick = { management.documents(listOf(document), null) }) { Text("Document actions") }
+                    if (organise != null && document.location.availability == Availability.AVAILABLE)
+                        TextButton(onClick = organise) { Text("Organise pages") }
                     Detail("Availability", document.location.availability.label())
                     Detail("File size", document.metadata.bytes?.let { Formatter.formatFileSize(context, it) } ?: "Unavailable")
                     Detail("Last modified", document.metadata.modified?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")

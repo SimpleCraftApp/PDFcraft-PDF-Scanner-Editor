@@ -7,6 +7,7 @@
 
 #include <array>
 #include <memory>
+#include <vector>
 
 namespace {
 using structural::Code;
@@ -43,21 +44,22 @@ Java_com_simplecraft_pdfcraft_structural_NativeBridge_nativeRun(
     JNIEnv* env, jclass, jint mode, jintArray descriptors, jint output, jintArray mapping, jint angle, jbyteArray password)
 {
     try {
-        if (mode < 0 || mode > 2 || !descriptors || !mapping || !password)
+        if (mode < 0 || mode > 3 || !descriptors || !mapping || !password)
             return wire(env, {Code::invalid_request});
         int count = env->GetArrayLength(descriptors);
         int length = env->GetArrayLength(mapping);
         int secret_size = env->GetArrayLength(password);
-        if (count < 1 || count > 16 || length < 0 || length > 2 * structural::max_selections ||
-            length % 2 != 0 || secret_size < 0 || secret_size > structural::max_password ||
+        int stride = mode == 3 ? structural::assembly_stride : 2;
+        if (count < 1 || count > 16 || length < 0 || length > stride * structural::max_selections ||
+            length % stride != 0 || secret_size < 0 || secret_size > structural::max_password ||
             (mode == 0 ? output != -1 : output < 0))
             return wire(env, {Code::invalid_request});
 
         std::array<jint, 16> fds{};
-        std::array<jint, 2 * structural::max_selections> pairs{};
+        std::vector<jint> pairs(length);
         env->GetIntArrayRegion(descriptors, 0, count, fds.data());
         if (env->ExceptionCheck()) return nullptr;
-        env->GetIntArrayRegion(mapping, 0, length, pairs.data());
+        if (length) env->GetIntArrayRegion(mapping, 0, length, pairs.data());
         if (env->ExceptionCheck()) return nullptr;
         Password secret;
         if (secret_size) {

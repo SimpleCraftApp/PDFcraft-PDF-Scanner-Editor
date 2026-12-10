@@ -41,19 +41,197 @@ internal class ManipulationJobs(private val context: Context, private val reposi
     private val marker = AtomicFile(File(context.filesDir, "structural-export.json"))
     private val _state = MutableStateFlow(ToolState())
     val state = _state.asStateFlow()
+    private val _organiser = MutableStateFlow(OrganiserView())
+    val organiser = _organiser.asStateFlow()
+    private var assembly: PageAssembly? = null
     private var active: Job? = null
     private val preferences = context.getSharedPreferences("structural-results", Context.MODE_PRIVATE)
 
     fun open(tool: Manipulation, indexed: List<String> = emptyList()) {
         if (active?.isActive == true) return
+        assembly = null
+        _organiser.value = OrganiserView()
         _state.value = ToolState(tool)
-        if (indexed.isNotEmpty()) addIndexed(indexed)
+        if (indexed.isNotEmpty()) {
+            if (tool == Manipulation.ORGANISE) organiserIndexed(indexed.first()) else addIndexed(indexed)
+        }
     }
 
     fun close() {
         if (active?.isActive == true) return
         _state.value.result?.let { result -> preferences.edit { putString("acknowledged", result.id.toString()) } }
         _state.value = ToolState()
+        assembly = null
+        _organiser.value = OrganiserView()
+    }
+
+    fun organiserBack(): Boolean {
+        if (active?.isActive == true) return false
+        if (_state.value.result != null && assembly != null) {
+            returnToAssembly()
+            return false
+        }
+        if (assembly?.dirty == true) {
+            _organiser.update { it.copy(confirmExit = true) }
+            return false
+        }
+        close()
+        return true
+    }
+
+    fun confirmOrganiserExit(show: Boolean) { _organiser.update { it.copy(confirmExit = show) } }
+
+    fun returnToAssembly() {
+        _state.value.result?.let { result -> preferences.edit { putString("acknowledged", result.id.toString()) } }
+        _state.update { it.copy(result = null, message = null) }
+    }
+
+    fun changeAssembly(action: PageAssembly.() -> Unit) {
+        if (active?.isActive == true) return
+        assembly?.apply(action)
+        publishAssembly()
+    }
+
+    private fun publishAssembly() {
+        val layout = assembly ?: return
+        _organiser.update { it.copy(pages = layout.pages, selection = layout.selected, dirty = layout.dirty,
+            undo = layout.canUndo, redo = layout.canRedo) }
+    }
+
+    fun organiserIndexed(id: String) = updateSources {
+        val record = repository.readerEntry(id).getOrNull()?.first ?: fail(StructuralError.SOURCE)
+        inspectOrganiserSource(record.toToolSource(), null)
+    }
+
+    fun organiserPicker(uri: Uri, image: ImagePlacement?) = updateSources {
+        inspectOrganiserSource(pickerSource(uri, if (image == null) "PDF" else "Image"), image)
+    }
+
+    private suspend fun inspectOrganiserSource(source: ToolSource, image: ImagePlacement?) {
+        val current = _organiser.value
+        val existing = current.sources.firstOrNull { image == null && it.source.uri == source.uri && it.image == null }
+        if (existing != null) {
+            _organiser.update { it.copy(pending = existing) }
+            return
+        }
+        val lowMemory = context.getSystemService(ActivityManager::class.java).isLowRamDevice
+        val maxDocuments = if (lowMemory) 4 else MAX_INPUTS
+        val maxBytes = if (lowMemory) 128L * 1024 * 1024 else MAX_BYTES
+        if (current.sources.size >= maxDocuments) fail(StructuralError.SIZE_LIMIT)
+        val (before, count, raster) = if (image == null) {
+            val (signature, report) = transaction.snapshot(input(source))
+            when {
+                report.features and SIGNATURE != 0 -> fail(StructuralError.SIGNED_DOCUMENT)
+                report.features and ENCRYPTED != 0 -> fail(StructuralError.UNSUPPORTED_SECURITY)
+                report.features and (COMPLEX_CATALOG or PAGE_ANNOTATIONS) != 0 -> fail(StructuralError.PRESERVATION)
+            }
+            Triple(signature, report.pages, null)
+        } else {
+            if (assembly == null || !image.valid()) fail(StructuralError.INVALID_REQUEST)
+            val (signature, preview) = inspectImage(context, transaction, input(source))
+            Triple(signature, 1, preview)
+        }
+        if (current.sources.sumOf { it.fingerprint.bytes } + before.bytes > maxBytes ||
+            current.sources.sumOf { it.count } + count > MAX_PAGES) fail(StructuralError.SIZE_LIMIT)
+        val item = OrganiserSource(current.sources.size, source, before, count, image, raster?.dimensions, raster?.bitmap)
+        if (assembly == null) {
+            assembly = PageAssembly(item.key, item.count)
+            _organiser.update { it.copy(sources = listOf(item)) }
+            publishAssembly()
+        } else _organiser.update { it.copy(pending = item) }
+    }
+
+    fun dismissOrganiserInsert() { _organiser.update { it.copy(pending = null) } }
+
+    fun insertOrganiserSource(ranges: List<IntRange>, slot: Int, image: ImagePlacement? = null): Boolean {
+        val chosen = _organiser.value.pending ?: return false
+        val pending = if (image == null) chosen else chosen.copy(image = image)
+        if (pending.image?.valid() == false) return false
+        if (ranges.isEmpty() || ranges.any { it.first < 0 || it.last >= pending.count || it.isEmpty() }) return false
+        val origins = ranges.flatMap { range -> range.map { AssemblyOrigin.Source(pending.key, it) } }
+        if (assembly?.insert(origins, slot) != true) return false
+        _organiser.update { state ->
+            state.copy(pending = null, sources = state.sources.let { if (pending in it) it else it + pending })
+        }
+        publishAssembly()
+        return true
+    }
+
+    fun saveAssembly(name: String, extract: Boolean) {
+        val layout = assembly ?: return
+        if (active?.isActive == true) return
+        val pages = layout.pages.let { all -> if (extract) all.filter { it.id in layout.selected } else all }
+        if (pages.isEmpty()) { message("Select pages to extract."); return }
+        val names = try { outputNames(name, 1) } catch (error: RangeError) { message(error.message); return }
+        val used = pages.mapNotNullTo(mutableSetOf()) { (it.origin as? AssemblyOrigin.Source)?.key }
+        val available = _organiser.value.sources
+        val sources = if (used.isEmpty()) available.take(1) else available.filter { it.key in used }
+        val indices = sources.mapIndexed { index, item -> item.key to index }.toMap()
+        val operation = Operation.Assemble(pages.map { it.output(indices) })
+        confirmOrganiserExit(false)
+        runVerified(Manipulation.ORGANISE, sources.map { input(it.source).expecting(it.fingerprint, it.image) },
+            operation, names, null) {
+            if (!extract) { layout.markSaved(pages); publishAssembly() }
+        }
+    }
+
+    fun cropAssembly(reference: LogicalPage, ids: Set<Long>, crop: PageCrop) = updateSources {
+        val layout = assembly ?: return@updateSources
+        val selected = layout.pages.filter { it.id in ids }
+        val sizes = organiserSizes((selected + reference).distinctBy(LogicalPage::id))
+        val referenceSize = sizes.getValue(reference.id).rotated(reference.rotation)
+        val visible = crop.visible(referenceSize)
+        if (!crop.valid() || visible.width < MIN_VISIBLE_SIDE || visible.height < MIN_VISIBLE_SIDE ||
+            selected.any { sizes.getValue(it.id).rotated(it.rotation) != referenceSize }) {
+            message("Apply matching crop margins to pages with the same displayed dimensions.")
+            return@updateSources
+        }
+        layout.replace(ids) { it.copy(crop = crop) }
+        publishAssembly()
+    }
+
+    fun resizeAssembly(ids: Set<Long>, resize: PageResize?) = updateSources {
+        val layout = assembly ?: return@updateSources
+        val selected = layout.pages.filter { it.id in ids }
+        if (resize != null && !resize.valid()) fail(StructuralError.INVALID_REQUEST)
+        if (resize?.mode == ResizeMode.CANVAS) {
+            val sizes = organiserSizes(selected.filter { it.origin is AssemblyOrigin.Source })
+            if (selected.any { page ->
+                val source = sizes[page.id] ?: return@any false
+                val area = page.crop.visible(source.rotated(page.rotation))
+                area.width > resize.paper.width - 2 * resize.margin || area.height > resize.paper.height - 2 * resize.margin
+            }) {
+                message("Choose a larger canvas or fit the content proportionally.")
+                return@updateSources
+            }
+        }
+        layout.replace(ids) { page ->
+            if (page.origin is AssemblyOrigin.Blank && resize != null)
+                page.copy(origin = AssemblyOrigin.Blank(resize.paper.rotated(page.rotation)), crop = PageCrop())
+            else page.copy(resize = resize)
+        }
+        publishAssembly()
+    }
+
+    private suspend fun organiserSizes(pages: List<LogicalPage>): Map<Long, Paper> = buildMap {
+        val sources = _organiser.value.sources.associateBy(OrganiserSource::key)
+        for (page in pages) (page.origin as? AssemblyOrigin.Blank)?.let { put(page.id, it.paper) }
+        val fromPdf = pages.filter { it.origin is AssemblyOrigin.Source }.groupBy { (it.origin as AssemblyOrigin.Source).key }
+        for ((key, group) in fromPdf) {
+            val source = sources.getValue(key)
+            if (source.image != null) {
+                for (page in group) put(page.id, source.image.paper)
+            } else {
+                val opened = preview(source.source, source.fingerprint)
+                try {
+                    val geometry = mutableMapOf<Int, Paper>()
+                    for (page in group) {
+                        val ref = (page.origin as AssemblyOrigin.Source).index
+                        put(page.id, geometry.getOrPut(ref) { opened.geometry(ref) })
+                    }
+                } finally { opened.close() }
+            }
+        }
     }
 
     fun addIndexed(ids: List<String>) = updateSources {
@@ -66,15 +244,17 @@ internal class ManipulationJobs(private val context: Context, private val reposi
     fun addPicker(uris: List<Uri>) = updateSources {
         for (uri in uris.distinct().take(MAX_INPUTS)) {
             if (uri.scheme != "content") continue
-            val source = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
-                    null, null, null)?.use { cursor ->
-                    if (!cursor.moveToFirst()) null else ToolSource(uri,
-                        cursor.getString(0)?.take(160) ?: "PDF", if (cursor.isNull(1)) null else cursor.getLong(1))
-                } }.getOrNull() ?: ToolSource(uri, "PDF", null)
-            }
-            append(source)
+            append(pickerSource(uri, "PDF"))
         }
+    }
+
+    private suspend fun pickerSource(uri: Uri, fallback: String) = withContext(Dispatchers.IO) {
+        if (uri.scheme != "content") fail(StructuralError.SOURCE)
+        runCatching { context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+            null, null, null)?.use { cursor ->
+            if (!cursor.moveToFirst()) null else ToolSource(uri,
+                cursor.getString(0)?.take(160) ?: fallback, if (cursor.isNull(1)) null else cursor.getLong(1))
+        } }.getOrNull() ?: ToolSource(uri, fallback, null)
     }
 
     fun retry(source: ToolSource, password: ByteArray) {
@@ -88,6 +268,7 @@ internal class ManipulationJobs(private val context: Context, private val reposi
         active = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try { block() }
             catch (e: CancellationException) { throw e }
+            catch (e: StructuralException) { message(problem(e.error)) }
             catch (_: Exception) { message("One or more PDFs could not be inspected.") }
             finally { _state.update { it.copy(checking = false) } }
         }
@@ -137,11 +318,16 @@ internal class ManipulationJobs(private val context: Context, private val reposi
             message("This device can process up to four PDFs and 128 MiB at once.")
             return
         }
+        runVerified(tool, current.sources.map(::input), operation, names, tree)
+    }
+
+    private fun runVerified(tool: Manipulation, inputs: List<StructuralInput>, operation: Operation, names: List<String>,
+        tree: Uri?, committedAction: () -> Unit = {}) {
         _state.update { it.copy(phase = Phase.PREPARING, message = null, result = null) }
         active = scope.launch {
             var committed: ToolResult? = null
             try {
-                val result = transaction.execute(current.sources.map(::input), operation, names, byteArrayOf(),
+                val result = transaction.execute(inputs, operation, names, byteArrayOf(),
                     PrivateDestination(context, root, tool.name)) { phase ->
                     if (phase != Phase.COMPLETE) _state.update { it.copy(phase = phase) }
                 }
@@ -150,6 +336,7 @@ internal class ManipulationJobs(private val context: Context, private val reposi
                         if (it.features and METADATA_OMITTED != 0) "Some document-level metadata was omitted." else null
                     }.distinct())
                     _state.update { it.copy(result = committed) }
+                    committedAction()
                 }
                 if (tree != null && committed != null) exportOutput(committed!!.outputs.single(), tree)
             } catch (e: CancellationException) {
@@ -276,15 +463,20 @@ internal class ManipulationJobs(private val context: Context, private val reposi
                 android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
-    suspend fun preview(source: ToolSource): ToolPreview {
+    suspend fun preview(source: ToolSource, expected: Fingerprint? = null): ToolPreview {
         val lease = transaction.acquire(input(source))
-        return try { ToolPreview(IsolatedPdfEngine(context).open(lease, null), lease) }
+        return try {
+            if (expected != null && withContext(Dispatchers.IO) { fingerprint(lease.descriptor, MAX_BYTES) } != expected)
+                fail(StructuralError.SOURCE_CHANGED)
+            ToolPreview(IsolatedPdfEngine(context).open(lease, null), lease)
+        }
         catch (error: Throwable) { lease.close(); throw error }
     }
 }
 
 internal class ToolPreview(private val document: PdfDocument<Bitmap>, private val lease: PdfSourceLease) {
-    suspend fun page(index: Int): Bitmap = document.render(index, RenderRegion.fit(document.geometry(index), 144, 144))
+    suspend fun page(index: Int, edge: Int = 144): Bitmap = document.render(index, RenderRegion.fit(document.geometry(index), edge, edge))
+    suspend fun geometry(index: Int): Paper = document.geometry(index).let { Paper(it.widthPoints, it.heightPoints) }
     suspend fun close() = withContext(NonCancellable) { try { document.close() } finally { lease.close() } }
 }
 
@@ -298,6 +490,7 @@ internal fun problem(error: StructuralError): String = when (error) {
     StructuralError.SIZE_LIMIT, StructuralError.MEMORY -> "The PDF exceeds the processing limit."
     StructuralError.STORAGE -> "There is not enough free storage for a verified copy."
     StructuralError.SOURCE, StructuralError.SOURCE_CHANGED -> "A source PDF changed or is inaccessible. Select it again."
+    StructuralError.IMAGE -> "This image could not be decoded. Choose a supported JPEG, PNG, WebP or HEIF image within the size limit."
     StructuralError.DAMAGED, StructuralError.WARNINGS -> "This PDF could not be verified without repair."
     StructuralError.CONFLICT -> "Choose a different output name."
     StructuralError.PUBLICATION -> "The destination could not be verified. Check it for an incomplete copy before trying again."

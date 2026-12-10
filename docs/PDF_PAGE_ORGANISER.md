@@ -1,0 +1,12 @@
+# PDF page organiser
+
+Open **Organise pages** from Tools, a Files selection or document details, the reader menu, or a verified processing result. The organiser and existing manipulation tools are available in the qualification build. The default app identifies them as qualification-only.
+
+- Tap a card to select it. Long-press and drag a page to move it, or start on a selected card to move the selection together. The grid scrolls near its edges. The Move dialog offers earlier, later, beginning, end, before or after an existing page, and an explicit position after the group is removed. Non-consecutive selections retain their relative order when moved.
+- Select all, clear, invert, select odd or even pages, or enter a range such as `1–3, 5`. Rotation applies to the selection or the whole document when nothing is selected. Duplicate makes one to five copies per selected page. Extract saves a verified copy of the selection in assembly order. Reverse selected positions preserves the positions of unselected pages.
+- Insert all or a subset of another PDF from the Android picker or Files. Add an authorised image as a page, or add up to 100 blank pages at a time. Insert before or after the first currently selected page, or at the beginning or end. Choose A4, A5, Letter, Legal or a custom size. Blank pages can match a neighbouring page. Image pages can use the image aspect ratio, fit or fill the paper, and set margins and an opaque white or black background.
+- Preview current order or open a larger, approximate preview. Crop with draggable edges or numeric margins. Matching crop requires equal visible dimensions after rotation. Crop hides content and leaves it in the PDF. Resize centres content at existing size on a sufficiently large canvas, or scales it proportionally to fit. The transformations apply in the order rotation, crop, resize.
+- Undo and redo cover the last 20 edits. Android Back offers save, discard or continue if the assembly has unsaved changes. The document ViewModel retains the assembly across Activity recreation. An unsaved assembly lasts for the lifetime of that app process.
+- Save as new PDF creates a verified private copy. The result can be opened, shared, or exported. Extraction keeps the current draft. The original PDF and inserted sources are read-only during the workflow.
+
+[Assembly architecture](PDF_DOCUMENT_ASSEMBLY.md) · [Preservation restrictions](PDF_PRESERVATION_POLICY.md) · [Known issues](KNOWN_ISSUES.md)

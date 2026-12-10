@@ -46,7 +46,7 @@ internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
 
     override suspend fun transform(sources: List<ParcelFileDescriptor>, target: ParcelFileDescriptor, plan: PagePlan,
         password: ByteArray, seconds: Int): StructuralReport = StructuralReport.read(call(seconds) {
-        it.run(sources.toTypedArray(), target, if (plan.rotation == 0) 1 else 2, plan.wire(),
+        it.run(sources.toTypedArray(), target, plan.mode, plan.wire(),
             plan.rotation, password, seconds)
     })
 

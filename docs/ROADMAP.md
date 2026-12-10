@@ -20,3 +20,9 @@ The [rendering foundation](PDF_RENDERING.md) describes the implemented reader an
 Stage 4A.1 qualifies a pinned QPDF candidate in a standalone lab. Before Stage 4A.2, complete device and provider checks, review native dependency servicing and approve deployment explicitly. After that approval, begin with separate output files and preserve or clearly reject unsupported document structures in each proposed operation. Reader device qualification remains open. [QPDF qualification](QPDF_QUALIFICATION.md) · [Device test gates](TESTING.md#stage-4a1-structural-lab)
 
 Stage 4A.2 adds gated merge, split, extract, rotate, delete and duplicate tools. After qualification and approval, Stage 4B can reuse the page-range model, isolated thumbnails, output manifests and preservation checks for visual organisation. Keep form, annotation, link and signed-document remapping behind operation-specific evidence. [Manipulation tools](PDF_MANIPULATION.md)
+
+## Functional development priority
+
+Prioritise completing major app capabilities and maintaining the consolidated signed qualification APK. Continue unit tests, lint, emulator regression and critical security, integrity and stability fixes in each phase. Record non-blocking issues and defer broad manual, visual and accessibility refinement to the consolidated audit. Existing production release gates still apply. [Known issues](KNOWN_ISSUES.md)
+
+Stage 4B adds gated page organisation and assembly. A later Stage 5 brief can define acquisition and scanning scope. Reuse the authorised source model, image-to-page generation, verified outputs, emulator test harness and issue register. Keep scanner image acquisition separate from structural editing and qualify scanner-specific work in its own phase.

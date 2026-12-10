@@ -22,7 +22,7 @@ internal class PdfSources(
 
     internal fun acquire(
         asset: AssetFileDescriptor, signal: CancellationSignal, progress: (Long, Long?) -> Unit,
-    ): ParcelFileDescriptor = sources.acquire(asset, signal, progress)
+    ): ParcelFileDescriptor = sources.acquire(asset, signal, progress = progress)
 
     suspend fun prepare(location: Location, progress: (Long, Long?) -> Unit): PdfSourceLease {
         var owned: ParcelFileDescriptor? = null

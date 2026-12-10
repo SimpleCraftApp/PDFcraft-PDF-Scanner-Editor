@@ -22,6 +22,7 @@ internal data class PdfTool(
     val category: ToolCategory,
     val capability: ToolCapability = ToolCapability.PLANNED,
     @get:DrawableRes val icon: Int = category.icon,
+    val requiresQualification: Boolean = false,
 )
 
 internal object ToolRegistry {
@@ -32,11 +33,12 @@ internal object ToolRegistry {
         "rotate" -> Manipulation.ROTATE
         "delete-pages" -> Manipulation.DELETE
         "duplicate-pages" -> Manipulation.DUPLICATE
+        "organise", "reorder", "crop", "resize" -> Manipulation.ORGANISE
         else -> null
     }
 
     private fun structural(id: String, label: String) = PdfTool(id, label, ToolCategory.EDIT,
-        if (manipulation(id) != null) ToolCapability.MANIPULATE else ToolCapability.PLANNED)
+        if (manipulation(id) != null) ToolCapability.MANIPULATE else ToolCapability.PLANNED, requiresQualification = true)
     val openPdf = PdfTool("open-pdf", "Open PDF", ToolCategory.CREATE, ToolCapability.SELECT_PDF, R.drawable.ic_shell_folder)
     private val scan = PdfTool("scan", "Scan to PDF", ToolCategory.CREATE, icon = R.drawable.ic_shell_scan)
     private val blank = PdfTool("create-blank", "Create blank PDF", ToolCategory.CREATE)
@@ -50,11 +52,11 @@ internal object ToolRegistry {
         structural("merge", "Merge PDFs"),
         structural("split", "Split PDF"),
         structural("extract-pages", "Extract pages"),
-        PdfTool("organise", "Organise pages", ToolCategory.EDIT),
-        PdfTool("reorder", "Reorder pages", ToolCategory.EDIT),
+        structural("organise", "Organise pages"),
+        structural("reorder", "Reorder pages"),
         structural("rotate", "Rotate pages"),
-        PdfTool("crop", "Crop pages", ToolCategory.EDIT),
-        PdfTool("resize", "Resize pages", ToolCategory.EDIT),
+        structural("crop", "Crop pages"),
+        structural("resize", "Resize pages"),
         structural("delete-pages", "Delete pages"),
         structural("duplicate-pages", "Duplicate pages"),
         PdfTool("compress", "Compress PDF", ToolCategory.CONVERT),
