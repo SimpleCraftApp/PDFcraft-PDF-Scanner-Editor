@@ -45,3 +45,7 @@ Stage 6A adds no runtime dependency or permission. The qualification worker reus
 ## Stage 6B conversion
 
 Conversion adds no runtime dependencies or permissions. The toolkit uses Android graphics and text APIs and the existing pinned QPDF, zlib and libjpeg-turbo. A second PDF engine, an embedded browser and a TIFF codec were deferred. [Conversion capability matrix](CONVERSION_CAPABILITIES.md)
+
+## Stage 6C
+
+Office routes use platform ZIP, XML and graphics APIs and existing PDF components. The independent development verifier uses Office and PDF inspection packages on Windows. The application adds no runtime package, permission, font or native Office engine. [Engine evaluation](OFFICE_ENGINE_EVALUATION.md)

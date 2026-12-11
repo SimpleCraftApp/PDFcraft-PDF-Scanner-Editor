@@ -35,3 +35,7 @@ The structural qualification build adds offline PDF compression, a target-size s
 ## Stage 6B qualification
 
 The structural qualification build adds offline PDF-to-image and PDF-to-text exports, embedded JPEG extraction, images and contact sheets to PDF, and supported text, Markdown and static HTML to PDF. [Conversion guide](docs/PDF_CONVERSION.md) · [Available routes](docs/CONVERSION_CAPABILITIES.md)
+
+## Stage 6C qualification
+
+PDFcraft provides offline basic Office-to-PDF, editable PDF-to-DOCX, conservative text table extraction, CSV conversion and image-based PowerPoint output in the structural qualification build. [Office conversion](docs/OFFICE_CONVERSION.md) · [Capability matrix](docs/OFFICE_CONVERSION_CAPABILITIES.md)

@@ -118,7 +118,12 @@ internal class PrivateDestination(
 
 internal enum class PublicationFormat(val mime: String, val extension: String) {
     PDF("application/pdf", ".pdf"), JPEG("image/jpeg", ".jpg"), PNG("image/png", ".png"),
-    WEBP("image/webp", ".webp"), TEXT("text/plain", ".txt"), MARKDOWN("text/markdown", ".md"), HTML("text/html", ".html")
+    WEBP("image/webp", ".webp"), TEXT("text/plain", ".txt"), MARKDOWN("text/markdown", ".md"), HTML("text/html", ".html"),
+    CSV("text/csv", ".csv"), DOCX("application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx"),
+    XLSX("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"),
+    PPTX("application/vnd.openxmlformats-officedocument.presentationml.presentation", ".pptx");
+
+    val officePackage get() = this == DOCX || this == XLSX || this == PPTX
 }
 
 internal class TreeDestination(

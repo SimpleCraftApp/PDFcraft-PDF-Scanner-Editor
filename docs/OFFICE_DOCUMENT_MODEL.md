@@ -1,0 +1,5 @@
+# Office document model
+
+The conversion registry identifies the actual input and output type, the PDF runtime requirements and the fidelity of each route. A bounded OPC reader validates content types and internal relationships before mapping content. The Word and presentation subset uses ordered paragraph text and notices about skipped content. The spreadsheet subset uses named sheets, sparse rows materialised within the budget, and explicit text, numeric and Boolean values. The PDF table review has candidates scoped to selected pages, editable cell values and the original source hash.
+
+PDF output shares the established Android text layout. Spreadsheet PDF has real searchable text, proportional wrapping, row pagination, horizontal column groups, optional grid lines and repeatable headers. Editable reconstruction emits real OOXML paragraphs or cells. Visual slides embed JPEG media with checked dimensions and keep page aspect ratios. These models deliberately omit specialised layout definitions and relationships that the app does not implement.

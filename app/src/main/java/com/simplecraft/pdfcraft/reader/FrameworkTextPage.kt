@@ -23,6 +23,27 @@ internal class FrameworkTextPage(
 ) {
     fun text(): PdfPageText = collect(contents(), MAX_PAGE_TEXT)
 
+    fun positionedWords(): List<PdfPositionedWord> {
+        val source = contents()
+        val text = collect(source, MAX_PAGE_TEXT)
+        if (text.partial) throw PdfException(PdfFailure.TEXT_LIMIT)
+        val tokens = Regex("[^\\s\\p{Z}]+").findAll(text.text).take(MAX_POSITIONED_WORDS + 1).toList()
+        if (tokens.size > MAX_POSITIONED_WORDS || tokens.any { it.value.length > 256 }) throw PdfException(PdfFailure.TEXT_LIMIT)
+        val runs = source.asSequence().filter { it.text.isNotBlank() }.take(MAX_POSITIONED_WORDS + 1).toList()
+        if (runs.size == tokens.size && runs.map { it.text.trim() } == tokens.map { it.value }) {
+            val direct = runs.mapNotNull { part -> part.bounds.singleOrNull()?.let(::box)?.let { PdfPositionedWord(part.text.trim(), it) } }
+            if (direct.size == tokens.size) return direct
+        }
+        return tokens.map { token ->
+            val result = select(PdfBoundary(index = token.range.first), PdfBoundary(index = token.range.last + 1))
+                ?: throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
+            if (result.partial || result.text.trim() != token.value || result.boxes.isEmpty()) throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
+            val rects = result.boxes
+            val joined = PdfBox(rects.minOf(PdfBox::left), rects.minOf(PdfBox::top), rects.maxOf(PdfBox::right), rects.maxOf(PdfBox::bottom))
+            PdfPositionedWord(token.value, joined)
+        }
+    }
+
     fun select(start: PdfBoundary, end: PdfBoundary): PdfSelection? {
         if (!start.valid(geometry) || !end.valid(geometry)) throw PdfException(PdfFailure.INVALID_PAGE)
         val selected = selection(start.native(), end.native()) ?: return null

@@ -12,3 +12,7 @@
 | TIFF input/output | Unavailable | No TIFF dependency or codec qualified |
 
 Conversion blocks encrypted PDFs, including accessible encrypted files detected by QPDF. Read-only conversion of an otherwise eligible signed PDF produces a derivative with no original signature. Raster PDF conversion currently rejects nonstandard UserUnit values. Physical ARM, complex document fidelity, larger corpus coverage and storage-provider tests remain release gates.
+
+## Stage 6C
+
+See [Office conversion capabilities](OFFICE_CONVERSION_CAPABILITIES.md) for the qualified Word, spreadsheet, presentation, and CSV routes.

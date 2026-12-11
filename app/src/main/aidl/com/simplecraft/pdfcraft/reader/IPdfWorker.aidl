@@ -14,4 +14,5 @@ interface IPdfWorker {
     Bundle find(int page, String query, boolean matchCase, boolean wholeWord);
     Bundle select(int page, in Bundle start, in Bundle end);
     Bundle links(int page);
+    Bundle positionedWords(int page);
 }

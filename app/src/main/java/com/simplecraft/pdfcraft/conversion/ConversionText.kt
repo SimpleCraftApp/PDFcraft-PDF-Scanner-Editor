@@ -126,19 +126,17 @@ internal suspend fun writeTextPdf(source: File, output: File, request: Conversio
         ConvertSource.MARKDOWN -> Html.fromHtml(markdownHtml(raw), Html.FROM_HTML_MODE_COMPACT)
         else -> raw
     }
-    require(text.isNotBlank()) { "The document contains no supported text." }
+    return writeLaidOutPdf(text, output, request)
+}
+
+internal suspend fun writeLaidOutPdf(text: CharSequence, output: File, request: ConversionRequest): List<Paper> {
+    require(text.isNotBlank() && text.length <= OFFICE_TEXT_CHARS) { "The document contains no supported text or exceeds the layout budget." }
     val paper = request.dimensions(595, 842)
     val areaWidth = paper.width - request.margin * 2
     val areaHeight = paper.height - request.margin * 2 - if (request.pageNumbers) 18 else 0
     require(areaWidth >= 32 && areaHeight >= 32) { "Leave more space inside the page margins." }
     val ink = if (request.background == Color.BLACK) Color.WHITE else Color.BLACK
-    val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ink
-        textSize = request.fontSize.toFloat()
-        typeface = Typeface.create(request.font, Typeface.NORMAL)
-        // Keep optional ligatures from replacing searchable letter sequences in the PDF text map.
-        fontFeatureSettings = "'liga' 0, 'clig' 0"
-    }
+    val paint = conversionTextPaint(request, ink)
     val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, areaWidth)
         .setAlignment(if (request.centred) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
         .setLineSpacing(request.lineSpace.toFloat(), 1f).build()
@@ -172,4 +170,12 @@ internal suspend fun writeTextPdf(source: File, output: File, request: Conversio
         output.outputStream().use { document.writeTo(it); it.fd.sync() }
     } finally { document.close() }
     return dimensions
+}
+
+internal fun conversionTextPaint(request: ConversionRequest, ink: Int) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    color = ink
+    textSize = request.fontSize.toFloat()
+    typeface = Typeface.create(request.font, Typeface.NORMAL)
+    // Keep optional ligatures from replacing searchable letter sequences in the PDF text map.
+    fontFeatureSettings = "'liga' 0, 'clig' 0"
 }

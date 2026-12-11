@@ -65,6 +65,10 @@ internal class IsolatedPdfEngine(context: Context) : PdfEngine<PdfSourceLease, B
                 checked { worker.textChunk(page, offset) }.readChunk(offset)
             }
 
+            override suspend fun positionedWords(page: Int): List<PdfPositionedWord> = operation(page) {
+                checked { worker.positionedWords(page) }.readPositionedWords()
+            }
+
             override suspend fun find(page: Int, query: TextQuery, geometry: PageGeometry): PdfSearchBatch = operation(page) {
                 if (query.value.length !in 1..MAX_QUERY) throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
                 checked { worker.find(page, query.value, query.matchCase, query.wholeWord) }.readMatches(geometry)

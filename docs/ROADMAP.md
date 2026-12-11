@@ -38,3 +38,7 @@ Offline PDF compression extends the existing structural qualification build. A f
 ## Stage 6B handoff
 
 Stage 6C can reuse the capability registry, typed requests, source staging and verified publication. Office codecs need independent licensing, offline safety, fidelity and resource qualification. Stage 8 can reuse qualified raster input for OCR while keeping recognised text provenance distinct. [Conversion architecture](CONVERSION_ARCHITECTURE.md)
+
+## Stage 6C follow-up
+
+Stage 7 can reuse isolated coordinate transport and verified output, subject to operation-specific annotation and signature rules. Stage 8 can supply OCR provenance to the existing table review. Stage 9 should qualify writable PDF objects separately, and Stage 12 can reuse typed jobs with durable permission and recovery policies. [Office capability matrix](OFFICE_CONVERSION_CAPABILITIES.md)

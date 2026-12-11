@@ -45,3 +45,7 @@ Compression uses read-only source descriptors and a bounded, isolated native wor
 ## Stage 6B conversion
 
 Source descriptors stay read-only and outputs are verified before publication. HTML input passes through an inert tag allowlist with attributes removed and no browser runtime. Exports contain no active PDF actions. [Conversion architecture](CONVERSION_ARCHITECTURE.md)
+
+## Stage 6C
+
+Office inspection rejects unsupported active inputs and constrains archive and XML data before layout. Formulas are treated as stored values, and CSV output protects suspected formula-like cells. [Office conversion security](OFFICE_CONVERSION_SECURITY.md)

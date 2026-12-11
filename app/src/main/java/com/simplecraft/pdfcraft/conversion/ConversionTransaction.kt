@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.simplecraft.pdfcraft.reader.IsolatedPdfEngine
-import com.simplecraft.pdfcraft.reader.MAX_PAGE_TEXT
 import com.simplecraft.pdfcraft.reader.PdfSourceLease
 import com.simplecraft.pdfcraft.reader.RenderRegion
 import com.simplecraft.pdfcraft.structural.*
@@ -28,8 +27,11 @@ private const val MAX_TEXT_RESULT = 8 * 1024 * 1024
 internal const val MAX_CONVERSION_INPUTS = 16
 
 internal data class ConvertedFile(val name: String, val format: PublicationFormat, val file: File, val hash: Fingerprint,
-    val dimensions: Pair<Int, Int>? = null, val pages: Int? = null, val sourcePage: Int? = null, val indexId: String? = null)
+    val dimensions: Pair<Int, Int>? = null, val pages: Int? = null, val sourcePage: Int? = null, val indexId: String? = null,
+    val previewText: String? = null)
 internal data class ConversionResult(val id: UUID, val files: List<ConvertedFile>, val note: String?)
+internal data class PdfTableReview(val input: ConversionInput, val hash: Fingerprint, val request: ConversionRequest,
+    val selectedPages: Int, val tables: List<OfficeSheet>)
 
 internal class ConversionTransaction(private val context: Context) {
     private val structural = StructuralTransaction(context)
@@ -44,15 +46,15 @@ internal class ConversionTransaction(private val context: Context) {
         fun temp() = File(stage, "output-${files.size}.part")
 
         suspend fun add(name: String, format: PublicationFormat, dimensions: Pair<Int, Int>? = null,
-            pages: Int? = null, sourcePage: Int? = null) {
+            pages: Int? = null, sourcePage: Int? = null, preview: String? = null) {
             val temp = temp()
             val hash = privateRead(temp) { fingerprint(it, MAX_RESULT_BYTES - bytes) }
             bytes += hash.bytes
-            files += ConvertedFile(name, format, temp, hash, dimensions, pages, sourcePage)
+            files += ConvertedFile(name, format, temp, hash, dimensions, pages, sourcePage, previewText = preview)
         }
     }
 
-    suspend fun execute(inputs: List<ConversionInput>, request: ConversionRequest,
+    suspend fun execute(inputs: List<ConversionInput>, request: ConversionRequest, reviewed: PdfTableReview? = null,
         progress: (String) -> Unit): ConversionResult = mutex.withLock {
         withContext(Dispatchers.IO) {
             request.validate()
@@ -73,13 +75,22 @@ internal class ConversionTransaction(private val context: Context) {
                 val limit = when (request.route.source) {
                     ConvertSource.PDF -> minOf(MAX_BYTES, if (lowRam) MAX_BATCH_BYTES / 2 else MAX_BATCH_BYTES)
                     ConvertSource.IMAGE -> MAX_IMAGE_BYTES
+                    ConvertSource.DOCX, ConvertSource.XLSX, ConvertSource.PPTX -> OFFICE_INPUT_BYTES
                     else -> MAX_CONVERSION_TEXT
                 }
                 progress("Preparing read-only sources")
                 if (isPdf) acquire(inputs.single().uri, false).use { lease ->
                     val source = fingerprint(lease.descriptor, limit)
                     fingerprints[inputs.single().uri] = source
-                    pdfOutputs(work, lease, inputs.single().name, source.bytes, request, progress)
+                    if (reviewed != null) {
+                        require(request.route.engine == ConvertEngine.PDF_TABLE && reviewed.input.uri == inputs.single().uri &&
+                            reviewed.request.pageMode == request.pageMode && reviewed.request.ranges == request.ranges)
+                        if (reviewed.hash != source) fail(StructuralError.SOURCE_CHANGED)
+                        progress("Verifying the reviewed table output")
+                        val output = writeReviewedTables(work.temp(), reviewed.tables, reviewed.selectedPages, request)
+                        work.add(request.name(inputs.single().name), request.route.output, preview = output.preview)
+                        work.note = output.note
+                    } else pdfOutputs(work, lease, inputs.single().name, source.bytes, request, progress)
                     lease.checkAccess()
                 } else {
                     val files = HashMap<Uri, File>()
@@ -97,13 +108,25 @@ internal class ConversionTransaction(private val context: Context) {
                     for ((index, group) in (if (separate) staged.map { listOf(it) } else listOf(staged)).withIndex()) {
                         val temp = work.temp()
                         reserve(stage, 16L * 1024 * 1024)
-                        progress(if (request.route.engine == ConvertEngine.IMAGE_PDF) "Generating PDF ${index + 1}" else "Laying out text")
-                        val pages = if (request.route.engine == ConvertEngine.IMAGE_PDF) writeImagesPdf(group, temp, request, lowRam)
-                            else writeTextPdf(group.single().file, temp, request)
-                        progress("Verifying generated PDF")
-                        verifyPdf(temp, pages)
-                        val name = request.name(group.first().input.name, if (separate) index + 1 else null)
-                        work.add(name, PublicationFormat.PDF, pages = pages.size)
+                        when (request.route.engine) {
+                            ConvertEngine.OFFICE -> {
+                                progress("Reading and converting Office content")
+                                val output = convertOffice(group.single().file, temp, request)
+                                output.pages?.let { progress("Verifying generated PDF"); verifyPdf(temp, it) }
+                                work.add(request.name(group.single().input.name), request.route.output,
+                                    pages = output.pages?.size, preview = output.preview)
+                                work.note = output.note
+                            }
+                            else -> {
+                                progress(if (request.route.engine == ConvertEngine.IMAGE_PDF) "Generating PDF ${index + 1}" else "Laying out text")
+                                val pages = if (request.route.engine == ConvertEngine.IMAGE_PDF) writeImagesPdf(group, temp, request, lowRam)
+                                    else writeTextPdf(group.single().file, temp, request)
+                                progress("Verifying generated PDF")
+                                verifyPdf(temp, pages)
+                                val name = request.name(group.first().input.name, if (separate) index + 1 else null)
+                                work.add(name, PublicationFormat.PDF, pages = pages.size)
+                            }
+                        }
                     }
                 }
                 require(work.files.isNotEmpty()) { "No supported output was generated." }
@@ -123,14 +146,51 @@ internal class ConversionTransaction(private val context: Context) {
 
     private suspend fun acquire(uri: Uri, image: Boolean) = structural.acquire(StructuralInput.granted(context, uri) { true }, image)
 
+    suspend fun inspectOffice(input: ConversionInput, request: ConversionRequest): String = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            require(request.route.engine == ConvertEngine.OFFICE)
+            if (!stages.isDirectory && !stages.mkdirs()) fail(StructuralError.STORAGE)
+            val directory = File(stages, UUID.randomUUID().toString())
+            if (!directory.mkdir()) fail(StructuralError.STORAGE)
+            try {
+                acquire(input.uri, true).use { lease ->
+                    val max = if (request.route.source == ConvertSource.CSV) MAX_CONVERSION_TEXT else OFFICE_INPUT_BYTES
+                    val mark = fingerprint(lease.descriptor, max)
+                    reserve(directory, mark.bytes)
+                    val snapshot = imageSnapshot(lease.descriptor, File(directory, "preflight"), mark)
+                    inspectOfficeContent(snapshot, request).also { lease.checkAccess() }
+                }
+            } finally { directory.deleteRecursively() }
+        }
+    }
+
+    suspend fun reviewTables(input: ConversionInput, request: ConversionRequest, progress: (String) -> Unit): PdfTableReview =
+        mutex.withLock {
+            withContext(Dispatchers.IO) {
+                request.validate()
+                require(request.route.engine == ConvertEngine.PDF_TABLE)
+                progress("Preparing the PDF table review")
+                acquire(input.uri, false).use { lease ->
+                    val mark = fingerprint(lease.descriptor, if (lowRam) MAX_BATCH_BYTES / 2 else MAX_BATCH_BYTES)
+                    val report = checkPdfAccess(lease, mark.bytes)
+                    val doc = IsolatedPdfEngine(context).open(lease, null)
+                    try {
+                        check(doc.pageCount == report.pages)
+                        val pages = request.pages(doc.pageCount, false)
+                        val access = requireNotNull(doc.textAccess) { "The Android PDF renderer on this device cannot extract text." }
+                        val tables = readTableCandidates(access, pages, progress)
+                        lease.checkAccess()
+                        PdfTableReview(input, mark, request, pages.size, tables)
+                    } finally { withContext(NonCancellable) { doc.close() } }
+                }
+            }
+        }
+
     private suspend fun pdfOutputs(work: Work, lease: PdfSourceLease, name: String, size: Long,
         request: ConversionRequest, progress: (String) -> Unit) {
         progress("Checking PDF access and geometry")
-        val preflight = IsolatedStructuralEngine(context).use { engine ->
-            engine.inspect(lease.descriptor, byteArrayOf(), deadlineSeconds(size)).requireSuccess()
-        }
-        if (preflight.features and ENCRYPTED != 0) fail(StructuralError.UNSUPPORTED_SECURITY)
-        if (request.route.engine == ConvertEngine.RASTER && preflight.hasNonstandardUserUnit)
+        val preflight = checkPdfAccess(lease, size)
+        if (request.route.engine in setOf(ConvertEngine.RASTER, ConvertEngine.PDF_SLIDES) && preflight.hasNonstandardUserUnit)
             throw IllegalArgumentException("Raster export requires the standard PDF page unit for reliable DPI.")
         if (request.route.engine == ConvertEngine.EMBEDDED) {
             progress("Inspecting embedded images")
@@ -142,7 +202,14 @@ internal class ConversionTransaction(private val context: Context) {
         try {
             check(pdf.pageCount == preflight.pages) { "The PDF engines disagree on the page count." }
             val raster = request.route.engine == ConvertEngine.RASTER
-            val pages = request.pages(pdf.pageCount, raster)
+            val pages = request.pages(pdf.pageCount, raster || request.route.engine == ConvertEngine.PDF_SLIDES)
+            if (request.route.engine == ConvertEngine.PDF_SLIDES) {
+                writeVisualPresentation(pdf, pages, request, work.temp(), work.stage, lowRam, progress)
+                val summary = "${pages.size} image-based slides · ${request.dpi} DPI · ${pages.joinToString(", ") { (it + 1).toString() }}"
+                work.add(request.name(name), request.route.output, preview = summary)
+                work.note = "Visual slides preserve page images. Page text and vector objects are flattened into each picture."
+                return
+            }
             if (raster) for ((index, page) in pages.withIndex()) {
                 progress("Rendering and encoding page ${index + 1} of ${pages.size}")
                 val dimensions = rasterPage(pdf, page, request, work.temp(), lowRam)
@@ -150,6 +217,12 @@ internal class ConversionTransaction(private val context: Context) {
                     dimensions, sourcePage = page + 1)
             } else {
                 val access = requireNotNull(pdf.textAccess) { "The Android PDF renderer on this device cannot extract text." }
+                if (request.route.engine in setOf(ConvertEngine.PDF_WORD, ConvertEngine.PDF_TABLE)) {
+                    val converted = reconstructOffice(access, pages, work.temp(), request, progress)
+                    work.add(request.name(name), request.route.output, preview = converted.preview)
+                    work.note = converted.note
+                    return
+                }
                 val temp = work.temp()
                 var count = 0L
                 var meaningful = false
@@ -165,18 +238,7 @@ internal class ConversionTransaction(private val context: Context) {
                     if (html) write("<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'\"><title>PDF text</title></head><body>\n")
                     for ((index, page) in pages.withIndex()) {
                         progress("Extracting text from page ${index + 1} of ${pages.size}")
-                        val text = buildString {
-                            var offset = 0
-                            while (true) {
-                                currentCoroutineContext().ensureActive()
-                                val chunk = access.textChunk(page, offset)
-                                require(!chunk.partial && length + chunk.text.length <= MAX_PAGE_TEXT) { "The renderer returned incomplete text." }
-                                append(chunk.text)
-                                val next = chunk.next ?: break
-                                check(next > offset && next <= MAX_PAGE_TEXT)
-                                offset = next
-                            }
-                        }
+                        val text = collectPageText(access, page)
                         meaningful = meaningful || text.isNotBlank()
                         when (request.route.output) {
                             PublicationFormat.HTML -> write("<section${if (request.separators) " aria-label=\"Page ${page + 1}\"" else ""}><pre>${escapeHtml(text)}</pre></section>\n")
@@ -204,6 +266,13 @@ internal class ConversionTransaction(private val context: Context) {
             }
         } finally { withContext(NonCancellable) { pdf.close() } }
     }
+
+    private suspend fun checkPdfAccess(lease: PdfSourceLease, size: Long): StructuralReport =
+        IsolatedStructuralEngine(context).use { engine ->
+            engine.inspect(lease.descriptor, byteArrayOf(), deadlineSeconds(size)).requireSuccess().also {
+                if (it.features and ENCRYPTED != 0) fail(StructuralError.UNSUPPORTED_SECURITY)
+            }
+        }
 
     private suspend fun embeddedOutputs(work: Work, lease: PdfSourceLease, name: String, sourceBytes: Long,
         request: ConversionRequest, pageCount: Int) {

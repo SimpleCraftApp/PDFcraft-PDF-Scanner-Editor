@@ -110,3 +110,23 @@ private fun List<PdfBox>.flatten() = FloatArray(size * 4).also { array ->
 }
 
 private fun wireFailure(): Nothing = throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
+
+internal fun List<PdfPositionedWord>.positionedWordsToWire(page: PageGeometry) = Bundle().apply {
+    putStringArrayList("words", ArrayList(map(PdfPositionedWord::text)))
+    putFloatArray("coords", map(PdfPositionedWord::box).flatten())
+    putInt("width", page.widthPoints)
+    putInt("height", page.heightPoints)
+}
+
+internal fun Bundle.readPositionedWords(): List<PdfPositionedWord> {
+    val words = getStringArrayList("words") ?: wireFailure()
+    val coordinates = getFloatArray("coords") ?: wireFailure()
+    val page = PageGeometry(getInt("width"), getInt("height"))
+    if (!page.valid || words.size > MAX_POSITIONED_WORDS || coordinates.size != words.size * 4) wireFailure()
+    return words.mapIndexed { index, word ->
+        val start = index * 4
+        val box = PdfBox(coordinates[start], coordinates[start + 1], coordinates[start + 2], coordinates[start + 3])
+        if (!box.valid(page) || word.length !in 1..256 || safeUnicode(word) != word) wireFailure()
+        PdfPositionedWord(word, box)
+    }
+}
