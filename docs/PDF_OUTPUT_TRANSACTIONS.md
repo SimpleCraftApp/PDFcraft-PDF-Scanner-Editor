@@ -46,3 +46,7 @@ The same publication protocol accepts typed DOCX, XLSX, PPTX and CSV results. Of
 ## Edited PDFs
 
 The shared transaction fingerprints the evidence source, opens private staging, independently checks geometry and only then publishes the edited PDF through the folder provider. [Annotation architecture](PDF_ANNOTATION_ARCHITECTURE.md)
+
+## OCR publishing
+
+The studio validates reviewed data and uses the existing verified publisher. Searchable PDF writing stays in the isolated structural service. [OCR architecture](OCR_ARCHITECTURE.md)

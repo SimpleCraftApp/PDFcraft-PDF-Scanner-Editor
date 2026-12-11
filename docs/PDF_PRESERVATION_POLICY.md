@@ -28,3 +28,7 @@ The whole-document compression policy preserves decoded page content and verifie
 ## Annotation and form exports
 
 Stage 7 retains the original file and checks geometry and content streams for every page. Signature and encryption restrictions still apply. Existing manipulation routes retain their previous annotation and form restrictions. [Verified editing](PDF_ANNOTATION_ARCHITECTURE.md)
+
+## OCR overlay eligibility
+
+Add an OCR layer only on qualified image-only pages. Keep existing page streams and block signed, encrypted and complex inputs before publication. [Searchable PDF generation](SEARCHABLE_PDF_GENERATION.md)

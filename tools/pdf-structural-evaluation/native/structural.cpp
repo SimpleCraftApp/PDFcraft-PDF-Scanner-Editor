@@ -1,6 +1,7 @@
 #include "structural.h"
 #include "compression.h"
 #include "editing.h"
+#include "ocr_overlay.h"
 
 #include <qpdf/Pipeline.hh>
 #include <qpdf/QPDF.hh>
@@ -275,10 +276,12 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         const bool selecting = mode == Mode::select || assembling;
         const bool compressing = mode == Mode::compress;
         const bool editing = mode == Mode::edit;
+        const bool overlaying = mode == Mode::ocr_overlay;
         const bool inspection = mode == Mode::inspect || mode == Mode::compression_info;
-        const size_t stride = editing ? 1 : assembling ? assembly_stride : compressing ? 4 : 2;
+        const size_t stride = editing || overlaying ? 1 : assembling ? assembly_stride : compressing ? 4 : 2;
         if (input.empty() || input.size() > max_inputs || pairs.size() % stride != 0 ||
-            pairs.size() > (editing ? max_edit_wire : stride * max_selections) || (!selecting && input.size() != 1) ||
+            pairs.size() > (overlaying ? max_ocr_wire : editing ? max_edit_wire : stride * max_selections) ||
+            (!selecting && input.size() != 1) ||
             (inspection ? output || !pairs.empty() || angle : !output || pairs.empty()) ||
             (mode == Mode::rotate ? angle != 90 && angle != 180 && angle != 270 : angle != 0))
             throw Code::invalid_request;
@@ -336,7 +339,7 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             return result;
         }
         if (result.features & has_signature) throw Code::signed_document;
-        if ((selecting || compressing || editing) && (result.features & encrypted)) throw Code::unsupported_security;
+        if ((selecting || compressing || editing || overlaying) && (result.features & encrypted)) throw Code::unsupported_security;
         if (selecting && (result.features & complex_catalog)) throw Code::preservation;
         if (assembling && (result.features & page_annotations)) throw Code::preservation;
 
@@ -353,10 +356,12 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         std::vector<PageShape> expected_shapes;
         std::vector<std::string> expected_streams;
         std::vector<EditCheck> edits;
-        if (editing) {
+        std::vector<OcrOverlay> overlays;
+        if (editing || overlaying) {
             expected_streams = page_content_digests(pages.front());
             for (auto& page : pages.front()) expected_shapes.push_back(shape(page));
-            edits = apply_edits(*destination, pages.front(), pairs);
+            if (editing) edits = apply_edits(*destination, pages.front(), pairs);
+            else overlays = add_ocr_layers(*destination, pages.front(), pairs);
         }
         if (compression) {
             start = Clock::now();
@@ -365,7 +370,7 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             optimize(*destination, pages.front(), *compression, result);
             result.optimize_ms = elapsed(start);
         }
-        for (size_t i = 0; !compressing && !editing && i < pairs.size(); i += stride) {
+        for (size_t i = 0; !compressing && !editing && !overlaying && i < pairs.size(); i += stride) {
             int doc = pairs[i];
             int page = pairs[i + 1];
             if (assembling && doc == -1) {
@@ -432,7 +437,8 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
                     !std::equal(actual.crop.begin(), actual.crop.end(), expected_shape.crop.begin(), close))
                     throw Code::invalid_output;
             }
-            if ((compression || editing) && page_content_digests(verified) != expected_streams) throw Code::invalid_output;
+            if (overlaying) verify_ocr_layers(verified, overlays);
+            if ((compression || editing || overlaying) && page_content_digests(verified) != expected_streams) throw Code::invalid_output;
             if (editing) verify_edits(verify, verified, edits);
             if (verify.isEncrypted()) {
                 auto encryption = [](QPDF& pdf) {

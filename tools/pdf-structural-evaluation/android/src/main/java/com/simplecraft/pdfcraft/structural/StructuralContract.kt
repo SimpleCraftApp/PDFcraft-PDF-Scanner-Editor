@@ -60,10 +60,17 @@ internal data class AssemblyPage(val ref: PageRef?, val rotation: Int = 0, val c
 }
 
 internal data class PagePlan(val pages: List<PageRef>, val rotation: Int = 0, val assembly: List<AssemblyPage>? = null,
-    val compression: CompressionSettings? = null, val edits: List<PdfEdit>? = null) {
-    val mode get() = if (edits != null) 7 else if (compression != null) 4 else if (assembly != null) 3 else if (rotation != 0) 2 else 1
+    val compression: CompressionSettings? = null, val edits: List<PdfEdit>? = null, val layers: List<OcrLayer>? = null) {
+    val mode get() = when {
+        layers != null -> 8
+        edits != null -> 7
+        compression != null -> 4
+        assembly != null -> 3
+        rotation != 0 -> 2
+        else -> 1
+    }
     val outputCount get() = assembly?.size ?: pages.size
-    fun wire() = edits?.let(::editWire) ?: compression?.wire() ?: IntArray(pages.size * 2).apply {
+    fun wire() = layers?.let(::ocrLayerWire) ?: edits?.let(::editWire) ?: compression?.wire() ?: IntArray(pages.size * 2).apply {
         pages.forEachIndexed { index, ref ->
             this[index * 2] = ref.document
             this[index * 2 + 1] = ref.page
@@ -88,6 +95,7 @@ internal sealed interface Operation {
     data class Assemble(val pages: List<AssemblyPage>) : Operation
     data class Compress(val request: CompressionRequest) : Operation
     data class Edit(val changes: List<PdfEdit>) : Operation
+    data class AddOcrLayer(val layers: List<OcrLayer>) : Operation
 }
 
 internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
@@ -98,6 +106,11 @@ internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
     fun valid(pages: List<Int>) = pages.size in 1..MAX_PAGES && pages.all { it in 0 until total }
     fun pagePlan(pages: List<Int>, angle: Int = 0) = PagePlan(pages.map { PageRef(0, it) }, angle)
     return when (this) {
+        is Operation.AddOcrLayer -> {
+            check(layers.all { it.page in 0 until total })
+            ocrLayerWire(layers)
+            listOf(PagePlan((0 until total).map { PageRef(0, it) }, layers = layers.toList()))
+        }
         is Operation.Edit -> {
             check(changes.all { it.page in 0 until total })
             editWire(changes)

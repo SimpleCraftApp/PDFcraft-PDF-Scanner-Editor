@@ -1,0 +1,7 @@
+# OCR privacy and security
+
+Processing uses authorised read-only inputs and no added network or storage permissions. The non-exported OCR service runs in a dedicated application process. It shares the app UID because the pinned engine needs access to the private, verified model directory. A bounded Binder message, deadline, worker cancellation and one page at a time constrain resource use. The OCR engine receives pixels from a framework-decoded application PNG rather than arbitrary file encodings.
+
+Temporary rasters and output stages are app-private, cleaned on completion or cancellation, and eligible for bounded stale-stage cleanup. Source recognition results and search remain session-only. Committing an export rechecks the original fingerprint. On supported Android the app reopens the new text layer. Existing signature and encryption protections apply to searchable export. Model data is hash-pinned and lives apart from processing files.
+
+The pinned AAR includes libpng 1.6.48, a version listed in upstream decoder advisories. PDFcraft decodes input with the platform and passes an ARGB bitmap to Tesseract. The wrapper's bundled PNG decoder receives no user file data in this route. Updating the bundled codec and independently requalifying the native bundle are production release gates. [ARM palette decoder advisory](https://github.com/pnggroup/libpng/security/advisories/GHSA-wjr5-c57x-95m2) · [Sequential decoder advisory](https://github.com/pnggroup/libpng/security/advisories/GHSA-qvg3-h654-xq3j)

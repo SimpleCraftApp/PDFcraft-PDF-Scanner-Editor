@@ -1,0 +1,5 @@
+# OCR model management
+
+The English starter ships with the qualification APK. French and Hindi are optional raw traineddata imports. Select the matching language in Language models, then choose its verified file. Each catalogue entry pins the exact bytes, SHA-256 and expected runtime family. A raw file is a one-model package. This format avoids archive extraction and does not accept file paths or native libraries from a package. A temporary private file is length and hash checked and synced before atomic activation. The active file survives import failures. Model data is under the application's no-backup storage. Remove optional models in the same workspace.
+
+Preparation uses tools/ocr-qualification/prepare.ps1 with the pinned cached AAR and upstream redistribution notices. That script populates the ignored work directory, including optional test assets for instrumentation. Android model fetching, dynamic executable delivery, Play Asset Delivery and signed remote manifests remain unapproved.

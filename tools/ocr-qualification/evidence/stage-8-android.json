@@ -1,0 +1,545 @@
+{
+  "base": {
+    "git": "4f6a49057ee6f16945263a50600a405aea527b5b",
+    "stage7PR": 18,
+    "unitTestsPerProfile": 78,
+    "signedArm64Bytes": 5599154,
+    "signedUniversalBytes": 9040138,
+    "defaultReleaseBytes": 3104820
+  },
+  "builds": {
+    "default": {
+      "tests": 81,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "lint": [
+        {
+          "id": "ObsoleteSdkInt",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        }
+      ]
+    },
+    "qualification": {
+      "tests": 81,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "lint": [
+        {
+          "id": "ObsoleteSdkInt",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        }
+      ]
+    }
+  },
+  "devices": [
+    {
+      "api": 29,
+      "pageSize": 4096,
+      "abi": "x86_64",
+      "offline": [
+        "Airplane mode verified before inference",
+        "0"
+      ],
+      "recognition": {
+        "platformText": null,
+        "recognition": [
+          {
+            "fixture": "English raster",
+            "elapsedMs": 553,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 21,
+            "orientation": 0,
+            "actual": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June."
+          },
+          {
+            "fixture": "Rotated English",
+            "elapsedMs": 714,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 21,
+            "orientation": 90,
+            "actual": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June."
+          },
+          {
+            "fixture": "French raster",
+            "elapsedMs": 211,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 15,
+            "orientation": 0,
+            "actual": "Les élèves préparent le déjeuner.\nLe café coûte cinq euros.\nBonjour à tous les voyageurs."
+          },
+          {
+            "fixture": "Hindi raster",
+            "elapsedMs": 258,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 14,
+            "orientation": 0,
+            "actual": "यह एक परीक्षण दस्तावेज है।\nकृपया अपना नाम लिखें।\nभारत में आपका स्वागत है।"
+          },
+          {
+            "fixture": "Mixed Hindi and English",
+            "elapsedMs": 292,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 12,
+            "orientation": 0,
+            "actual": "Reference number 1042.\nयह एक परीक्षण दस्तावेज है।\nInvoice payable in June."
+          },
+          {
+            "fixture": "Scanned PDF page",
+            "elapsedMs": 2312,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 21,
+            "orientation": 0,
+            "actual": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June."
+          },
+          {
+            "fixture": "Aligned table",
+            "elapsedMs": 201,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 12,
+            "orientation": 0,
+            "actual": "ITEM COUNT CODE\nPAPER 018 B30\nLABEL 021 C42\nTONER 014 D18"
+          }
+        ],
+        "exportMs": 672,
+        "bytes": 29077,
+        "sourcePreserved": true,
+        "duplicateRejected": true,
+        "editableExport": true,
+        "tableExport": true,
+        "imageSearchable": true
+      },
+      "independent": {
+        "pages": 2,
+        "pixelIdenticalAt96Dpi": true,
+        "originalContentStreamsIdentical": true,
+        "pypdfText": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June.",
+        "workbook": {
+          "cells": 12,
+          "literalLeadingZeros": "021",
+          "rows": [
+            [
+              "ITEM",
+              "COUNT",
+              "CODE"
+            ],
+            [
+              "PAPER",
+              "018",
+              "B30"
+            ],
+            [
+              "LABEL",
+              "021",
+              "C42"
+            ],
+            [
+              "TONER",
+              "014",
+              "D18"
+            ]
+          ]
+        }
+      },
+      "regressions": {
+        "editing": "passed",
+        "office": "passed",
+        "conversion": "passed",
+        "compression": "passed",
+        "reader": "passed",
+        "documents": "passed",
+        "structural": "passed",
+        "organiser": "passed",
+        "scanner": "passed",
+        "scanner-corpus": "passed"
+      },
+      "signedLaunch": [
+        "Starting: Intent { cmp=com.simplecraft.pdfcraft/.MainActivity }",
+        "Status: ok",
+        "LaunchState: COLD",
+        "Activity: com.simplecraft.pdfcraft/.MainActivity",
+        "TotalTime: 656",
+        "WaitTime: 662",
+        "Complete"
+      ]
+    },
+    {
+      "api": 35,
+      "pageSize": 16384,
+      "abi": "x86_64",
+      "offline": [
+        "Airplane mode verified before inference",
+        "0"
+      ],
+      "recognition": {
+        "platformText": "The quick brown fox jumps over the lazy dog.\r\nOffline recognition preserves your document.\r\nInvoice 1042 is due on 15 June.",
+        "recognition": [
+          {
+            "fixture": "English raster",
+            "elapsedMs": 927,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 21,
+            "orientation": 0,
+            "actual": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June."
+          },
+          {
+            "fixture": "Rotated English",
+            "elapsedMs": 627,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 21,
+            "orientation": 90,
+            "actual": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June."
+          },
+          {
+            "fixture": "French raster",
+            "elapsedMs": 182,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 15,
+            "orientation": 0,
+            "actual": "Les élèves préparent le déjeuner.\nLe café coûte cinq euros.\nBonjour à tous les voyageurs."
+          },
+          {
+            "fixture": "Hindi raster",
+            "elapsedMs": 237,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 14,
+            "orientation": 0,
+            "actual": "यह एक परीक्षण दस्तावेज है।\nकृपया अपना नाम लिखें।\nभारत में आपका स्वागत है।"
+          },
+          {
+            "fixture": "Mixed Hindi and English",
+            "elapsedMs": 273,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 12,
+            "orientation": 0,
+            "actual": "Reference number 1042.\nयह एक परीक्षण दस्तावेज है।\nInvoice payable in June."
+          },
+          {
+            "fixture": "Scanned PDF page",
+            "elapsedMs": 1346,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 21,
+            "orientation": 0,
+            "actual": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June."
+          },
+          {
+            "fixture": "Aligned table",
+            "elapsedMs": 225,
+            "cer": 0,
+            "wer": 0,
+            "boxes": 12,
+            "orientation": 0,
+            "actual": "ITEM COUNT CODE\nPAPER 018 B30\nLABEL 021 C42\nTONER 014 D18"
+          }
+        ],
+        "exportMs": 820,
+        "bytes": 29077,
+        "sourcePreserved": true,
+        "duplicateRejected": true,
+        "editableExport": true,
+        "tableExport": true,
+        "imageSearchable": true
+      },
+      "independent": {
+        "pages": 2,
+        "pixelIdenticalAt96Dpi": true,
+        "originalContentStreamsIdentical": true,
+        "pypdfText": "The quick brown fox jumps over the lazy dog.\nOffline recognition preserves your document.\nInvoice 1042 is due on 15 June.",
+        "workbook": {
+          "cells": 12,
+          "literalLeadingZeros": "021",
+          "rows": [
+            [
+              "ITEM",
+              "COUNT",
+              "CODE"
+            ],
+            [
+              "PAPER",
+              "018",
+              "B30"
+            ],
+            [
+              "LABEL",
+              "021",
+              "C42"
+            ],
+            [
+              "TONER",
+              "014",
+              "D18"
+            ]
+          ]
+        }
+      },
+      "regressions": {
+        "editing": "passed",
+        "office": "passed",
+        "conversion": "passed",
+        "compression": "passed",
+        "reader": "passed",
+        "documents": "passed",
+        "structural": "passed",
+        "organiser": "passed",
+        "scanner": "passed",
+        "scanner-corpus": "passed"
+      },
+      "signedLaunch": [
+        "Starting: Intent { cmp=com.simplecraft.pdfcraft/.MainActivity }",
+        "Status: ok",
+        "LaunchState: COLD",
+        "Activity: com.simplecraft.pdfcraft/.MainActivity",
+        "TotalTime: 574",
+        "WaitTime: 580",
+        "Complete"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "nativeLibraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096
+        },
+        {
+          "name": "lib/arm64-v8a/libjpeg.so",
+          "bytes": 251888
+        },
+        {
+          "name": "lib/arm64-v8a/libleptonica.so",
+          "bytes": 2878240
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1956800
+        },
+        {
+          "name": "lib/arm64-v8a/libpngx.so",
+          "bytes": 219880
+        },
+        {
+          "name": "lib/arm64-v8a/libtesseract.so",
+          "bytes": 4164360
+        }
+      ],
+      "alignment": "16 KiB confirmed",
+      "certificate": "Signer #1 certificate SHA-256 digest: 08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+      "apk": "pdfcraft-stage8-arm64-signed.apk",
+      "sha256": "95D81610C6909E426B24C8ED805770199AD79DD6A35AB5ADEC6D6A3339F0C252",
+      "bytes": 15323872
+    },
+    {
+      "nativeLibraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096
+        },
+        {
+          "name": "lib/arm64-v8a/libjpeg.so",
+          "bytes": 251888
+        },
+        {
+          "name": "lib/arm64-v8a/libleptonica.so",
+          "bytes": 2878240
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1956800
+        },
+        {
+          "name": "lib/arm64-v8a/libpngx.so",
+          "bytes": 219880
+        },
+        {
+          "name": "lib/arm64-v8a/libtesseract.so",
+          "bytes": 4164360
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760
+        },
+        {
+          "name": "lib/x86_64/libjpeg.so",
+          "bytes": 281728
+        },
+        {
+          "name": "lib/x86_64/libleptonica.so",
+          "bytes": 3104384
+        },
+        {
+          "name": "lib/x86_64/libpdfcraft_structural.so",
+          "bytes": 2139800
+        },
+        {
+          "name": "lib/x86_64/libpngx.so",
+          "bytes": 231224
+        },
+        {
+          "name": "lib/x86_64/libtesseract.so",
+          "bytes": 4332136
+        }
+      ],
+      "alignment": "16 KiB confirmed",
+      "certificate": "Signer #1 certificate SHA-256 digest: 08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+      "apk": "pdfcraft-stage8-universal-signed.apk",
+      "sha256": "59648722EDBBA8E3711A1E7D9B7DDFB3421F6991B3D8C439710A6F34FD21DF4E",
+      "bytes": 25486493
+    }
+  ],
+  "permissions": {
+    "default": [
+      "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='android.permission.CAMERA'",
+      "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ],
+    "qualification": [
+      "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='android.permission.CAMERA'",
+      "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ]
+  },
+  "artifacts": [
+    {
+      "file": "pdfcraft-stage8-arm64-signed.apk",
+      "bytes": 15323872,
+      "sha256": "95d81610c6909e426b24c8ed805770199ad79dd6a35ab5adec6d6a3339f0c252"
+    },
+    {
+      "file": "pdfcraft-stage8-arm64-unsigned.apk",
+      "bytes": 15307097,
+      "sha256": "94b6037c048a28017132f8d3479e56b7aae516b3d7794e8b408e586f04a49cb8"
+    },
+    {
+      "file": "pdfcraft-stage8-default-debug.apk",
+      "bytes": 28261280,
+      "sha256": "2026e3c31efda281b5c0eb354f8fe9df3f063b2cd1b4427cca124568a9cd6f00"
+    },
+    {
+      "file": "pdfcraft-stage8-default-instrumentation.apk",
+      "bytes": 720934,
+      "sha256": "c094d85ffe32265c02f0e8bfcf83d5053453896476479460558b7d977f37d33e"
+    },
+    {
+      "file": "pdfcraft-stage8-default-release.apk",
+      "bytes": 3235940,
+      "sha256": "8ab23c627a2a151c464668f6db041287f8433fa18b333fda6c505cc30813b259"
+    },
+    {
+      "file": "pdfcraft-stage8-qualification-debug.apk",
+      "bytes": 50235414,
+      "sha256": "6b3ac7f0d4523e491aa9cb89285e48b6a6ddecbf8cf08d45416948398c7ed079"
+    },
+    {
+      "file": "pdfcraft-stage8-qualification-instrumentation.apk",
+      "bytes": 2288994,
+      "sha256": "44f1fe5baf77d5da837c427facef4d328022b1502ab30c641e15acf0f40ddfc7"
+    },
+    {
+      "file": "pdfcraft-stage8-qualification-release.apk",
+      "bytes": 25469558,
+      "sha256": "70b06d33656a3d2e8440f93963a304c1b221118965806654cf2f33c86e2a59d5"
+    },
+    {
+      "file": "pdfcraft-stage8-qualification.aab",
+      "bytes": 17099870,
+      "sha256": "d999f29b352b82ce17636d434316714060e83a5c784b259990fb193019a49c9d"
+    },
+    {
+      "file": "pdfcraft-stage8-universal-signed.apk",
+      "bytes": 25486493,
+      "sha256": "59648722edbba8e3711a1e7d9b7ddfb3421f6991b3d8c439710a6f34fd21df4e"
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "english.png",
+      "bytes": 31137,
+      "sha256": "9c996bd78340aff06e835b56e0a2e2c0e47837e34e06744e021dc6b0b60961c0"
+    },
+    {
+      "file": "french.png",
+      "bytes": 21349,
+      "sha256": "0bd746a4308482009bd15f6c7f05e64e2f9f8c53082700fbdb8240ed1efea55b"
+    },
+    {
+      "file": "rotated.png",
+      "bytes": 50646,
+      "sha256": "82620c908cc68a1e8aa14323475394db1bfc3a1aeaab4a3deeb5d4ed2ddb49a8"
+    },
+    {
+      "file": "scan.pdf",
+      "bytes": 25636,
+      "sha256": "6d841e3c6b9285dd7e8671f290ae8c3db06d16b4a7fef3f32bf5d14fb77ee856"
+    },
+    {
+      "file": "table.png",
+      "bytes": 21559,
+      "sha256": "ee905d40312f2dae59125e826556b78c31ec58a08d193b0bcdc02dc99abe907b"
+    }
+  ],
+  "models": {
+    "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "files": [
+      {
+        "file": "eng.traineddata",
+        "bytes": 4113088,
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+      },
+      {
+        "file": "fra.traineddata",
+        "bytes": 1130365,
+        "sha256": "ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca"
+      },
+      {
+        "file": "hin.traineddata",
+        "bytes": 1122751,
+        "sha256": "4c73ffc59d497c186b19d1e90f5d721d678ea6b2e277b719bee4e2af12271825"
+      }
+    ]
+  },
+  "runtimeAar": {
+    "file": "tesseract4android-4.9.0.aar",
+    "bytes": 12848454,
+    "sha256": "bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a"
+  },
+  "releaseGates": [
+    "Android physical ARM, peak memory, thermal and provider testing",
+    "Replace the affected bundled libpng before general release",
+    "ARMv7 OCR 16 KiB alignment, expanded scripts, handwriting, difficult documents, persistent indexing and direct annotations"
+  ],
+  "signedUi": [
+    "Signed universal APK on API 35 opened OCR from the PDF reader and recognised the synthetic scanned page.",
+    "21 words · rotation 0° · mean confidence 96%"
+  ]
+}

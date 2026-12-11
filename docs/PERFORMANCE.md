@@ -156,3 +156,7 @@ Archive size, expansion, XML depth, cell counts, selected PDF pages and visual s
 ## Annotation and form workloads
 
 The local editor holds one bounded preview and avoids rasterising the PDF for export. [Stage 7 benchmarks](ANNOTATION_FORM_SIGNATURE_BENCHMARKS.md)
+
+## OCR measurements
+
+OCR uses bounded rasters and sequential work. [OCR benchmarks](OCR_BENCHMARKS.md)

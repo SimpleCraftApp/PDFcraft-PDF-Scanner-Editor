@@ -29,3 +29,7 @@ Office jobs show source inspection, layout, reconstruction, rendering and output
 ## Editing operations
 
 Edits use the shared exclusive execution slot, worker deadline and cancellation. Drafts are held in editor memory. [Annotation architecture](PDF_ANNOTATION_ARCHITECTURE.md)
+
+## OCR job limits
+
+Bound the batch to four inputs and 16 pages. Process one raster at a time, and stop the private worker when cancelled or timed out. [OCR architecture](OCR_ARCHITECTURE.md)

@@ -1,0 +1,138 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "PDFcraft Stage 8 qualification OCR additions",
+      "version": "8"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "Tesseract4Android Standard",
+      "version": "4.9.0",
+      "purl": "pkg:maven/cz.adaptech.tesseract4android/tesseract4android@4.9.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Tesseract OCR",
+      "version": "5.5.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Leptonica",
+      "version": "1.85.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Leptonica BSD-style licence"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "IJG libjpeg",
+      "version": "9f",
+      "licenses": [
+        {
+          "license": {
+            "id": "IJG"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "libpng",
+      "version": "1.6.48",
+      "licenses": [
+        {
+          "license": {
+            "id": "libpng-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "machine-learning-model",
+      "name": "tessdata_fast eng",
+      "version": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "machine-learning-model",
+      "name": "tessdata_fast fra",
+      "version": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "machine-learning-model",
+      "name": "tessdata_fast hin",
+      "version": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c73ffc59d497c186b19d1e90f5d721d678ea6b2e277b719bee4e2af12271825"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    }
+  ]
+}

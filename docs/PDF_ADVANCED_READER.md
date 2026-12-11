@@ -26,3 +26,7 @@ The Windows PDFium evidence supports continued evaluation of a single-engine fal
 ## Annotation preview
 
 The editor uses the isolated page renderer for a bounded preview and transforms draft points into original PDF coordinates. [Coordinate system](PDF_COORDINATE_SYSTEM.md)
+
+## OCR review and speech
+
+Review OCR text before export and use the existing offline speech panel to read a recognised passage. [OCR layout](OCR_DOCUMENT_LAYOUT.md)

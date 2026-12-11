@@ -16,3 +16,7 @@ Manual capture stays available when detection cannot find a reliable outline. Au
 Review scan pages to adjust corners, rotate, change enhancement, tune brightness and other settings, reorder, duplicate, retake or delete. Enhancements and adjustments can apply to the selected pages or whole draft. The editor offers an enlarged corrected preview and per-page paper settings, including automatic aspect, A4, A5, Letter, Legal, and custom sizes. Pages retain their image proportions.
 
 Save a new PDF with Maximum, High, Balanced or Small file quality. Verified results appear in Files and can open in the reader or, in qualification builds, the organiser. Share or export the PDF or export processed JPEG and PNG images for selected or all pages. The scanner records how many files finished if a provider interrupts a multi-image export. [Session recovery](SCAN_SESSIONS.md) · [Known limitations](KNOWN_ISSUES.md)
+
+## Recognise a completed scan
+
+Choose Recognise text from a completed scanner PDF. The same OCR workspace can recognise selected pages and export a verified searchable copy. [OCR architecture](OCR_ARCHITECTURE.md)

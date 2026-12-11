@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(pdfcraft_structural LANGUAGES C CXX)
 
-add_library(structural_core STATIC structural.cpp compression.cpp editing.cpp jpeg_codec.c)
+add_library(structural_core STATIC structural.cpp compression.cpp editing.cpp ocr_overlay.cpp jpeg_codec.c)
 target_compile_features(structural_core PRIVATE cxx_std_20)
 target_include_directories(structural_core SYSTEM PRIVATE "${QPDF_SOURCE}/include" "${QPDF_BUILD}/include" "${CODEC_INCLUDE}")
 target_link_libraries(structural_core PUBLIC "${QPDF_ARCHIVE}" "${ZLIB_ARCHIVE}" "${JPEG_ARCHIVE}")

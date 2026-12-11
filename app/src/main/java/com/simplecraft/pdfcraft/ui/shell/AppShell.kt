@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.net.toUri
 import com.simplecraft.pdfcraft.documents.*
 import com.simplecraft.pdfcraft.BuildConfig
+import com.simplecraft.pdfcraft.ocr.OcrScreen
+import com.simplecraft.pdfcraft.ocr.OcrSource
 import com.simplecraft.pdfcraft.structural.CompressionScreen
 import com.simplecraft.pdfcraft.structural.EditEntry
 import com.simplecraft.pdfcraft.structural.PdfEditingScreen
@@ -54,6 +56,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     var editing by remember { mutableStateOf<EditEntry?>(null) }
     var editUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var editPage by remember { mutableIntStateOf(0) }
+    var ocrOpen by remember { mutableStateOf(false) }
+    var ocrSource by remember { mutableStateOf<OcrSource?>(null) }
+    var ocrPage by remember { mutableStateOf<Int?>(null) }
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
     var scannerOpen by rememberSaveable { mutableStateOf(false) }
     var organiserReader by rememberSaveable { mutableStateOf<String?>(null) }
@@ -117,8 +122,23 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
             editing = entry
         }
     }
+    fun startOcr(id: String? = null, page: Int? = null) {
+        if (!BuildConfig.OCR_TOOLS || toolState.tool != null || conversionState.route != null || editing != null) return
+        scope.launch {
+            val record = id?.let { repository.readerEntry(it).getOrNull()?.first }
+            ocrSource = record?.let { OcrSource(it.location.uri.toUri(), it.metadata.name, true) }
+            ocrPage = page.takeIf { record != null }
+            session.reader.hide()
+            scannerOpen = false
+            readerId = null
+            details = null
+            route = Destination.TOOLS.route
+            ocrOpen = true
+        }
+    }
     val onTool: (PdfTool) -> Unit = { candidate ->
         if (candidate.capability == ToolCapability.SCAN) scannerOpen = true
+        else if (candidate.capability == ToolCapability.OCR) startOcr()
         else if (candidate.capability == ToolCapability.REVIEW) ToolRegistry.editing(candidate.id)?.let { startEditing(it) }
         else if (candidate.capability == ToolCapability.CONVERT) ToolRegistry.conversion(candidate.id)?.let { startConversion(it) }
         else ToolRegistry.manipulation(candidate.id)?.let { startTool(it) }
@@ -168,7 +188,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
             back != null -> route = back.route
         }
     }
-    PredictiveBackHandler(enabled = editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null ||
+    PredictiveBackHandler(enabled = !ocrOpen && editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null ||
         folderBack || back != null || selection.isNotEmpty())) { events ->
         try {
             events.collect { backProgress = it.progress }
@@ -254,7 +274,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = useNavigationRail(maxWidth.value, maxHeight.value)
-        val showNav = editing == null && !scannerOpen && readerId == null && details == null && toolState.tool == null && conversionState.route == null && navigation.panel?.showsNavigation != false
+        val showNav = !ocrOpen && editing == null && !scannerOpen && readerId == null && details == null && toolState.tool == null && conversionState.route == null && navigation.panel?.showsNavigation != false
         val select: (Destination) -> Unit = { selection = arrayListOf(); route = navigation.select(it).route }
         val search: (() -> Unit)? = if (readerId == null && details == null && navigation.panel == null &&
             (navigation.destination == Destination.HOME || navigation.destination == Destination.FILES)
@@ -275,6 +295,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (scannerOpen || readerId == null || details != null) Toolbar(
                         title = when {
+                            ocrOpen -> "Offline OCR"
                             editing != null -> editing?.label ?: "Review PDF"
                             scannerOpen -> "Document scanner"
                             details != null -> "Document details"
@@ -284,8 +305,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                             else -> navigation.panel?.title ?: if (navigation.destination == Destination.HOME) "PDFcraft"
                             else navigation.destination.label
                         },
-                        up = if (editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selection.isNotEmpty())) navigateBack else null,
-                        search = search.takeIf { editing == null && !scannerOpen && toolState.tool == null && conversionState.route == null },
+                        up = if (!ocrOpen && editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selection.isNotEmpty())) navigateBack else null,
+                        search = search.takeIf { !ocrOpen && editing == null && !scannerOpen && toolState.tool == null && conversionState.route == null },
                         wordmark = !scannerOpen && readerId == null && details == null && navigation.destination == Destination.HOME,
                     )
                     if (intakeBusy) {
@@ -303,7 +324,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                         val currentDetails = details
                         val currentReader = readerId
                         val currentEditor = editing
-                        if (currentEditor != null) {
+                        if (ocrOpen) {
+                            OcrScreen(ocrSource, ocrPage, session.reader) { ocrOpen = false; ocrSource = null; ocrPage = null }
+                        } else if (currentEditor != null) {
                             PdfEditingScreen(currentEditor, editUri, editPage) { editing = null; editUri = null }
                         } else if (scannerOpen) {
                             ScanScreen(session.scanner,
@@ -319,6 +342,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                 convert = if (conversions != null && toolState.tool == null) ({ id ->
                                     startConversion(ConversionRoute.PDF_PNG, listOf(id))
                                 }) else null,
+                                recognize = if (BuildConfig.OCR_TOOLS) ({ startOcr(it) }) else null,
                                 files = { scannerOpen = false; readerId = null; details = null; route = Destination.FILES.route })
                         } else if (currentDetails != null) {
                             key(currentDetails) { DetailsPage(currentDetails, session, openPdf, management,
@@ -338,6 +362,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     onCompress = if (jobs != null) ({ startTool(Manipulation.COMPRESS, listOf(currentReader)) }) else null,
                                     onConvert = if (conversions != null && toolState.tool == null) ({ page -> startConversion(ConversionRoute.PDF_PNG, listOf(currentReader), page) }) else null,
                                     onEdit = if (jobs != null) ({ page -> startEditing(EditEntry.ANNOTATE, currentReader, page) }) else null,
+                                    onOcr = if (BuildConfig.OCR_TOOLS) ({ page -> startOcr(currentReader, page) }) else null,
                                 )
                             }
                         } else if (conversions != null && conversionState.route != null) {

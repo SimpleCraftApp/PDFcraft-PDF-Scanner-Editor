@@ -17,3 +17,7 @@ PDF compression uses QPDF placement geometry to transform eligible embedded stre
 ## Stage 6B conversion
 
 Conversion uses the shared image decoder and PDF image writer without scanner enhancement. PDF raster export uses bounded reader tiles and Android encoders. [Image conversion](IMAGE_CONVERSION.md)
+
+## OCR preprocessing
+
+OCR reuses the bounded image decoder and offers optional grayscale contrast and right-angle orientation. [OCR preprocessing](OCR_IMAGE_PREPROCESSING.md)

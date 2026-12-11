@@ -5,3 +5,7 @@ The structural qualification build adds **Convert Office documents** and **Conve
 The basic Word route flows searchable paragraphs and simple table text onto configured PDF pages. Spreadsheet routes produce paginated PDF cell grids or export one visible sheet to CSV. Presentation input produces a searchable slide text handout. Visual PDF-to-PPTX produces image-based slides. Editable PDF-to-DOCX and the PDF table routes require Android's enhanced reader. Review and correct the table cells before saving single-PDF table results. Multi-file conversions run sequentially and allow individual results to be reviewed before external export.
 
 The app verifies its copies before making them available. It can open, share, export or delete private Office results. Generated PDFs also appear in Files and can use the reader, organiser or compressor. Signed PDF originals are preserved read-only. Detected encrypted PDFs and signed or encrypted Office packages are excluded. See the [capability matrix](OFFICE_CONVERSION_CAPABILITIES.md) and the [security notes](OFFICE_CONVERSION_SECURITY.md).
+
+## OCR exports
+
+Reviewed OCR text and conservatively detected tables use the existing editable output writers. [OCR architecture](OCR_ARCHITECTURE.md)
