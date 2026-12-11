@@ -37,7 +37,7 @@ class ShellTest {
         assertEquals(ToolCategory.entries.toSet(), ToolRegistry.byCategory.keys)
         assertEquals(listOf(ToolRegistry.openPdf), all.filter { it.capability == ToolCapability.SELECT_PDF })
         assertEquals("scan", all.single { it.capability == ToolCapability.SCAN }.id)
-        assertEquals(if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) 10 else 0,
+        assertEquals(if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) 11 else 0,
             all.count { it.capability == ToolCapability.MANIPULATE })
         assertTrue(all.all { it.icon != 0 })
         assertEquals(listOf("compress", "merge"), ToolRegistry.quickTools(listOf("compress", "stale", "compress", "merge")).map(PdfTool::id))

@@ -9,3 +9,7 @@ Android ImageDecoder validates JPEG, PNG, WebP and platform-supported HEIF conte
 Original and Photo preserve colour after geometry. Auto and High contrast use a locally estimated illumination surface and bounded contrast. Colour adjusts contrast and saturation conservatively. Grayscale preserves intensity, and Black and white applies a local threshold with tunable offset. Preview and export use the same adjustment parameters. Abrupt shadows, strong glare and underlying book curvature remain limitations.
 
 The shared image-page writer handles scanner pages and organiser image inputs. It streams baseline single-scan JFIF bytes only when dimensions, component identifiers, orientation and metadata satisfy strict eligibility. Scanner passthrough additionally requires Maximum quality, unchanged pixel geometry and no enhancement. Others use upright sRGB pixels. The scanner writes RGB Flate, grayscale Flate, packed one-bit Flate, or a single final JPEG encode according to the selected mode. JPEG and PNG exports re-encode the finished pixels without copying camera EXIF or location metadata. Individual output sizes depend on image content.
+
+## Embedded PDF images
+
+PDF compression uses QPDF placement geometry to transform eligible embedded streams with the existing native codecs. Camera and scanner image correction retain their separate capture pipeline. [Embedded image optimisation](PDF_IMAGE_OPTIMISATION.md)

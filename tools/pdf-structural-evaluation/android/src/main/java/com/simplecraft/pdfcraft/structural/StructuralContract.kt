@@ -19,7 +19,7 @@ internal const val TAGGED = 512
 internal enum class StructuralError {
     SUCCESS, INVALID_REQUEST, SOURCE, SIZE_LIMIT, DAMAGED, PASSWORD, UNSUPPORTED_SECURITY,
     SIGNED_DOCUMENT, PRESERVATION, WARNINGS, OUTPUT, INVALID_OUTPUT, MEMORY, INTERNAL,
-    BUSY, WORKER, DEADLINE, SOURCE_CHANGED, VALIDATION_UNAVAILABLE, CONFLICT, STORAGE, PUBLICATION, IMAGE,
+    BUSY, WORKER, DEADLINE, SOURCE_CHANGED, VALIDATION_UNAVAILABLE, CONFLICT, STORAGE, PUBLICATION, IMAGE, NOT_SMALLER,
 }
 
 internal enum class Phase { PREPARING, OPENING, PROCESSING, VALIDATING, PUBLISHING, VERIFYING, COMPLETE, CANCELLED, FAILED }
@@ -59,10 +59,11 @@ internal data class AssemblyPage(val ref: PageRef?, val rotation: Int = 0, val c
         resize?.margin ?: 0, resize?.let { it.mode.ordinal + 1 } ?: 0)
 }
 
-internal data class PagePlan(val pages: List<PageRef>, val rotation: Int = 0, val assembly: List<AssemblyPage>? = null) {
-    val mode get() = if (assembly != null) 3 else if (rotation != 0) 2 else 1
+internal data class PagePlan(val pages: List<PageRef>, val rotation: Int = 0, val assembly: List<AssemblyPage>? = null,
+    val compression: CompressionSettings? = null) {
+    val mode get() = if (compression != null) 4 else if (assembly != null) 3 else if (rotation != 0) 2 else 1
     val outputCount get() = assembly?.size ?: pages.size
-    fun wire() = IntArray(pages.size * 2).apply {
+    fun wire() = compression?.wire() ?: IntArray(pages.size * 2).apply {
         pages.forEachIndexed { index, ref ->
             this[index * 2] = ref.document
             this[index * 2 + 1] = ref.page
@@ -85,6 +86,7 @@ internal sealed interface Operation {
     data class Reorder(val order: List<Int>) : Operation
     data class Duplicate(val pages: List<Int>) : Operation
     data class Assemble(val pages: List<AssemblyPage>) : Operation
+    data class Compress(val request: CompressionRequest) : Operation
 }
 
 internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
@@ -95,6 +97,10 @@ internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
     fun valid(pages: List<Int>) = pages.size in 1..MAX_PAGES && pages.all { it in 0 until total }
     fun pagePlan(pages: List<Int>, angle: Int = 0) = PagePlan(pages.map { PageRef(0, it) }, angle)
     return when (this) {
+        is Operation.Compress -> {
+            check(request.valid())
+            listOf(PagePlan((0 until total).map { PageRef(0, it) }, compression = request.settings))
+        }
         is Operation.Assemble -> {
             check(pages.size in 1..MAX_PAGES)
             pages.forEach {
@@ -157,6 +163,7 @@ internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
 internal data class StructuralReport(
     val error: StructuralError, val pages: Int, val features: Int,
     val openMs: Int = 0, val writeMs: Int = 0, val validateMs: Int = 0,
+    val images: ImageInventory? = null,
 ) {
     fun requireSuccess(): StructuralReport {
         if (error != StructuralError.SUCCESS) fail(error)
@@ -165,11 +172,13 @@ internal data class StructuralReport(
 
     companion object {
         fun read(values: IntArray?): StructuralReport {
-            if (values == null || values.size != 6) fail(StructuralError.WORKER)
+            if (values == null || values.size !in setOf(6, 15)) fail(StructuralError.WORKER)
             val error = StructuralError.entries.getOrNull(values[0]) ?: fail(StructuralError.WORKER)
             if (values[1] !in 0..MAX_PAGES || values[2] !in 0..1023 || values.drop(3).any { it < 0 } ||
                 (error == StructuralError.SUCCESS && values[1] == 0)) fail(StructuralError.WORKER)
-            return StructuralReport(error, values[1], values[2], values[3], values[4], values[5])
+            val inventory = if (values.size == 15) ImageInventory(values[6], values[7], values[8], values[9], values[10],
+                values[11], values[12], values[13], values[14]) else null
+            return StructuralReport(error, values[1], values[2], values[3], values[4], values[5], inventory)
         }
     }
 }

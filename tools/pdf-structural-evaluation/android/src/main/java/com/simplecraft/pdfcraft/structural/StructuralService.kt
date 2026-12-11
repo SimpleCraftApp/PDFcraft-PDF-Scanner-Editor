@@ -2,6 +2,9 @@ package com.simplecraft.pdfcraft.structural
 
 import android.app.Service
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.os.Process
@@ -9,6 +12,8 @@ import com.simplecraft.pdfcraft.reader.isReadOnly
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.security.MessageDigest
+import java.nio.ByteBuffer
 
 class StructuralService : Service() {
     private val active = AtomicBoolean()
@@ -58,6 +63,50 @@ class StructuralService : Service() {
         }
 
         override fun cancel() = stopProcess()
+
+        override fun rasterSignature(source: ParcelFileDescriptor?, samples: IntArray?): ByteArray {
+            if (source == null) return byteArrayOf()
+            return source.use { fd ->
+                if (samples == null || samples.size !in 1..3 || !isReadOnly(fd)) return@use byteArrayOf()
+                try {
+                    computeRasterSignature(fd, samples)
+                } catch (_: Exception) { byteArrayOf() }
+            }
+        }
+    }
+
+    @android.annotation.SuppressLint("UseKtx") // The shared qualification worker also builds without AndroidX Core.
+    private fun computeRasterSignature(fd: ParcelFileDescriptor, samples: IntArray): ByteArray {
+        if (!active.compareAndSet(false, true)) return byteArrayOf()
+        val finished = AtomicBoolean()
+        val deadline = watchdog.schedule({ if (finished.compareAndSet(false, true)) stopProcess() }, 35, TimeUnit.SECONDS)
+        try {
+            val duplicate = ParcelFileDescriptor.dup(fd.fileDescriptor)
+            val renderer = try { PdfRenderer(duplicate) }
+            catch (error: Exception) { duplicate.close(); throw error }
+            val digest = MessageDigest.getInstance("SHA-256")
+            renderer.use {
+                if (samples.any { index -> index !in 0 until renderer.pageCount }) return byteArrayOf()
+                for (index in samples) renderer.openPage(index).use { page ->
+                    val scale = 192f / maxOf(page.width, page.height)
+                    val w = (page.width * scale).toInt().coerceIn(1, 192)
+                    val h = (page.height * scale).toInt().coerceIn(1, 192)
+                    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    try {
+                        bitmap.eraseColor(Color.WHITE)
+                        page.render(bitmap, null, Matrix().apply { setScale(scale, scale) }, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        val pixels = ByteBuffer.allocate(bitmap.byteCount)
+                        bitmap.copyPixelsToBuffer(pixels)
+                        digest.update(pixels.array())
+                    } finally { bitmap.recycle() }
+                }
+            }
+            return digest.digest()
+        } finally {
+            finished.set(true)
+            deadline.cancel(false)
+            active.set(false)
+        }
     }
 
     override fun onBind(intent: Intent): IStructuralWorker.Stub? = worker.takeIf { Process.isIsolated() }

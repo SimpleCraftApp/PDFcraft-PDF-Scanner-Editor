@@ -20,3 +20,7 @@ The tools reject signatures when indicators are found. Detection is not certific
 ## Stage 4B operation-specific checks
 
 The organiser conservatively blocks source annotations and complex catalogs, including interactive forms, links and navigation structures, tagged content, attachments, document-level output intents and signatures. Encrypted output remains disabled. Crop and resize also reject unqualified auxiliary boxes, viewports and alternate user units. Crop changes the visible rectangle and can retain hidden content. Resize keeps content as a vector form and centres it at its original scale or with a proportional fit. A canvas too small for unchanged content is refused. Independent evidence covers synthetic source order, rotated crop, image and blank geometry, fitted vector marks and extractable text. It does not establish general semantic preservation across complex structures. [Known issues](KNOWN_ISSUES.md)
+
+## Stage 6A compression
+
+The whole-document compression policy preserves decoded page content and verifies page geometry. Detected encryption and signatures block compression. See the [compression preservation policy](COMPRESSION_PRESERVATION_POLICY.md).

@@ -36,7 +36,8 @@ import kotlinx.coroutines.awaitCancellation
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, repository: DocumentRepository,
-    openPdf: (String) -> Unit, files: () -> Unit, back: () -> Unit, organise: (String) -> Unit) {
+    openPdf: (String) -> Unit, files: () -> Unit, back: () -> Unit, organise: (String) -> Unit,
+    compress: (String) -> Unit) {
     val tool = state.tool ?: return
     val context = LocalContext.current
     val result = state.result
@@ -95,7 +96,7 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
                 Manipulation.ROTATE -> Operation.Rotate(selected.sorted(), angle)
                 Manipulation.DELETE -> Operation.Delete(selected.sorted())
                 Manipulation.DUPLICATE -> Operation.Duplicate(selected.sorted().flatMap { page -> List(copies) { page } })
-                Manipulation.ORGANISE -> return@runCatching null
+                Manipulation.ORGANISE, Manipulation.COMPRESS -> return@runCatching null
             }
             val plan = op.plan(state.sources.map { it.pages })
             Triple(op, outputNames(name, plan.size), if (op is Operation.Rotate) pages else plan.sumOf { it.pages.size })
@@ -155,6 +156,9 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
                         TextButton(enabled = !busy && output.indexId != null &&
                             (tool != Manipulation.ORGANISE || !jobs.organiser.value.dirty),
                             onClick = { output.indexId?.let(organise) }) { Text("Organise pages") }
+                        TextButton(enabled = !busy && output.indexId != null &&
+                            (tool != Manipulation.ORGANISE || !jobs.organiser.value.dirty),
+                            onClick = { output.indexId?.let(compress) }) { Text("Compress PDF") }
                         TextButton(enabled = !busy, onClick = {
                             val share = Intent(Intent.ACTION_SEND).apply {
                                 type = "application/pdf"

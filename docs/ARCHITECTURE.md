@@ -47,3 +47,7 @@ The organiser belongs to the existing document ViewModel, with a stable logical-
 ## Stage 5 scanner
 
 Camera2 supplies matched preview, analysis and high-resolution capture streams. The document ViewModel owns scanner jobs and recoverable private originals. Platform decoding, a bounded luminance detector and projective geometry compose with the shared PDF image writer. The existing isolated renderer validates scanner output. [Camera architecture](CAMERA_ARCHITECTURE.md) · [Scanner sessions](SCAN_SESSIONS.md)
+
+## PDF compression qualification
+
+The qualification-only Compose screen uses the shared structural job and publication architecture. The isolated QPDF worker owns image transforms. Android's renderer independently checks the source and output samples through the same isolated service. [PDF compression](PDF_COMPRESSION.md)

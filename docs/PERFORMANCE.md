@@ -140,3 +140,7 @@ Stage 4B's optimized JNI libraries are 1,725,328 bytes on ARM64, 1,144,192 on AR
 | Qualification bundle | 8,568,330 | 8,825,118 |
 
 The scanner adds managed camera, processing and session code and reuses the native structural package. The optimized qualification JNI payloads remain 1,725,328 bytes for ARM64, 1,144,192 for ARMv7 and 1,896,184 for x86_64. The default APK keeps structural processing disabled. [Scanner benchmarks](SCANNER_BENCHMARKS.md)
+
+## Stage 6A compression budgets
+
+The qualification path bounds image memory, retry count, concurrent staged copies, and sequential batch size. The host evidence reports per-workload time and native peak working set. [Compression benchmarks](COMPRESSION_BENCHMARKS.md)

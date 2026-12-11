@@ -37,3 +37,7 @@ The organiser uses existing Compose, Android image decoding, platform rendering,
 ## Stage 5 scanner
 
 The scanner uses platform Camera2, ImageDecoder, Matrix, bitmap encoding and the established AndroidX activity picker. It adds no dependency, model or native library. CameraX was evaluated for convenience and device workarounds. Platform Camera2 keeps capture within the existing application inventory. The pinned QPDF, zlib, libjpeg-turbo and NDK notices continue to cover the qualification build. [Existing native SBOM](../tools/pdf-structural-evaluation/evidence/stage-4a2-structural.cdx.json)
+
+## Stage 6A compression
+
+Stage 6A adds no runtime dependency or permission. The qualification worker reuses the pinned QPDF 12.4.3, libjpeg-turbo 3.2.1 and zlib 1.4 with the existing distribution notices. Pillow, pypdf and Poppler run only in the host qualification harness. [QPDF qualification](QPDF_QUALIFICATION.md)

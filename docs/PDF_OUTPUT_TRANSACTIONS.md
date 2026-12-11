@@ -30,3 +30,7 @@ The organiser uses the existing approved descriptors, private destination, manif
 ## Stage 5 scan publication
 
 The scanner records a save ID and streams the processed images into a new PDF. An independent isolated renderer verifies its page count, geometry and sample rasters. The established private destination hashes and atomically commits it. The file enters the app index through the normal private-document adapter. The existing SAF destination also handles PNG and JPEG using the same new-file, identity, sync and read-back checks. [Scan sessions](SCAN_SESSIONS.md)
+
+## Stage 6A compression
+
+A compressed candidate must be smaller than its source and pass the independent render checks. Lossless candidates also require matching raster hashes on the sampled pages. Only the selected candidate enters the existing verified private publication and optional folder-export transaction. [Compression preservation policy](COMPRESSION_PRESERVATION_POLICY.md)

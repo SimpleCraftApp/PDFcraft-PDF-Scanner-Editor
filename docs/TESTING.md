@@ -153,3 +153,7 @@ Run the app unit tests and lint in default and qualification configurations. Ins
 Both Android 10 x86_64 with 4 KiB pages and Android 15 x86_64 with live 16 KiB pages passed. One Android 15 reader run timed out and passed on an isolated retry. The app passed 65 unit tests in each configuration and lint reported zero errors and three existing launcher-resource warnings. All eight lab unit tests passed. The signed optimized universal package reopened a verified simulated camera scan. Both signed optimized packages passed APK alignment and signer comparison with Stage 4B.
 
 Physical camera testing should cover both lenses, focus, torch and flash, orientation, automatic capture, diverse documents, warnings, and sustained thermal and low-memory behaviour. Repeat provider fault and accessibility tests before release. [Scanner measurements](SCANNER_BENCHMARKS.md)
+
+## Stage 6A compression
+
+Run the existing default and `-PstructuralTools=true` app test, lint and build commands. The `compression` instrumentation suite verifies the isolated worker, source readback, lossless rendering, a reachable target, an impossible target, cancellation, and a subsequent successful job. The Windows harness independently verifies document preservation and quality. [Compression benchmarks](COMPRESSION_BENCHMARKS.md)
