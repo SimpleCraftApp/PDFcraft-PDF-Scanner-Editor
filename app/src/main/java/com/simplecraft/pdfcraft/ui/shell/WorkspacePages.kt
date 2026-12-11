@@ -43,7 +43,7 @@ internal fun HomePage(
                 Text(open.label, style = Type.label)
             }
             ToolRegistry.homeActions.filter { it.id != open.id }.forEach { tool ->
-                ToolRow(tool) { if (tool.capability == ToolCapability.SCAN) onTool(tool) else openPdf() }
+                ToolRow(tool) { onTool(tool) }
             }
         }
         item("recent") {
@@ -73,7 +73,7 @@ internal fun HomePage(
         }
         val quick = ToolRegistry.quickTools() + ToolRegistry.all.filter { it.id == "merge" && it.capability == ToolCapability.MANIPULATE }
         items(quick.distinctBy(PdfTool::id), key = PdfTool::id) { tool ->
-            ToolRow(tool) { if (tool.capability in listOf(ToolCapability.MANIPULATE, ToolCapability.SCAN, ToolCapability.CONVERT)) onTool(tool) else openPdf() }
+            ToolRow(tool) { if (tool.capability == ToolCapability.SELECT_PDF) openPdf() else onTool(tool) }
         }
     }
 }
@@ -91,7 +91,7 @@ internal fun ToolsPage(openPdf: () -> Unit, onTool: (PdfTool) -> Unit = {}) {
                 SectionHeading(category.label)
             }
             items(tools, key = PdfTool::id) { tool ->
-                ToolRow(tool) { if (tool.capability in listOf(ToolCapability.MANIPULATE, ToolCapability.SCAN, ToolCapability.CONVERT)) onTool(tool) else openPdf() }
+                ToolRow(tool) { if (tool.capability == ToolCapability.SELECT_PDF) openPdf() else onTool(tool) }
             }
         }
         if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) item("notices") {

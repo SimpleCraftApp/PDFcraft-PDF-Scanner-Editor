@@ -160,3 +160,7 @@ The local editor holds one bounded preview and avoids rasterising the PDF for ex
 ## OCR measurements
 
 OCR uses bounded rasters and sequential work. [OCR benchmarks](OCR_BENCHMARKS.md)
+
+## Content editing measurements
+
+Stage 9 reports independent Windows saves, peak working set and Android preview and save latency for controlled fixtures. [Editing benchmarks](PDF_EDITING_BENCHMARKS.md)

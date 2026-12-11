@@ -173,3 +173,7 @@ Use the editing instrumentation suite for annotation and form persistence and er
 ## Offline OCR tests
 
 Run the ocr instrumentation suite against the consolidated build. Use the independent verifier to read the Unicode layer and compare visible page pixels. [OCR benchmarks](OCR_BENCHMARKS.md)
+
+## Stage 9 editing qualification
+
+Run the content instrumentation alongside the regression suites and verify saved copies with the host fixture lab. [Qualification procedure](PDF_EDITING_QUALIFICATION.md)

@@ -4,10 +4,14 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.IntentCompat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.simplecraft.pdfcraft.reader.PdfSources
 import com.simplecraft.pdfcraft.reader.ReaderSession
+import com.simplecraft.pdfcraft.structural.ContentDraft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -30,6 +34,7 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     val manipulation by lazy { com.simplecraft.pdfcraft.structural.ManipulationJobs(application, repository, viewModelScope) }
     val scanner by lazy { com.simplecraft.pdfcraft.scanner.ScanJobs(application, repository, viewModelScope) }
     val conversion by lazy { com.simplecraft.pdfcraft.conversion.ConversionJobs(application, repository, viewModelScope) }
+    var contentDraft by mutableStateOf<ContentDraft?>(null)
     private val scanRequests = Channel<Unit>(Channel.CONFLATED)
     val scanOpen = scanRequests.receiveAsFlow()
     private val events = Channel<IntakeResult>(Channel.CONFLATED)

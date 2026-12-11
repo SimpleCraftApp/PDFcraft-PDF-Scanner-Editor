@@ -8,5 +8,6 @@ interface IStructuralWorker {
     int[] geometry(in ParcelFileDescriptor source, in int[] samples);
     byte[] rasterSignature(in ParcelFileDescriptor source, in int[] samples);
     byte[] editingInfo(in ParcelFileDescriptor source, int page, int deadlineSeconds);
+    byte[] contentInfo(in ParcelFileDescriptor source, int page, int deadlineSeconds);
     oneway void cancel();
 }

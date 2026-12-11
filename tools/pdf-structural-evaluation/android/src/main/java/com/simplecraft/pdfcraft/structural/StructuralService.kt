@@ -71,6 +71,13 @@ class StructuralService : Service() {
             } ?: byteArrayOf()
         }
 
+        override fun contentInfo(source: ParcelFileDescriptor?, page: Int, deadlineSeconds: Int): ByteArray {
+            return source?.use { fd ->
+                if (page !in 0 until MAX_PAGES || deadlineSeconds !in 30..286 || !isReadOnly(fd)) byteArrayOf()
+                else guarded(deadlineSeconds, byteArrayOf(), byteArrayOf()) { NativeBridge.contentInfo(fd.fd, page) }
+            } ?: byteArrayOf()
+        }
+
         override fun rasterSignature(source: ParcelFileDescriptor?, samples: IntArray?): ByteArray {
             if (source == null) return byteArrayOf()
             return source.use { fd ->

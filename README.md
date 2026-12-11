@@ -47,3 +47,7 @@ Use Review and sign or open the current reader page in the editor. The app saves
 ## Stage 8 offline OCR
 
 The consolidated qualification build enables OCR with -PstructuralTools=true and -PocrTools=true after preparing pinned inputs. Recognise English, French or Hindi from PDF pages or images. Review words and export a searchable PDF copy, editable text or a conservatively detected table. [OCR guide](docs/OCR_QUALIFICATION.md)
+
+## Stage 9 content editing
+
+The structural qualification build can edit supported PDF text, image occurrences and rectangles, and correct words in PDFcraft searchable scans. Open the editor from Tools or the reader menu and save a verified copy. [Content editing guide](docs/PDF_CONTENT_EDITING.md)

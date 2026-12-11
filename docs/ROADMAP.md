@@ -50,3 +50,7 @@ Reuse display-to-page coordinate transforms and the preserved-content save trans
 ## Stage 8 handoff
 
 Stage 9 can reuse page transforms, source binding, review and verified output. OCR text represents recognised content. Original text and image edits require separate content-object handling. [OCR qualification](OCR_QUALIFICATION.md)
+
+## Stage 9 handoff
+
+The qualified editor supplies reusable occurrence identification, bounded stream inspection and verified write transactions. Evaluate resource reachability, annotations, signatures, metadata and historical bytes under the separate Stage 10 security brief. [Editing qualification](PDF_EDITING_QUALIFICATION.md)

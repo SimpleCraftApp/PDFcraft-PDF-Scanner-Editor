@@ -4,9 +4,11 @@
 #include <qpdf/Buffer.hh>
 #include <qpdf/Pipeline.hh>
 #include <qpdf/QPDF.hh>
+#include <qpdf/QUtil.hh>
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <iomanip>
 #include <locale>
 #include <set>
@@ -18,6 +20,13 @@ using Obj = QPDFObjectHandle;
 constexpr int max_ocr_pages = 16;
 constexpr int max_ocr_words = 1000;
 constexpr int max_words_per_font = 220;
+constexpr std::string_view cmap_start =
+    "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+    "/CIDSystemInfo << /Registry (PDFcraft) /Ordering (Unicode) /Supplement 0 >> def\n"
+    "/CMapName /PDFcraftOCRUnicode def\n/CMapType 2 def\n"
+    "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n";
+constexpr std::string_view cmap_end = "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n";
+constexpr const char* empty_glyph_program = "1000 0 0 0 1000 1000 d1\n";
 
 struct Word {
     int left, top, right, bottom;
@@ -92,9 +101,10 @@ class ImageOperators : public Obj::ParserCallbacks {
     int depth = 0;
 };
 
-std::vector<Obj> original_streams(QPDFPageObjectHelper& page)
+std::vector<Obj> original_streams(QPDFPageObjectHelper& page, bool correcting = false)
 {
     auto streams = page.getPageContents();
+    if (correcting && !streams.empty()) streams.pop_back();
     if (streams.empty() || streams.size() >= 128) throw Code::preservation;
     ContentSize limit;
     for (auto& stream : streams)
@@ -108,23 +118,21 @@ std::vector<Obj> original_streams(QPDFPageObjectHelper& page)
     }
     if (!attributes.getKeyIfDict("/Pattern").isNull()) throw Code::preservation;
     ImageOperators check;
-    page.parsePageContents(&check);
+    if (!correcting) page.parsePageContents(&check);
+    else for (auto& stream : streams) stream.parseAsContents(&check);
     return streams;
 }
 
 Obj word_font(QPDF& pdf, std::span<const Word> words)
 {
     std::ostringstream cmap;
-    cmap << "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
-         << "/CIDSystemInfo << /Registry (PDFcraft) /Ordering (Unicode) /Supplement 0 >> def\n"
-         << "/CMapName /PDFcraftOCRUnicode def\n/CMapType 2 def\n"
-         << "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n";
+    cmap << cmap_start;
     auto encoding = Obj::newDictionary();
     auto differences = Obj::newArray();
     differences.appendItem(Obj::newInteger(1));
     auto charprocs = Obj::newDictionary();
     auto widths = Obj::newArray();
-    auto empty_glyph = pdf.newStream("1000 0 0 0 1000 1000 d1\n");
+    auto empty_glyph = pdf.newStream(empty_glyph_program);
     for (size_t start = 0; start < words.size(); start += 100) {
         size_t stop = std::min(start + 100, words.size());
         cmap << stop - start << " beginbfchar\n";
@@ -139,7 +147,7 @@ Obj word_font(QPDF& pdf, std::span<const Word> words)
         }
         cmap << "endbfchar\n";
     }
-    cmap << "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n";
+    cmap << cmap_end;
     encoding.replaceKey("/Type", Obj::newName("/Encoding"));
     encoding.replaceKey("/Differences", differences);
     auto font = Obj::newDictionary();
@@ -259,5 +267,142 @@ void verify_ocr_layers(std::vector<QPDFPageObjectHelper>& pages, const std::vect
         // new layer before comparing every original page stream digest.
         page.getObjectHandle().replaceKey("/Contents", Obj::newArray(streams));
     }
+}
+
+namespace {
+std::string bounded_data(Obj stream)
+{
+    ContentSize limit;
+    if (!stream.isStream() || !stream.pipeStreamData(&limit, 0, qpdf_dl_generalized, true))
+        throw Code::preservation;
+    auto data = stream.getStreamData(qpdf_dl_generalized);
+    return {reinterpret_cast<const char*>(data->getBuffer()), data->getSize()};
+}
+
+std::string_view line(std::string_view& bytes)
+{
+    const auto split = bytes.find('\n');
+    if (split == std::string_view::npos) throw Code::preservation;
+    auto value = bytes.substr(0, split);
+    bytes.remove_prefix(split + 1);
+    return value;
+}
+
+std::string decode_mapping(std::string_view value)
+{
+    if (value.empty() || value.size() > 640 || value.size() % 4) throw Code::preservation;
+    std::string binary = "\xfe\xff";
+    for (size_t i = 0; i < value.size(); i += 2) {
+        unsigned byte;
+        const auto* start = value.data() + i;
+        auto [end, error] = std::from_chars(start, start + 2, byte, 16);
+        if (error != std::errc{} || end != start + 2) throw Code::preservation;
+        binary.push_back(static_cast<char>(byte));
+    }
+    auto text = QUtil::utf16_to_utf8(binary);
+    if (QUtil::utf8_to_utf16(text) != binary) throw Code::preservation;
+    return text;
+}
+
+std::vector<OcrWordMapping> read_font(Obj font, const std::string& key, OcrMappings& page)
+{
+    auto last = font.getKeyIfDict("/LastChar");
+    auto first = font.getKeyIfDict("/FirstChar");
+    if (!font.getKeyIfDict("/Subtype").isNameAndEquals("/Type3") ||
+        !first.isInteger() || first.getIntValue() != 1 || !last.isInteger() ||
+        last.getIntValue() < 1 || last.getIntValue() > max_words_per_font) throw Code::preservation;
+    int words = static_cast<int>(last.getIntValue());
+    auto differences = font.getKey("/Encoding").getKeyIfDict("/Differences");
+    auto glyphs = font.getKey("/CharProcs");
+    if (!differences.isArray() || differences.getArrayNItems() != words + 1 ||
+        !differences.getArrayItem(0).isInteger() || differences.getArrayItem(0).getIntValue() != 1 ||
+        !glyphs.isDictionary() || glyphs.getKeys().size() != static_cast<size_t>(words)) throw Code::preservation;
+    // A null painting program plus invisible text mode keeps corrections separate from scan pixels.
+    auto empty = glyphs.getKey("/w1");
+    if (!empty.isStream() || bounded_data(empty) != empty_glyph_program) throw Code::preservation;
+    for (int i = 1; i <= words; ++i) {
+        auto name = "/w" + std::to_string(i);
+        auto glyph = glyphs.getKey(name);
+        if (!differences.getArrayItem(i).isNameAndEquals(name) || !glyph.isIndirect() ||
+            glyph.getObjGen() != empty.getObjGen()) throw Code::preservation;
+    }
+    auto [it, inserted] = page.cmaps.emplace(key, bounded_data(font.getKey("/ToUnicode")));
+    if (!inserted || !it->second.starts_with(cmap_start)) throw Code::preservation;
+    const auto& cmap = it->second;
+    std::string_view bytes(cmap);
+    bytes.remove_prefix(cmap_start.size());
+    std::vector<OcrWordMapping> result;
+    for (int start = 1; start <= words; start += 100) {
+        auto count = std::min(100, words - start + 1);
+        if (line(bytes) != std::to_string(count) + " beginbfchar") throw Code::preservation;
+        for (int i = start; i < start + count; ++i) {
+            auto row = line(bytes);
+            auto prefix = '<' + hex(i, 2) + "> <";
+            if (!row.starts_with(prefix) || !row.ends_with('>')) throw Code::preservation;
+            row.remove_prefix(prefix.size());
+            row.remove_suffix(1);
+            result.push_back({key, decode_mapping(row), static_cast<size_t>(row.data() - cmap.data()), row.size(), {}});
+        }
+        if (line(bytes) != "endbfchar") throw Code::preservation;
+    }
+    if (bytes != cmap_end) throw Code::preservation;
+    return result;
+}
+}
+
+OcrMappings read_ocr_mappings(QPDFPageObjectHelper& source)
+{
+    auto streams = source.getPageContents();
+    if (streams.size() < 2) throw Code::preservation;
+    auto program = bounded_data(streams.back());
+    std::string_view bytes(program);
+    if (!bytes.starts_with("q BT 3 Tr\n")) throw Code::preservation;
+    original_streams(source, true);
+    bytes.remove_prefix(10);
+    OcrMappings result;
+    auto fonts = source.getAttribute("/Resources", false).getKeyIfDict("/Font");
+    while (bytes != "ET Q\n") {
+        auto entry = line(bytes);
+        if (!entry.starts_with("/PDFcraftOCR") || !entry.ends_with(" 1 Tf")) throw Code::preservation;
+        auto name = std::string(entry.substr(0, entry.size() - 5));
+        auto words = read_font(fonts.getKeyIfDict(name), name, result);
+        for (size_t i = 0; i < words.size(); ++i) {
+            std::istringstream row{std::string(line(bytes))};
+            row.imbue(std::locale::classic());
+            std::array<double, 6> m;
+            std::string matrix, glyph, paint, extra;
+            if (!(row >> m[0] >> m[1] >> m[2] >> m[3] >> m[4] >> m[5] >> matrix >> glyph >> paint) ||
+                row >> extra || matrix != "Tm" || paint != "Tj" || glyph != '<' + hex(static_cast<int>(i + 1), 2) + '>' ||
+                !std::all_of(m.begin(), m.end(), [](double value) { return std::isfinite(value) && std::abs(value) <= 125000; }) ||
+                !((m[0] != 0 && m[3] != 0 && m[1] == 0 && m[2] == 0) ||
+                  (m[1] != 0 && m[2] != 0 && m[0] == 0 && m[3] == 0))) throw Code::preservation;
+            auto& word = words[i];
+            word.bounds = {
+                m[4] + std::min(0.0, m[0]) + std::min(0.0, m[2]),
+                m[5] + std::min(0.0, m[1]) + std::min(0.0, m[3]),
+                std::abs(m[0]) + std::abs(m[2]), std::abs(m[1]) + std::abs(m[3])
+            };
+            if (result.words.size() >= max_ocr_words) throw Code::size_limit;
+            result.words.push_back(std::move(word));
+        }
+    }
+    if (result.words.empty()) throw Code::preservation;
+    return result;
+}
+
+std::string unicode_hex(std::span<const int> units)
+{
+    std::string result;
+    for (size_t i = 0; i < units.size(); ++i) {
+        int unit = units[i];
+        if (unit < 32 || (unit >= 127 && unit <= 159) || unit > 65533 ||
+            (unit >= 0xdc00 && unit <= 0xdfff)) throw Code::invalid_request;
+        result += hex(unit, 4);
+        if (unit >= 0xd800 && unit <= 0xdbff) {
+            if (++i >= units.size() || units[i] < 0xdc00 || units[i] > 0xdfff) throw Code::invalid_request;
+            result += hex(units[i], 4);
+        }
+    }
+    return result;
 }
 }

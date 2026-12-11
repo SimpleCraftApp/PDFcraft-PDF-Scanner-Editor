@@ -7,3 +7,7 @@ Save PDF copy retains the original and writes standard editable annotations with
 ## OCR output
 
 Reopen a searchable copy in the Stage 7 reader and editor. Direct OCR-driven annotation placement remains a separate qualification item. [OCR geometry](OCR_TEXT_GEOMETRY.md)
+
+## Content editing compatibility
+
+The content editor declines target pages with annotations so their interaction with transformed content can be qualified separately. Dedicated annotation controls remain available. [Editing preservation policy](PDF_EDITING_PRESERVATION_POLICY.md)

@@ -32,3 +32,7 @@ Stage 7 retains the original file and checks geometry and content streams for ev
 ## OCR overlay eligibility
 
 Add an OCR layer only on qualified image-only pages. Keep existing page streams and block signed, encrypted and complex inputs before publication. [Searchable PDF generation](SEARCHABLE_PDF_GENERATION.md)
+
+## Content edits
+
+Stage 9 uses copy-on-write resources and verifies intended operator changes in a new output. Signed, encrypted and other unqualified documents are declined. [Content preservation policy](PDF_EDITING_PRESERVATION_POLICY.md)

@@ -16,7 +16,7 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR, CONTENT }
 
 internal data class PdfTool(
     val id: String,
@@ -79,7 +79,9 @@ internal object ToolRegistry {
         scan, openPdf, blank,
         convert("image-to-pdf", "Images to PDF", ToolCategory.CREATE),
         PdfTool("import", "Import documents", ToolCategory.CREATE),
-        PdfTool("edit-pdf", "Edit text and images", ToolCategory.EDIT),
+        PdfTool("edit-pdf", "Edit text and images", ToolCategory.EDIT,
+            if (BuildConfig.STRUCTURAL_TOOLS) ToolCapability.CONTENT else ToolCapability.PLANNED,
+            requiresQualification = true),
         structural("merge", "Merge PDFs"),
         structural("split", "Split PDF"),
         structural("extract-pages", "Extract pages"),

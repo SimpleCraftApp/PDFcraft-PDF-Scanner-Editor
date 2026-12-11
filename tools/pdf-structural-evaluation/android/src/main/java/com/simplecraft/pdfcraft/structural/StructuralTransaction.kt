@@ -100,6 +100,18 @@ internal class StructuralTransaction(
             fields
         }
 
+    suspend fun contentPage(input: StructuralInput, page: Int, expected: Fingerprint): ContentPage =
+        acquire(input).use { lease ->
+            val before = withContext(Dispatchers.IO) { fingerprint(lease.descriptor, MAX_BYTES) }
+            if (before != expected) fail(StructuralError.SOURCE_CHANGED)
+            val result = engine().use { it.contentInfo(lease.descriptor, page, deadlineSeconds(before.bytes)) }
+            withContext(Dispatchers.IO) {
+                lease.checkAccess()
+                if (fingerprint(lease.descriptor, MAX_BYTES) != before) fail(StructuralError.SOURCE_CHANGED)
+            }
+            result
+        }
+
     suspend fun inspectCompression(input: StructuralInput): Pair<Long, StructuralReport> = acquire(input).use { lease ->
         val bytes = withContext(Dispatchers.IO) { Os.fstat(lease.descriptor.fileDescriptor).st_size }
         if (bytes !in 1..MAX_BYTES) fail(StructuralError.SIZE_LIMIT)
