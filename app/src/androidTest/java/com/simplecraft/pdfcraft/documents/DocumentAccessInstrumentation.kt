@@ -29,6 +29,12 @@ class DocumentAccessInstrumentation : Instrumentation() {
         val results = Bundle()
         val code = try {
             when (arguments.getString("suite")) {
+                "ocr" -> {
+                    val evidence = runBlocking {
+                        com.simplecraft.pdfcraft.ocr.verifyOcr(targetContext, context, arguments.getString("retain") == "yes")
+                    }
+                    results.putString("stream", "\nOCR checks passed. " + evidence + "\n")
+                }
                 "editing" -> {
                     val evidence = runBlocking {
                         com.simplecraft.pdfcraft.structural.verifyEditing(targetContext, context, arguments.getString("retain") == "yes")

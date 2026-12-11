@@ -1,0 +1,11 @@
+# OCR engine evaluation
+
+| Candidate | Engineering evidence | Decision |
+|---|---|---|
+| Tesseract4Android 4.9.0 Standard · Tesseract 5.5.1 | Existing pinned native build. Its path accepts framework-decoded bitmaps and exposes word rectangles and confidence. The same engine loads compact integer LSTM models for English, French and Hindi. | Selected for the isolated qualification workflow. Document corpus measurements are recorded separately. |
+| ML Kit Text Recognition v2 | Bundled and Play Services distributions support Latin, Devanagari, Chinese, Japanese and Korean. Google documents SDK usage events and diagnostic information separately from on-device text processing. | Deferred. The exact OCR runtime and model are vendor controlled, and telemetry is incompatible with the current privacy direction. |
+| PaddleOCR PP-OCR mobile | Separate detector and recogniser can return polygons and support mixed layout. Android distribution needs matching checked model files, dictionaries and runtime. | Deferred for a targeted comparison with photographed and layout-heavy documents. |
+| RapidOCR | A deployment pipeline that can use PaddleOCR detector and recogniser checkpoints. Actual checkpoint and backend determine accuracy and size. | Compare once as an alternative deployment of qualified checkpoints. |
+| ONNX Runtime, NCNN, LiteRT and Paddle-compatible runtimes | Candidate backends for neural checkpoints. No extra runtime was needed for the selected model family. | Keep outside the base APK pending a specific model and a matched Android benchmark. |
+
+The wrapper, Tesseract and the selected language model repository use Apache 2.0. Leptonica, IJG JPEG and libpng retain their own notices. The specific cached AAR was verified before bundling. Official model repository licence verification is separate from the runtime licence. Published results for other engines use different corpora and are not used as head-to-head accuracy measurements. [Tesseract4Android 4.9.0](https://github.com/adaptech-cz/Tesseract4Android/releases/tag/4.9.0) · [Tesseract model licensing](https://github.com/tesseract-ocr/tessdata_fast) · [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) · [PaddleOCR recognition model catalogue](https://www.paddleocr.ai/latest/en/version3.x/module_usage/text_recognition.html)

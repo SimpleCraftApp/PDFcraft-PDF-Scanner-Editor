@@ -46,3 +46,7 @@ Stage 7 can reuse isolated coordinate transport and verified output, subject to 
 ## Stage 7 handoff
 
 Reuse display-to-page coordinate transforms and the preserved-content save transaction for Stage 8. Independently qualify searchable text overlays and any mapping from OCR tokens to standard page-space markup. [Stage 7 coordinate system](PDF_COORDINATE_SYSTEM.md)
+
+## Stage 8 handoff
+
+Stage 9 can reuse page transforms, source binding, review and verified output. OCR text represents recognised content. Original text and image edits require separate content-object handling. [OCR qualification](OCR_QUALIFICATION.md)

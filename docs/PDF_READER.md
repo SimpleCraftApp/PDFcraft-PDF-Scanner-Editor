@@ -35,3 +35,7 @@ Stage 3B.3 adds an on-demand search toolbar and PDF-space overlays that follow t
 ## Editing the current page
 
 The reader menu opens the qualification editor at the current page while preserving the source PDF. [PDF annotations](PDF_ANNOTATIONS.md)
+
+## Recognise a page
+
+The qualification reader offers Recognise current page. Open an exported searchable PDF to use the existing text selection and search on supported Android devices. [Searchable PDFs](SEARCHABLE_PDF_GENERATION.md)

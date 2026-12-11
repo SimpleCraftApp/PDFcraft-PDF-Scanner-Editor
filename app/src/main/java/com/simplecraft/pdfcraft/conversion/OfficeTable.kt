@@ -3,13 +3,14 @@ package com.simplecraft.pdfcraft.conversion
 import com.simplecraft.pdfcraft.reader.PdfPositionedWord
 import kotlin.math.abs
 
-internal fun extractAlignedTable(words: List<PdfPositionedWord>): List<List<OfficeCell>>? {
+internal fun extractAlignedTable(words: List<PdfPositionedWord>, lineTolerance: Float = 3f,
+    columnTolerance: Float = 5f, rowGap: Float = 40f): List<List<OfficeCell>>? {
     if (words.isEmpty()) return null
     val lines = ArrayList<MutableList<PdfPositionedWord>>()
     fun centre(word: PdfPositionedWord) = (word.box.top + word.box.bottom) / 2f
     for (word in words.sortedBy(::centre)) {
         val last = lines.lastOrNull()
-        if (last != null && abs(centre(word) - centre(last.first())) <= 3f) last.add(word)
+        if (last != null && abs(centre(word) - centre(last.first())) <= lineTolerance) last.add(word)
         else lines += arrayListOf(word)
     }
     val runs = ArrayList<List<List<OfficeCell>>>()
@@ -35,8 +36,8 @@ internal fun extractAlignedTable(words: List<PdfPositionedWord>): List<List<Offi
             edge = maxOf(edge, word.box.right)
         }
         if (cells.size !in 2..OFFICE_COLUMNS || cells.any { it.length > OFFICE_CELL_CHARS }) { flush(); continue }
-        if (anchors.isNotEmpty() && (anchors.size != starts.size || baseline - lastLineY > 40f ||
-                anchors.indices.any { abs(anchors[it] - starts[it]) > 5f })) flush()
+        if (anchors.isNotEmpty() && (anchors.size != starts.size || baseline - lastLineY > rowGap ||
+                anchors.indices.any { abs(anchors[it] - starts[it]) > columnTolerance })) flush()
         if (anchors.isEmpty()) anchors = starts
         lastLineY = baseline
         block += cells.map { OfficeCell(it.toString()) }

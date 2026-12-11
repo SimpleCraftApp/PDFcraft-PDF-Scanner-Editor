@@ -43,3 +43,7 @@ PDFcraft provides offline basic Office-to-PDF, editable PDF-to-DOCX, conservativ
 ## Stage 7 editing in the qualification build
 
 Use Review and sign or open the current reader page in the editor. The app saves editable annotation appearances, supported AcroForm values and visual signatures to a verified copy. Digital signature inspection reports structural information. [Stage 7 editing](docs/PDF_ANNOTATIONS.md)
+
+## Stage 8 offline OCR
+
+The consolidated qualification build enables OCR with -PstructuralTools=true and -PocrTools=true after preparing pinned inputs. Recognise English, French or Hindi from PDF pages or images. Review words and export a searchable PDF copy, editable text or a conservatively detected table. [OCR guide](docs/OCR_QUALIFICATION.md)

@@ -63,3 +63,7 @@ Office conversion extends managed typed conversion and retains the existing isol
 ## PDF review and signing
 
 The qualification editor combines the existing isolated renderer with bounded annotation and form writes in the existing structural worker. [Editing architecture](PDF_ANNOTATION_ARCHITECTURE.md)
+
+## OCR qualification profile
+
+The optional pinned OCR engine runs in a non-exported process, outside the isolated PDF parsing workload. [OCR architecture](OCR_ARCHITECTURE.md)

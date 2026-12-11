@@ -53,3 +53,7 @@ Office inspection rejects unsupported active inputs and constrains archive and X
 ## Editing and signatures
 
 Signed and encrypted documents are protected against Stage 7 writes. The app's digital signature screen reports declarations without assigning trust. Visual signatures remain local. [Digital signature inspection](PDF_DIGITAL_SIGNATURES.md)
+
+## OCR trust boundaries
+
+Model data comes from the pinned catalogue. Compressed user images go through Android's decoder before OCR, and the engine receives a bounded bitmap. [OCR safety](OCR_PRIVACY_AND_SECURITY.md)

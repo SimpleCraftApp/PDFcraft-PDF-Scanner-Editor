@@ -16,7 +16,7 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR }
 
 internal data class PdfTool(
     val id: String,
@@ -39,6 +39,9 @@ internal object ToolRegistry {
     private fun review(id: String, label: String, category: ToolCategory = ToolCategory.REVIEW) =
         PdfTool(id, label, category, if (editing(id) == null) ToolCapability.PLANNED else ToolCapability.REVIEW,
             requiresQualification = true)
+
+    private fun ocr(id: String, label: String) = PdfTool(id, label, ToolCategory.PROFESSIONAL,
+        if (BuildConfig.OCR_TOOLS) ToolCapability.OCR else ToolCapability.PLANNED, requiresQualification = true)
 
     fun conversion(id: String): ConversionRoute? = if (!BuildConfig.STRUCTURAL_TOOLS) null else when (id) {
         "image-to-pdf" -> ConversionRoute.IMAGES
@@ -104,8 +107,8 @@ internal object ToolRegistry {
         PdfTool("redact", "Permanent redaction", ToolCategory.SECURITY),
         PdfTool("sanitise", "Document sanitisation", ToolCategory.SECURITY),
         PdfTool("vault", "Private vault", ToolCategory.SECURITY),
-        PdfTool("ocr", "OCR", ToolCategory.PROFESSIONAL),
-        PdfTool("searchable", "Searchable PDFs", ToolCategory.PROFESSIONAL),
+        ocr("ocr", "Recognise text offline"),
+        ocr("searchable", "Create a searchable PDF"),
         PdfTool("repair", "PDF repair", ToolCategory.PROFESSIONAL),
         PdfTool("pdfa", "PDF/A", ToolCategory.PROFESSIONAL),
         review("digital-signatures", "Inspect PDF signatures", ToolCategory.PROFESSIONAL),

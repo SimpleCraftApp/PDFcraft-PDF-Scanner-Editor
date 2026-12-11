@@ -29,7 +29,7 @@ class ManifestSmokeTest {
             .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
         val services = doc.getElementsByTagName("service")
         val ns = "http://schemas.android.com/apk/res/android"
-        assertEquals(2, services.length)
+        assertEquals(3, services.length)
         val workers = (0 until services.length).map { services.item(it).attributes }
             .associateBy { it.getNamedItemNS(ns, "name").nodeValue }
         val expected = mapOf(".reader.PdfRenderService" to ":pdf_render", ".structural.StructuralService" to ":structural")
@@ -40,5 +40,9 @@ class ManifestSmokeTest {
             assertEquals(process, service.getNamedItemNS(ns, "process").nodeValue)
         }
         assertEquals("${'$'}{structuralTools}", workers.getValue(".structural.StructuralService").getNamedItemNS(ns, "enabled").nodeValue)
+        val ocr = workers.getValue(".ocr.OcrService")
+        assertEquals("false", ocr.getNamedItemNS(ns, "exported").nodeValue)
+        assertEquals(":ocr", ocr.getNamedItemNS(ns, "process").nodeValue)
+        assertEquals("${'$'}{ocrTools}", ocr.getNamedItemNS(ns, "enabled").nodeValue)
     }
 }

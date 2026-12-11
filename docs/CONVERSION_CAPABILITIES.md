@@ -16,3 +16,7 @@ Conversion blocks encrypted PDFs, including accessible encrypted files detected 
 ## Stage 6C
 
 See [Office conversion capabilities](OFFICE_CONVERSION_CAPABILITIES.md) for the qualified Word, spreadsheet, presentation, and CSV routes.
+
+## Stage 8 OCR qualification
+
+The OCR workspace supports TXT, Markdown, HTML, editable DOCX, aligned table CSV/XLSX and guarded searchable PDF. [OCR qualification](OCR_QUALIFICATION.md)

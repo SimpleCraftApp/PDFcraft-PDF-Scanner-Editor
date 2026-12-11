@@ -53,3 +53,7 @@ Office routes use platform ZIP, XML and graphics APIs and existing PDF component
 ## Stage 7 dependencies
 
 Stage 7 adds zero APK dependencies. It uses the existing QPDF runtime and Android renderer. The separate host lab uses pypdf and OpenSSL for independent verification, with Poppler for rendering. [Digital signature qualification](DIGITAL_SIGNATURE_QUALIFICATION.md)
+
+## OCR qualification inputs
+
+Only the OCR qualification build adds Tesseract4Android 4.9.0 Standard and one bundled tessdata_fast model. The wrapper, runtime and model use Apache 2.0. JPEG, PNG and Leptonica retain their own notices. [Engine evaluation](OCR_ENGINE_EVALUATION.md)

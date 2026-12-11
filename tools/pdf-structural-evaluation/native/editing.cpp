@@ -1,5 +1,6 @@
 #include "editing.h"
 #include "structural.h"
+#include "page_coordinates.h"
 
 #include <qpdf/QPDF.hh>
 #include <qpdf/QPDFAcroFormDocumentHelper.hh>
@@ -30,40 +31,6 @@ Obj nums(std::initializer_list<double> values)
     for (auto value : values) objects.push_back(Obj::newReal(value, 4));
     return Obj::newArray(objects);
 }
-
-struct CoordinateMap {
-    double x, y, w, h;
-    int rotation;
-    explicit CoordinateMap(QPDFPageObjectHelper& page)
-    {
-        auto media = page.getMediaBox().getArrayAsRectangle();
-        auto crop = page.getCropBox().getArrayAsRectangle();
-        x = std::max(crop.llx, media.llx);
-        y = std::max(crop.lly, media.lly);
-        w = std::min(crop.urx, media.urx) - x;
-        h = std::min(crop.ury, media.ury) - y;
-        if (!std::isfinite(x) || !std::isfinite(y) || std::abs(x) > 100000 || std::abs(y) > 100000 ||
-            !(w >= 12 && w <= 20000 && h >= 12 && h <= 20000)) throw Code::preservation;
-        auto unit = page.getAttribute("/UserUnit", false);
-        if (!unit.isNull() && (!unit.isNumber() || unit.getNumericValue() != 1)) throw Code::preservation;
-        auto angle = page.getAttribute("/Rotate", false);
-        if (!angle.isNull() && !angle.isInteger()) throw Code::preservation;
-        rotation = angle.isNull() ? 0 : static_cast<int>((angle.getIntValue() % 360 + 360) % 360);
-        if (rotation % 90) throw Code::preservation;
-    }
-
-    Point point(double u, double v) const
-    {
-        u /= grid;
-        v /= grid;
-        switch (rotation) {
-        case 90: return {x + w * v, y + h * u};
-        case 180: return {x + w * (1 - u), y + h * v};
-        case 270: return {x + w * (1 - v), y + h * (1 - u)};
-        default: return {x + w * u, y + h * (1 - v)};
-        }
-    }
-};
 
 struct Command {
     int kind, page, color, width, index;

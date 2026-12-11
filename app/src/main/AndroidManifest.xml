@@ -55,6 +55,11 @@
             android:exported="false"
             android:isolatedProcess="true"
             android:process=":pdf_render" />
+        <service
+            android:name=".ocr.OcrService"
+            android:enabled="${ocrTools}"
+            android:exported="false"
+            android:process=":ocr" />
         <provider
             android:name=".documents.PrivateDocumentsProvider"
             android:authorities="${applicationId}.documents"

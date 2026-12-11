@@ -169,3 +169,7 @@ Run the `office` Android instrumentation suite and use the Windows Office verifi
 ## Stage 7 checks
 
 Use the editing instrumentation suite for annotation and form persistence and erroneous signature fields. Independent fixtures and validation commands live under tools/pdf-structural-evaluation. [Benchmarks](ANNOTATION_FORM_SIGNATURE_BENCHMARKS.md)
+
+## Offline OCR tests
+
+Run the ocr instrumentation suite against the consolidated build. Use the independent verifier to read the Unicode layer and compare visible page pixels. [OCR benchmarks](OCR_BENCHMARKS.md)

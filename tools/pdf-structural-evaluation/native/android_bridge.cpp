@@ -48,18 +48,19 @@ Java_com_simplecraft_pdfcraft_structural_NativeBridge_nativeRun(
     JNIEnv* env, jclass, jint mode, jintArray descriptors, jint output, jintArray mapping, jint angle, jbyteArray password)
 {
     try {
-        if (mode < 0 || mode > 7 || !descriptors || !mapping || !password)
+        if (mode < 0 || mode > 8 || !descriptors || !mapping || !password)
             return wire(env, {Code::invalid_request});
         int count = env->GetArrayLength(descriptors);
         int length = env->GetArrayLength(mapping);
         int secret_size = env->GetArrayLength(password);
-        int stride = mode == 7 ? 1 : mode == 3 ? structural::assembly_stride : 2;
+        int stride = mode >= 7 ? 1 : mode == 3 ? structural::assembly_stride : 2;
         if (count < 1 || count > 16 || length < 0 ||
-            length > (mode == 7 ? structural::max_edit_wire : stride * structural::max_selections) ||
+            length > (mode == 8 ? structural::max_ocr_wire : mode == 7 ? structural::max_edit_wire : stride * structural::max_selections) ||
             length % stride != 0 || (mode == 4 && (length != 4 || count != 1)) ||
             (mode == 5 && (length != 0 || count != 1)) || secret_size < 0 || secret_size > structural::max_password ||
             (mode == 6 && (length < 4 || length > 514 || count != 1 || secret_size != 0)) ||
             (mode == 7 && (length < 8 || length > structural::max_edit_wire || count != 1 || secret_size != 0)) ||
+            (mode == 8 && (length < 10 || count != 1 || secret_size != 0)) ||
             (mode == 0 || mode == 5 ? output != -1 : output < 0))
             return wire(env, {Code::invalid_request});
 

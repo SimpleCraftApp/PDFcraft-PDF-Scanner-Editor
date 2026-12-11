@@ -40,10 +40,11 @@ internal fun ReaderPage(
     onCompress: (() -> Unit)? = null,
     onConvert: ((Int) -> Unit)? = null,
     onEdit: ((Int) -> Unit)? = null,
+    onOcr: ((Int) -> Unit)? = null,
 ) {
     val export = rememberTextExport(session)
     if (state is ReaderState.Ready) {
-        PremiumReader(state, session, onClose, onDetails, onShare, onChoose, export, onRotate, onOrganise, onCompress, onConvert, onEdit)
+        PremiumReader(state, session, onClose, onDetails, onShare, onChoose, export, onRotate, onOrganise, onCompress, onConvert, onEdit, onOcr)
         return
     }
     Column(Modifier.fillMaxSize()) {
