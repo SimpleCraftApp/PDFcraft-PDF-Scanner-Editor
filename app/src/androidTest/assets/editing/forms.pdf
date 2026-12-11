@@ -1,0 +1,73 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [8 0 R 10 0 R] /DR << /Font << /Helv 7 0 R >> >> /DA (/Helv 11 Tf 0 g) >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 600] /CropBox [20 25 380 550] /Rotate 90 /Resources << /Font << /Helv 7 0 R >> >> /Contents 5 0 R /Annots [8 0 R 10 0 R] >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 600] /Resources << /Font << /Helv 7 0 R >> >> /Contents 6 0 R >>
+endobj
+5 0 obj
+<< /Length 54  >>
+stream
+BT /Helv 18 Tf 60 450 Td (Original rotated page) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Length 54  >>
+stream
+BT /Helv 18 Tf 60 450 Td (Unchanged second page) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (Name) /V (Before) /Rect [40 60 190 86] /P 3 0 R /F 4 /AP << /N 9 0 R >> >>
+endobj
+9 0 obj
+<< /Length 52 /Type /XObject /Subtype /Form /BBox [0 0 150 26] /Resources << /Font << /Helv 7 0 R >> >> >>
+stream
+/Tx BMC q BT /Helv 11 Tf 3 6 Td (Before) Tj ET Q EMC
+endstream
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Btn /T (Accepted) /V /Off /AS /Off /Rect [225 60 250 85] /P 3 0 R /F 4 /AP << /N << /Off 11 0 R /Yes 12 0 R >> >> >>
+endobj
+11 0 obj
+<< /Length 14 /Type /XObject /Subtype /Form /BBox [0 0 25 25] >>
+stream
+0 0 25 25 re S
+endstream
+endobj
+12 0 obj
+<< /Length 37 /Type /XObject /Subtype /Form /BBox [0 0 25 25] >>
+stream
+0 0 25 25 re S 3 10 m 9 3 l 22 22 l S
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000159 00000 n 
+0000000222 00000 n 
+0000000409 00000 n 
+0000000537 00000 n 
+0000000642 00000 n 
+0000000747 00000 n 
+0000000844 00000 n 
+0000000979 00000 n 
+0000001171 00000 n 
+0000001342 00000 n 
+0000001455 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+1591
+%%EOF

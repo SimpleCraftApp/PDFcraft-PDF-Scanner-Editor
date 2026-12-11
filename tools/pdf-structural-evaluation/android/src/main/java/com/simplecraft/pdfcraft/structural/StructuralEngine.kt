@@ -22,6 +22,8 @@ internal interface StructuralEngine : AutoCloseable {
     suspend fun sample(source: ParcelFileDescriptor, pages: IntArray): IntArray
     suspend fun compressionInfo(source: ParcelFileDescriptor, seconds: Int): StructuralReport = fail(StructuralError.VALIDATION_UNAVAILABLE)
     suspend fun rasterSignature(source: ParcelFileDescriptor, pages: IntArray): ByteArray = fail(StructuralError.VALIDATION_UNAVAILABLE)
+    suspend fun editingInfo(source: ParcelFileDescriptor, page: Int, seconds: Int): List<EditField> =
+        fail(StructuralError.VALIDATION_UNAVAILABLE)
 }
 
 internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
@@ -74,6 +76,9 @@ internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
     override suspend fun rasterSignature(source: ParcelFileDescriptor, pages: IntArray): ByteArray = call(35) {
         it.rasterSignature(source, pages)
     }.takeIf { it.size == 32 } ?: fail(StructuralError.VALIDATION_UNAVAILABLE)
+
+    override suspend fun editingInfo(source: ParcelFileDescriptor, page: Int, seconds: Int): List<EditField> =
+        readEditFields(call(seconds) { it.editingInfo(source, page, seconds) })
 
     private suspend fun <T : Any> call(seconds: Int, operation: (IStructuralWorker) -> T): T {
         if (!bound) fail(StructuralError.WORKER)

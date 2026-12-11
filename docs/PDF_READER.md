@@ -31,3 +31,7 @@ Toolbar buttons have labels and 48 dp targets. The page number is reachable as a
 The local build validates compilation and host tests only. No Android device or emulator was available. Gesture interaction, mixed geometry, tile seams, renderer recovery, TalkBack, right-to-left layout, orientation, memory, and frame pacing across refresh rates remain device qualification gates. Use the [device procedure](TESTING.md#stage-3b2-reader-qualification) and [benchmark harness](PDF_ENGINE_BENCHMARKS.md#stage-3b2-viewport-workloads).
 
 Stage 3B.3 adds an on-demand search toolbar and PDF-space overlays that follow the tiled viewport. The page and overflow panels expose bookmarks and capability-gated text actions. Android runtime testing still needs to verify viewport tuning, text alignment, gesture handoff and accessibility. [Text interaction](PDF_TEXT_INTERACTION.md)
+
+## Editing the current page
+
+The reader menu opens the qualification editor at the current page while preserving the source PDF. [PDF annotations](PDF_ANNOTATIONS.md)

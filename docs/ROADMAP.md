@@ -42,3 +42,7 @@ Stage 6C can reuse the capability registry, typed requests, source staging and v
 ## Stage 6C follow-up
 
 Stage 7 can reuse isolated coordinate transport and verified output, subject to operation-specific annotation and signature rules. Stage 8 can supply OCR provenance to the existing table review. Stage 9 should qualify writable PDF objects separately, and Stage 12 can reuse typed jobs with durable permission and recovery policies. [Office capability matrix](OFFICE_CONVERSION_CAPABILITIES.md)
+
+## Stage 7 handoff
+
+Reuse display-to-page coordinate transforms and the preserved-content save transaction for Stage 8. Independently qualify searchable text overlays and any mapping from OCR tokens to standard page-space markup. [Stage 7 coordinate system](PDF_COORDINATE_SYSTEM.md)

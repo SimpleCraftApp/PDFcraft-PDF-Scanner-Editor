@@ -5,6 +5,7 @@ import com.simplecraft.pdfcraft.R
 import com.simplecraft.pdfcraft.BuildConfig
 import com.simplecraft.pdfcraft.structural.Manipulation
 import com.simplecraft.pdfcraft.conversion.ConversionRoute
+import com.simplecraft.pdfcraft.structural.EditEntry
 
 internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: Int) {
     CREATE("Create and scan", R.drawable.ic_shell_add),
@@ -15,7 +16,7 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW }
 
 internal data class PdfTool(
     val id: String,
@@ -27,6 +28,18 @@ internal data class PdfTool(
 )
 
 internal object ToolRegistry {
+    fun editing(id: String): EditEntry? = if (!BuildConfig.STRUCTURAL_TOOLS) null else when (id) {
+        "annotate", "highlight" -> EditEntry.ANNOTATE
+        "fill" -> EditEntry.FORMS
+        "sign" -> EditEntry.SIGN
+        "digital-signatures" -> EditEntry.INSPECT
+        else -> null
+    }
+
+    private fun review(id: String, label: String, category: ToolCategory = ToolCategory.REVIEW) =
+        PdfTool(id, label, category, if (editing(id) == null) ToolCapability.PLANNED else ToolCapability.REVIEW,
+            requiresQualification = true)
+
     fun conversion(id: String): ConversionRoute? = if (!BuildConfig.STRUCTURAL_TOOLS) null else when (id) {
         "image-to-pdf" -> ConversionRoute.IMAGES
         "pdf-to-images" -> ConversionRoute.PDF_PNG
@@ -81,10 +94,10 @@ internal object ToolRegistry {
         convert("pdf-to-office", "Convert PDF to Office", ToolCategory.CONVERT),
         convert("extract-text", "Export PDF text", ToolCategory.CONVERT),
         convert("extract-images", "Extract embedded images", ToolCategory.CONVERT),
-        PdfTool("annotate", "Annotate PDF", ToolCategory.REVIEW),
-        PdfTool("highlight", "Highlight text", ToolCategory.REVIEW),
-        PdfTool("fill", "Fill forms", ToolCategory.REVIEW),
-        PdfTool("sign", "Sign PDF", ToolCategory.REVIEW),
+        review("annotate", "Annotate PDF"),
+        review("highlight", "Highlight an area"),
+        review("fill", "Fill forms"),
+        review("sign", "Signature Studio"),
         PdfTool("compare", "Compare documents", ToolCategory.REVIEW),
         PdfTool("protect", "Password protection", ToolCategory.SECURITY),
         PdfTool("remove-password", "Remove authorised passwords", ToolCategory.SECURITY),
@@ -95,7 +108,7 @@ internal object ToolRegistry {
         PdfTool("searchable", "Searchable PDFs", ToolCategory.PROFESSIONAL),
         PdfTool("repair", "PDF repair", ToolCategory.PROFESSIONAL),
         PdfTool("pdfa", "PDF/A", ToolCategory.PROFESSIONAL),
-        PdfTool("digital-signatures", "Digital signatures", ToolCategory.PROFESSIONAL),
+        review("digital-signatures", "Inspect PDF signatures", ToolCategory.PROFESSIONAL),
         PdfTool("batch", "Batch processing", ToolCategory.PROFESSIONAL),
         PdfTool("automate", "Automated workflows", ToolCategory.PROFESSIONAL),
     )

@@ -64,6 +64,13 @@ class StructuralService : Service() {
 
         override fun cancel() = stopProcess()
 
+        override fun editingInfo(source: ParcelFileDescriptor?, page: Int, deadlineSeconds: Int): ByteArray {
+            return source?.use { fd ->
+                if (page !in -1 until MAX_PAGES || deadlineSeconds !in 30..286 || !isReadOnly(fd)) byteArrayOf()
+                else guarded(deadlineSeconds, byteArrayOf(), byteArrayOf()) { NativeBridge.editingInfo(fd.fd, page) }
+            } ?: byteArrayOf()
+        }
+
         override fun rasterSignature(source: ParcelFileDescriptor?, samples: IntArray?): ByteArray {
             if (source == null) return byteArrayOf()
             return source.use { fd ->
@@ -123,7 +130,7 @@ class StructuralService : Service() {
 
     private fun wire(error: StructuralError) = IntArray(6).also { it[0] = error.ordinal }
 
-    private fun guarded(seconds: Int, busy: IntArray, failure: IntArray, call: () -> IntArray): IntArray {
+    private fun <T> guarded(seconds: Int, busy: T, failure: T, call: () -> T): T {
         if (!active.compareAndSet(false, true)) return busy
         val finished = AtomicBoolean()
         val deadline = watchdog.schedule({ if (finished.compareAndSet(false, true)) stopProcess() }, seconds.toLong(), TimeUnit.SECONDS)

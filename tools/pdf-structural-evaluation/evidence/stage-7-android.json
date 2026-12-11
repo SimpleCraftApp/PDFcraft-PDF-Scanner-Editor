@@ -1,0 +1,374 @@
+{
+  "baseline": {
+    "git": "81948086b6f6ea4799d9876977d190cfd2e090bc",
+    "stage6cPR": 17,
+    "testsPerProfile": 75,
+    "signedArm64Bytes": 5406642,
+    "signedUniversalBytes": 8614154,
+    "defaultReleaseBytes": 2990132
+  },
+  "builds": {
+    "default": {
+      "tests": 78,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "lint": [
+        {
+          "id": "ObsoleteSdkInt",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        }
+      ]
+    },
+    "qualification": {
+      "tests": 78,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "lint": [
+        {
+          "id": "ObsoleteSdkInt",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        },
+        {
+          "id": "MonochromeLauncherIcon",
+          "severity": "Warning"
+        }
+      ]
+    }
+  },
+  "devices": [
+    {
+      "api": 29,
+      "pageSize": 4096,
+      "suites": {
+        "editing": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Editing checks passed. Verified 12 annotation appearances, two form edits, preserved source and signed-document protection. End-to-end 206ms, native write 0ms, reopen 0ms.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "office": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Office conversion checks passed. word.pdf=184240B/272ms sheet.pdf=184512B/212ms deck.pdf=183914B/216ms csv.pdf=184497B/192ms csv.xlsx=1740B/18ms sheet.csv=87B/15ms visual.pptx=12469B/380ms | Wrong-format and cancellation checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "conversion": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Conversion checks passed. IMAGES=1530B/360ms IMAGES=3496B/488ms IMAGES=184482B/242ms PDF_JPEG=2268B/399ms PDF_PNG=1280B/366ms PDF_WEBP=1196B/374ms EMBEDDED=9422B/363ms EMBEDDED_PNG=46039B/366ms EMBEDDED_WEBP=40024B/352ms TXT=184114B/229ms MARKDOWN=368663B/204ms HTML=184000B/201ms",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "compression": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Compression checks passed. source=2330838B lossless=1719429B/1attempts/312ms target-miss=5198B/4attempts/367ms target-hit=559228B/1attempts/256ms after-cancel=7739B/1attempts/238ms",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "reader": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Reader checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "documents": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Document access and management checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "structural": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Structural manipulation checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "organiser": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Page organiser checks passed. Composite mapping, crop, fit resize, image pixels, blank page, source identity, cancellation and retry verified.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "scanner": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Scanner checks passed. {\"previewMs\":25,\"threePageVerifiedSaveMs\":299,\"verifiedPdfBytes\":47091,\"fixtureJpegPassthrough\":false}",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "scanner-corpus": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "PDFCRAFT_SCANNER_CORPUS {\"cases\":[{\"file\":\"printed.jpg\",\"detected\":true,\"elapsedMicros\":14431,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"colour.jpg\",\"detected\":true,\"elapsedMicros\":659,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"receipt.jpg\",\"detected\":true,\"elapsedMicros\":721,\"meanNormalisedCornerDistance\":0.005972362938337028,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"card.jpg\",\"detected\":true,\"elapsedMicros\":642,\"meanNormalisedCornerDistance\":0.004715915420092642,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"handwriting.jpg\",\"detected\":true,\"elapsedMicros\":1701,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"diagram.jpg\",\"detected\":true,\"elapsedMicros\":662,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"photo.jpg\",\"detected\":false,\"elapsedMicros\":7,\"requestedPhotoMode\":true,\"wholeDocument\":true},{\"file\":\"book.jpg\",\"detected\":true,\"elapsedMicros\":621,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"whiteboard.jpg\",\"detected\":true,\"elapsedMicros\":575,\"meanNormalisedCornerDistance\":0.007312434958294034,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"rotated.jpg\",\"detected\":true,\"elapsedMicros\":558,\"meanNormalisedCornerDistance\":0.0059165541315451264,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"perspective.jpg\",\"detected\":true,\"elapsedMicros\":545,\"meanNormalisedCornerDistance\":0.005669797537848353,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"illumination.jpg\",\"detected\":true,\"elapsedMicros\":550,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"low-contrast.jpg\",\"detected\":true,\"elapsedMicros\":551,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"shadow.jpg\",\"detected\":true,\"elapsedMicros\":570,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"glare.jpg\",\"detected\":true,\"elapsedMicros\":571,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"partial.jpg\",\"detected\":true,\"elapsedMicros\":526,\"meanNormalisedCornerDistance\":0.033569632563740015,\"requestedPhotoMode\":false,\"wholeDocument\":false},{\"file\":\"multilingual.jpg\",\"detected\":true,\"elapsedMicros\":563,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true}],\"eligibleJpegFixtures\":17,\"sourceJpegBytesPreserved\":true}",
+          "INSTRUMENTATION_CODE: -1"
+        ]
+      },
+      "independent": {
+        "pages": 2,
+        "annotationAppearances": 12,
+        "fields": 2,
+        "changedPixelsBounds": [
+          49,
+          27,
+          569,
+          304
+        ],
+        "secondPagePixelIdentical": true
+      },
+      "signedLaunch": [
+        "Starting: Intent { cmp=com.simplecraft.pdfcraft/.MainActivity }",
+        "Status: ok",
+        "LaunchState: COLD",
+        "Activity: com.simplecraft.pdfcraft/.MainActivity",
+        "TotalTime: 663",
+        "WaitTime: 671",
+        "Complete"
+      ]
+    },
+    {
+      "api": 35,
+      "pageSize": 16384,
+      "suites": {
+        "editing": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Editing checks passed. Verified 12 annotation appearances, two form edits, preserved source and signed-document protection. End-to-end 208ms, native write 0ms, reopen 0ms.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "office": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Office conversion checks passed. word.pdf=19013B/348ms sheet.pdf=19594B/188ms deck.pdf=6805B/183ms csv.pdf=22095B/174ms csv.xlsx=1740B/26ms sheet.csv=87B/26ms visual.pptx=12448B/383ms editable.docx=1122B/381ms table.xlsx=1758B/345ms table.csv=93B/356ms | Wrong-format and cancellation checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "conversion": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Conversion checks passed. IMAGES=1530B/341ms IMAGES=3336B/345ms IMAGES=9624B/182ms PDF_JPEG=2108B/370ms PDF_PNG=1280B/368ms PDF_WEBP=1036B/323ms EMBEDDED=9422B/279ms EMBEDDED_PNG=46039B/300ms EMBEDDED_WEBP=39944B/321ms TXT=13337B/263ms MARKDOWN=17160B/176ms HTML=8627B/177ms PDF_TXT=51B/375ms PDF_MD=52B/340ms PDF_HTML=275B/375ms",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "compression": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Compression checks passed. source=2330838B lossless=1719429B/1attempts/296ms target-miss=5198B/4attempts/427ms target-hit=559228B/1attempts/360ms after-cancel=7739B/1attempts/220ms",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "reader": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Reader checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "documents": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Document access and management checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "structural": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Structural manipulation checks passed.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "organiser": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Page organiser checks passed. Composite mapping, crop, fit resize, image pixels, blank page, source identity, cancellation and retry verified.",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "scanner": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "Scanner checks passed. {\"previewMs\":49,\"threePageVerifiedSaveMs\":428,\"verifiedPdfBytes\":47061,\"fixtureJpegPassthrough\":false}",
+          "INSTRUMENTATION_CODE: -1"
+        ],
+        "scanner-corpus": [
+          "INSTRUMENTATION_RESULT: stream=",
+          "PDFCRAFT_SCANNER_CORPUS {\"cases\":[{\"file\":\"printed.jpg\",\"detected\":true,\"elapsedMicros\":32642,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"colour.jpg\",\"detected\":true,\"elapsedMicros\":1957,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"receipt.jpg\",\"detected\":true,\"elapsedMicros\":646,\"meanNormalisedCornerDistance\":0.005972362938337028,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"card.jpg\",\"detected\":true,\"elapsedMicros\":668,\"meanNormalisedCornerDistance\":0.004715915420092642,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"handwriting.jpg\",\"detected\":true,\"elapsedMicros\":625,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"diagram.jpg\",\"detected\":true,\"elapsedMicros\":613,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"photo.jpg\",\"detected\":false,\"elapsedMicros\":13,\"requestedPhotoMode\":true,\"wholeDocument\":true},{\"file\":\"book.jpg\",\"detected\":true,\"elapsedMicros\":759,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"whiteboard.jpg\",\"detected\":true,\"elapsedMicros\":618,\"meanNormalisedCornerDistance\":0.007312434958294034,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"rotated.jpg\",\"detected\":true,\"elapsedMicros\":802,\"meanNormalisedCornerDistance\":0.0059165541315451264,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"perspective.jpg\",\"detected\":true,\"elapsedMicros\":622,\"meanNormalisedCornerDistance\":0.005669797537848353,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"illumination.jpg\",\"detected\":true,\"elapsedMicros\":667,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"low-contrast.jpg\",\"detected\":true,\"elapsedMicros\":651,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"shadow.jpg\",\"detected\":true,\"elapsedMicros\":689,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"glare.jpg\",\"detected\":true,\"elapsedMicros\":616,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true},{\"file\":\"partial.jpg\",\"detected\":true,\"elapsedMicros\":591,\"meanNormalisedCornerDistance\":0.033569632563740015,\"requestedPhotoMode\":false,\"wholeDocument\":false},{\"file\":\"multilingual.jpg\",\"detected\":true,\"elapsedMicros\":640,\"meanNormalisedCornerDistance\":0.007088864222168922,\"requestedPhotoMode\":false,\"wholeDocument\":true}],\"eligibleJpegFixtures\":17,\"sourceJpegBytesPreserved\":true}",
+          "INSTRUMENTATION_CODE: -1"
+        ]
+      },
+      "independent": {
+        "pages": 2,
+        "annotationAppearances": 12,
+        "fields": 2,
+        "changedPixelsBounds": [
+          49,
+          27,
+          569,
+          304
+        ],
+        "secondPagePixelIdentical": true
+      },
+      "signedLaunch": [
+        "Starting: Intent { cmp=com.simplecraft.pdfcraft/.MainActivity }",
+        "Status: ok",
+        "LaunchState: COLD",
+        "Activity: com.simplecraft.pdfcraft/.MainActivity",
+        "TotalTime: 573",
+        "WaitTime: 575",
+        "Complete"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "apk": "pdfcraft-stage7-arm64-signed.apk",
+      "sha256": "7CCC94DAD0EBF0C17C87276F218CC61649D65FBA4F138F24491B4A4C9ACABE58",
+      "alignment": "16 KiB confirmed",
+      "certificate": "Signer #1 certificate SHA-256 digest: 08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+      "bytes": 5599154,
+      "nativeLibraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1929808
+        }
+      ]
+    },
+    {
+      "apk": "pdfcraft-stage7-universal-signed.apk",
+      "sha256": "3559DD619DA72449ED62452841B4C13E6B57714F3488A84A7FD7334CD1ED759B",
+      "alignment": "16 KiB confirmed",
+      "certificate": "Signer #1 certificate SHA-256 digest: 08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+      "bytes": 9040138,
+      "nativeLibraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1929808
+        },
+        {
+          "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "bytes": 7252
+        },
+        {
+          "name": "lib/armeabi-v7a/libpdfcraft_structural.so",
+          "bytes": 1293440
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760
+        },
+        {
+          "name": "lib/x86_64/libpdfcraft_structural.so",
+          "bytes": 2110056
+        }
+      ]
+    }
+  ],
+  "permissions": {
+    "qualification": [
+      "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='android.permission.CAMERA'",
+      "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ],
+    "default": [
+      "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='android.permission.CAMERA'",
+      "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ]
+  },
+  "artifacts": [
+    {
+      "file": "pdfcraft-stage7-arm64-signed.apk",
+      "bytes": 5599154,
+      "sha256": "7ccc94dad0ebf0c17c87276f218cc61649d65fba4f138f24491b4a4c9acabe58"
+    },
+    {
+      "file": "pdfcraft-stage7-arm64-unsigned.apk",
+      "bytes": 5583255,
+      "sha256": "c18f46f95ae8c82b60e0872d33432f7d6bab1c860aecb69d4b9328a91e618c64"
+    },
+    {
+      "file": "pdfcraft-stage7-default-debug.apk",
+      "bytes": 27851577,
+      "sha256": "3b98c01ba4f7c420ca6a9b916184e035c83522ca607a22d326d83ee5fb797ffc"
+    },
+    {
+      "file": "pdfcraft-stage7-default-instrumentation.apk",
+      "bytes": 493330,
+      "sha256": "46ed255962acd128a1bf64d92e2e0ee59de67434a406429acb1aee2682820846"
+    },
+    {
+      "file": "pdfcraft-stage7-default-release.apk",
+      "bytes": 3104820,
+      "sha256": "366eb2b3d571f6962d07bc280a11e83022cb853cd1ddc58f09c7d0e33bd52f4d"
+    },
+    {
+      "file": "pdfcraft-stage7-qualification-debug.apk",
+      "bytes": 33410480,
+      "sha256": "4762bb9d364db3bb7080895a620f9b8669bb9f4a582cca01d662a3ed0622f799"
+    },
+    {
+      "file": "pdfcraft-stage7-qualification-instrumentation.apk",
+      "bytes": 496702,
+      "sha256": "f3701321f3671bd56011ea816b5d9934a4b5d401528113d5b7dccae4db24e070"
+    },
+    {
+      "file": "pdfcraft-stage7-qualification-release.apk",
+      "bytes": 9024263,
+      "sha256": "06ba77225dbf63a1b581f79a9a5cdd6ae0ca71a91081bb3d4e641e8cc702a865"
+    },
+    {
+      "file": "pdfcraft-stage7-qualification.aab",
+      "bytes": 9793532,
+      "sha256": "38ccd43a668e2d36f3d81af41bfd2c28c5d8fce4d81a6f562c6705ba61a67899"
+    },
+    {
+      "file": "pdfcraft-stage7-universal-signed.apk",
+      "bytes": 9040138,
+      "sha256": "3559dd619da72449ed62452841b4c13e6b57714f3488a84a7fd7334cd1ed759b"
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "forms.pdf",
+      "bytes": 1917,
+      "sha256": "a9ec76495b3aef22104925444320081591c8d255a7c27d109a9fd391210c1c31"
+    },
+    {
+      "file": "protected.pdf",
+      "bytes": 2292,
+      "sha256": "c62d06f87f9c571be123a1162fded14cda944170c7d105fffa44658fa25a01b0"
+    }
+  ],
+  "hostSignatureLab": {
+    "algorithm": "RSA-2048 with SHA-256, detached CMS",
+    "coveredOriginalBytes": 2303,
+    "signedFileBytes": 18689,
+    "trustedSyntheticAnchorAccepted": true,
+    "untrustedCertificateRejected": true,
+    "coveredByteChangeRejected": true,
+    "signedRevisionStillVerifiesWithTrailingRevision": true,
+    "trailingRevisionBytes": 174,
+    "verifier": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)"
+  },
+  "hostIndependent": {
+    "pages": 2,
+    "annotationAppearances": 12,
+    "fields": 2,
+    "changedPixelsBounds": [
+      49,
+      27,
+      569,
+      304
+    ],
+    "secondPagePixelIdentical": true
+  },
+  "hostNative": {
+    "openMs": 7,
+    "writeMs": 1,
+    "reopenMs": 2,
+    "peakWorkingSetBytes": 7405568
+  },
+  "releaseGates": [
+    "Physical ARM, Android peak PSS, thermal profile, TalkBack and real folder providers",
+    "Selective flattening, existing annotation editing, XFDF, complex AcroForms and visual signature library",
+    "Cryptographic verification and certificate signing in the Android app"
+  ],
+  "signedUi": [
+    "Signed API 35 UI opened the document from the reader, drew a highlight on the rotated page, and exported a verified copy through the Android folder picker.",
+    "Independent readback confirmed the Highlight and AP, the source hash, and both original page streams."
+  ]
+}
