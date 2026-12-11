@@ -1,0 +1,7 @@
+# Text document conversion
+
+PDF-to-TXT, Markdown and HTML use text already present in the PDF. These routes require the reader's enhanced Android text API and reject incomplete renderer results. UTF-8 output follows renderer reading order. It can mark page transitions. Markdown escapes source metacharacters. HTML escapes all text and places pages in inert sections with a restrictive content security policy. Visual layout, reading-order reconstruction, arbitrary tables, PDF links and OCR are outside these export routes.
+
+Text input accepts strict UTF-8, optionally BOM-marked, and BOM-marked UTF-16. Android StaticLayout handles shaping, wrapping and pagination, and the Android PDF canvas writes text with a system font. Font, spacing, size, alignment, margins, background and page numbers are configurable. Searchable output has been checked with Latin text. Glyph coverage, extraction of all scripts and fonts, and bidirectional and complex shaping fidelity require broader qualification.
+
+The Markdown subset supports headings, lines and paragraphs, simple lists, bold and italics, blockquotes, fenced blocks, and plain link labels. The HTML subset retains basic static text and builds styled PDF text without a browser. Active content, remote resources, markup attributes, external links and embedded images are discarded. CSS layout, richly formatted tables, full Markdown compatibility and web page rendering remain unavailable.

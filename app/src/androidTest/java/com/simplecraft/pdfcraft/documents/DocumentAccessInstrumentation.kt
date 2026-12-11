@@ -49,6 +49,10 @@ class DocumentAccessInstrumentation : Instrumentation() {
                     val evidence = runBlocking { com.simplecraft.pdfcraft.structural.verifyCompression(targetContext) }
                     results.putString("stream", "\nCompression checks passed. $evidence\n")
                 }
+                "conversion" -> {
+                    val evidence = runBlocking { com.simplecraft.pdfcraft.conversion.verifyConversion(targetContext, context) }
+                    results.putString("stream", "\nConversion checks passed. $evidence\n")
+                }
                 "reader-benchmark" -> {
                     val evidence = runBlocking { ReaderDeviceChecks(targetContext).benchmark(arguments) }
                     results.putString("stream", "\nPDFCRAFT_LAB_JSON $evidence\n")

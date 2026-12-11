@@ -144,3 +144,7 @@ The scanner adds managed camera, processing and session code and reuses the nati
 ## Stage 6A compression budgets
 
 The qualification path bounds image memory, retry count, concurrent staged copies, and sequential batch size. The host evidence reports per-workload time and native peak working set. [Compression benchmarks](COMPRESSION_BENCHMARKS.md)
+
+## Stage 6B conversion budgets
+
+PDF raster encoding limits the maximum live full-image buffer by pixel count and device memory class. Worker rendering stays tiled. The conversion suite records end-to-end emulator timings by route. [Conversion benchmarks](CONVERSION_BENCHMARKS.md)

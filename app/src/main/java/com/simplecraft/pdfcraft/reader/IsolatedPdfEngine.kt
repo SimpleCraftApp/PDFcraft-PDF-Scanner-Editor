@@ -89,13 +89,15 @@ internal class IsolatedPdfEngine(context: Context) : PdfEngine<PdfSourceLease, B
             size
         }
 
-        override suspend fun render(page: Int, region: RenderRegion): Bitmap = operation(page) {
+        override suspend fun render(page: Int, region: RenderRegion): Bitmap = renderWithBackground(page, region, android.graphics.Color.WHITE)
+
+        override suspend fun renderWithBackground(page: Int, region: RenderRegion, background: Int): Bitmap = operation(page) {
             if (!region.valid) throw PdfException(PdfFailure.MEMORY_LIMIT)
             try {
                 SharedMemory.create("pdfcraft-pixels", region.bytes).use { memory ->
                     checked {
                         worker.render(page, region.fullWidth, region.fullHeight, region.left, region.top,
-                            region.width, region.height, memory)
+                            region.width, region.height, background, memory)
                     }
                     if (!memory.setProtect(OsConstants.PROT_READ)) throw PdfException(PdfFailure.RENDER_FAILED)
                     val pixels = memory.mapReadOnly()

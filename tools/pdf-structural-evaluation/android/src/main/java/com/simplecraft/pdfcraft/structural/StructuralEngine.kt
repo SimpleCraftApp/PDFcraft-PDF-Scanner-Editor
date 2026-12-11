@@ -49,6 +49,17 @@ internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
     override suspend fun compressionInfo(source: ParcelFileDescriptor, seconds: Int): StructuralReport =
         StructuralReport.read(call(seconds) { it.run(arrayOf(source), null, 5, intArrayOf(), 0, byteArrayOf(), seconds) })
 
+    suspend fun extractImages(source: ParcelFileDescriptor, output: ParcelFileDescriptor, selection: List<Int>,
+        minEdge: Int, unique: Boolean, seconds: Int): StructuralReport {
+        if (selection.size !in 1..256 || selection.any { it !in 0 until MAX_PAGES } || minEdge !in 1..4096)
+            fail(StructuralError.INVALID_REQUEST)
+        val settings = IntArray(selection.size * 2 + 2)
+        settings[0] = minEdge
+        settings[1] = if (unique) 1 else 0
+        selection.forEachIndexed { i, page -> settings[2 + 2 * i] = page }
+        return StructuralReport.read(call(seconds) { it.run(arrayOf(source), output, 6, settings, 0, byteArrayOf(), seconds) })
+    }
+
     override suspend fun transform(sources: List<ParcelFileDescriptor>, target: ParcelFileDescriptor, plan: PagePlan,
         password: ByteArray, seconds: Int): StructuralReport = StructuralReport.read(call(seconds) {
         it.run(sources.toTypedArray(), target, plan.mode, plan.wire(),

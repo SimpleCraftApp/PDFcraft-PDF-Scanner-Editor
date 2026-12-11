@@ -55,6 +55,7 @@ internal fun FilesPage(
     manipulate: ((List<String>) -> Unit)? = null,
     organise: ((String) -> Unit)? = null,
     compress: ((List<String>) -> Unit)? = null,
+    convert: ((List<String>) -> Unit)? = null,
     scan: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -189,6 +190,9 @@ internal fun FilesPage(
                     TextButton(onClick = { compress(selected.map { it.id }) }) {
                         Text(if (selected.size == 1) "Compress PDF" else "Compress ${selected.size} PDFs")
                     }
+                }
+                if (convert != null && selected.isNotEmpty()) {
+                    TextButton(onClick = { convert(selected.map { it.id }) }) { Text("Convert selected PDFs") }
                 }
             } else if (folderId == null) {
                 AccessActions(openPdf, selectPdfs, addFolder)
@@ -459,7 +463,7 @@ private fun FolderRow(folder: FolderRecord, onManage: () -> Unit, open: () -> Un
 
 @Composable
 internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Unit, management: ManagementUi,
-    organise: (() -> Unit)? = null, compress: (() -> Unit)? = null) {
+    organise: (() -> Unit)? = null, compress: (() -> Unit)? = null, convert: (() -> Unit)? = null) {
     val detail by collectResult(remember(session, id) { session.repository.details(id) })
     val annotations by collectResult(remember(session, id) { session.management.annotations(id) })
     val document = detail?.getOrNull()
@@ -486,6 +490,8 @@ internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Uni
                         TextButton(onClick = organise) { Text("Organise pages") }
                     if (compress != null && document.location.availability == Availability.AVAILABLE)
                         TextButton(onClick = compress) { Text("Compress PDF") }
+                    if (convert != null && document.location.availability == Availability.AVAILABLE)
+                        TextButton(onClick = convert) { Text("Convert PDF") }
                     Detail("Availability", document.location.availability.label())
                     Detail("File size", document.metadata.bytes?.let { Formatter.formatFileSize(context, it) } ?: "Unavailable")
                     Detail("Last modified", document.metadata.modified?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")

@@ -57,7 +57,7 @@ private enum class PickFolder { PDF, JPEG, PNG }
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun ScanScreen(jobs: ScanJobs, open: (String) -> Unit, organise: ((String) -> Unit)?,
-    compress: ((String) -> Unit)?, files: () -> Unit) {
+    compress: ((String) -> Unit)?, convert: ((String) -> Unit)? = null, files: () -> Unit) {
     val context = LocalContext.current
     val state by jobs.ui.collectAsState()
     val draft = state.draft
@@ -166,6 +166,8 @@ internal fun ScanScreen(jobs: ScanJobs, open: (String) -> Unit, organise: ((Stri
                             enabled = result.output.indexId != null) { Text("Organise pages") }
                         if (compress != null) TextButton({ result.output.indexId?.let(compress) },
                             enabled = result.output.indexId != null) { Text("Compress PDF") }
+                        if (convert != null) TextButton({ result.output.indexId?.let(convert) },
+                            enabled = result.output.indexId != null) { Text("Convert PDF") }
                         TextButton({ share(listOf(result.output.uri), "application/pdf") }) { Text("Share PDF") }
                         TextButton({ output = PickFolder.PDF; folder.launch(null) }, enabled = !busy) { Text("Export PDF") }
                         TextButton(files) { Text("Show in Files") }

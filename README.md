@@ -31,3 +31,7 @@ Development prioritises functional capabilities and automated regression checks.
 ## Stage 6A qualification
 
 The structural qualification build adds offline PDF compression, a target-size search, before-and-after previews and sequential batch processing. Each verified result is saved separately. See the [compression workflow](docs/PDF_COMPRESSION.md) and [measured results](docs/COMPRESSION_BENCHMARKS.md).
+
+## Stage 6B qualification
+
+The structural qualification build adds offline PDF-to-image and PDF-to-text exports, embedded JPEG extraction, images and contact sheets to PDF, and supported text, Markdown and static HTML to PDF. [Conversion guide](docs/PDF_CONVERSION.md) · [Available routes](docs/CONVERSION_CAPABILITIES.md)

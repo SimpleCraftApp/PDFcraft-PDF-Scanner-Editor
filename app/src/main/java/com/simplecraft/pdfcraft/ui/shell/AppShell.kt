@@ -19,6 +19,9 @@ import androidx.core.net.toUri
 import com.simplecraft.pdfcraft.documents.*
 import com.simplecraft.pdfcraft.BuildConfig
 import com.simplecraft.pdfcraft.structural.CompressionScreen
+import com.simplecraft.pdfcraft.conversion.ConversionQueueState
+import com.simplecraft.pdfcraft.conversion.ConversionRoute
+import com.simplecraft.pdfcraft.conversion.ConversionScreen
 import com.simplecraft.pdfcraft.structural.Manipulation
 import com.simplecraft.pdfcraft.structural.ManipulationScreen
 import com.simplecraft.pdfcraft.structural.OrganiserScreen
@@ -43,6 +46,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val readerState by session.reader.state.collectAsState()
     val jobs = if (BuildConfig.STRUCTURAL_TOOLS) session.manipulation else null
     val toolState = if (jobs != null) jobs.state.collectAsState().value else ToolState()
+    val conversions = if (BuildConfig.STRUCTURAL_TOOLS) session.conversion else null
+    val conversionState = if (conversions != null) conversions.state.collectAsState().value else ConversionQueueState()
+    var conversionPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
     var scannerOpen by rememberSaveable { mutableStateOf(false) }
     var organiserReader by rememberSaveable { mutableStateOf<String?>(null) }
@@ -59,6 +65,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
 
     fun startTool(tool: Manipulation, ids: List<String> = emptyList()) {
         val manager = jobs ?: return
+        if (conversionState.route != null && conversions?.close() == false) return
         if (tool == Manipulation.ORGANISE) {
             if (toolState.tool != Manipulation.ORGANISE) {
                 organiserReader = readerId
@@ -76,6 +83,17 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
         selection = arrayListOf()
         manager.open(tool, ids)
     }
+    fun startConversion(action: ConversionRoute, ids: List<String> = emptyList(), page: Int? = null) {
+        if (conversions == null || toolState.tool != null) return
+        scannerOpen = false
+        session.reader.hide()
+        readerId = null
+        details = null
+        route = Destination.TOOLS.route
+        selection = arrayListOf()
+        conversionPage = page
+        conversions.open(action, ids)
+    }
     fun restoreOrganiserEntry() {
         route = organiserRoute ?: Destination.TOOLS.route
         readerId = organiserReader
@@ -84,6 +102,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     }
     val onTool: (PdfTool) -> Unit = { candidate ->
         if (candidate.capability == ToolCapability.SCAN) scannerOpen = true
+        else if (candidate.capability == ToolCapability.CONVERT) ToolRegistry.conversion(candidate.id)?.let { startConversion(it) }
         else ToolRegistry.manipulation(candidate.id)?.let { startTool(it) }
     }
 
@@ -121,6 +140,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 session.reader.hide()
                 readerId = null
             }
+            conversionState.route != null -> conversions?.close()
             toolState.tool == Manipulation.ORGANISE -> {
                 if (jobs?.organiserBack() == true) restoreOrganiserEntry()
             }
@@ -130,7 +150,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
             back != null -> route = back.route
         }
     }
-    PredictiveBackHandler(enabled = scannerOpen || readerId != null || details != null || toolState.tool != null ||
+    PredictiveBackHandler(enabled = scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null ||
         folderBack || back != null || selection.isNotEmpty()) { events ->
         try {
             events.collect { backProgress = it.progress }
@@ -216,7 +236,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = useNavigationRail(maxWidth.value, maxHeight.value)
-        val showNav = !scannerOpen && readerId == null && details == null && toolState.tool == null && navigation.panel?.showsNavigation != false
+        val showNav = !scannerOpen && readerId == null && details == null && toolState.tool == null && conversionState.route == null && navigation.panel?.showsNavigation != false
         val select: (Destination) -> Unit = { selection = arrayListOf(); route = navigation.select(it).route }
         val search: (() -> Unit)? = if (readerId == null && details == null && navigation.panel == null &&
             (navigation.destination == Destination.HOME || navigation.destination == Destination.FILES)
@@ -240,12 +260,13 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                             scannerOpen -> "Document scanner"
                             details != null -> "Document details"
                             readerId != null -> readerState.name ?: "PDF reader"
+                            conversionState.route != null -> "Convert documents"
                             toolState.tool != null -> toolState.tool.title
                             else -> navigation.panel?.title ?: if (navigation.destination == Destination.HOME) "PDFcraft"
                             else navigation.destination.label
                         },
-                        up = if (scannerOpen || readerId != null || details != null || toolState.tool != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
-                        search = search.takeIf { !scannerOpen && toolState.tool == null },
+                        up = if (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
+                        search = search.takeIf { !scannerOpen && toolState.tool == null && conversionState.route == null },
                         wordmark = !scannerOpen && readerId == null && details == null && navigation.destination == Destination.HOME,
                     )
                     if (intakeBusy) {
@@ -273,11 +294,15 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     scannerOpen = false
                                     startTool(Manipulation.COMPRESS, listOf(id))
                                 }) else null,
+                                convert = if (conversions != null && toolState.tool == null) ({ id ->
+                                    startConversion(ConversionRoute.PDF_PNG, listOf(id))
+                                }) else null,
                                 files = { scannerOpen = false; readerId = null; details = null; route = Destination.FILES.route })
                         } else if (currentDetails != null) {
                             key(currentDetails) { DetailsPage(currentDetails, session, openPdf, management,
                                 organise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentDetails)) }) else null,
-                                compress = if (jobs != null) ({ startTool(Manipulation.COMPRESS, listOf(currentDetails)) }) else null)
+                                compress = if (jobs != null) ({ startTool(Manipulation.COMPRESS, listOf(currentDetails)) }) else null,
+                                convert = if (conversions != null && toolState.tool == null) ({ startConversion(ConversionRoute.PDF_PNG, listOf(currentDetails)) }) else null)
                             }
                         } else if (currentReader != null) {
                             key(currentReader) {
@@ -289,8 +314,14 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     onRotate = if (jobs != null) ({ startTool(Manipulation.ROTATE, listOf(currentReader)) }) else null,
                                     onOrganise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentReader)) }) else null,
                                     onCompress = if (jobs != null) ({ startTool(Manipulation.COMPRESS, listOf(currentReader)) }) else null,
+                                    onConvert = if (conversions != null && toolState.tool == null) ({ page -> startConversion(ConversionRoute.PDF_PNG, listOf(currentReader), page) }) else null,
                                 )
                             }
+                        } else if (conversions != null && conversionState.route != null) {
+                            ConversionScreen(conversions, conversionState, checkNotNull(conversionState.route), conversionPage,
+                                openPdf = { if (conversions.close()) openRecord(it) },
+                                organise = { startTool(Manipulation.ORGANISE, listOf(it)) },
+                                compress = { startTool(Manipulation.COMPRESS, listOf(it)) })
                         } else if (jobs != null && toolState.tool != null) {
                             key(toolState.tool) {
                                 if (toolState.tool == Manipulation.ORGANISE && toolState.result == null) {
@@ -342,6 +373,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             }) else null,
                                             organise = if (jobs != null) ({ id -> startTool(Manipulation.ORGANISE, listOf(id)) }) else null,
                                             compress = if (jobs != null) ({ ids -> startTool(Manipulation.COMPRESS, ids) }) else null,
+                                            convert = if (conversions != null) ({ ids -> startConversion(ConversionRoute.PDF_PNG, ids) }) else null,
                                             scan = { scannerOpen = true },
                                         )
                                         Destination.TOOLS -> ToolsPage(openPdf, onTool)

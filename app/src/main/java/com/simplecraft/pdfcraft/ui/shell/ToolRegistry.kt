@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import com.simplecraft.pdfcraft.R
 import com.simplecraft.pdfcraft.BuildConfig
 import com.simplecraft.pdfcraft.structural.Manipulation
+import com.simplecraft.pdfcraft.conversion.ConversionRoute
 
 internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: Int) {
     CREATE("Create and scan", R.drawable.ic_shell_add),
@@ -14,7 +15,7 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT }
 
 internal data class PdfTool(
     val id: String,
@@ -26,6 +27,17 @@ internal data class PdfTool(
 )
 
 internal object ToolRegistry {
+    fun conversion(id: String): ConversionRoute? = if (!BuildConfig.STRUCTURAL_TOOLS) null else when (id) {
+        "image-to-pdf" -> ConversionRoute.IMAGES
+        "pdf-to-images" -> ConversionRoute.PDF_PNG
+        "extract-text" -> ConversionRoute.PDF_TXT
+        "extract-images" -> ConversionRoute.EMBEDDED
+        "text-to-pdf" -> ConversionRoute.TXT
+        else -> null
+    }
+
+    private fun convert(id: String, label: String, category: ToolCategory) = PdfTool(id, label, category,
+        if (conversion(id) != null) ToolCapability.CONVERT else ToolCapability.PLANNED, requiresQualification = true)
     fun manipulation(id: String): Manipulation? = if (!BuildConfig.STRUCTURAL_TOOLS) null else when (id) {
         "merge" -> Manipulation.MERGE
         "split" -> Manipulation.SPLIT
@@ -47,7 +59,7 @@ internal object ToolRegistry {
 
     val all = listOf(
         scan, openPdf, blank,
-        PdfTool("image-to-pdf", "Image to PDF", ToolCategory.CREATE),
+        convert("image-to-pdf", "Images to PDF", ToolCategory.CREATE),
         PdfTool("import", "Import documents", ToolCategory.CREATE),
         PdfTool("edit-pdf", "Edit text and images", ToolCategory.EDIT),
         structural("merge", "Merge PDFs"),
@@ -61,10 +73,11 @@ internal object ToolRegistry {
         structural("delete-pages", "Delete pages"),
         structural("duplicate-pages", "Duplicate pages"),
         structural("compress", "Compress PDF", ToolCategory.CONVERT),
-        PdfTool("pdf-to-images", "PDF to images", ToolCategory.CONVERT),
+        convert("pdf-to-images", "Convert from PDF", ToolCategory.CONVERT),
+        convert("text-to-pdf", "Text to PDF", ToolCategory.CONVERT),
         PdfTool("office", "Convert Office documents", ToolCategory.CONVERT),
-        PdfTool("extract-text", "Extract text", ToolCategory.CONVERT),
-        PdfTool("extract-images", "Extract images", ToolCategory.CONVERT),
+        convert("extract-text", "Export PDF text", ToolCategory.CONVERT),
+        convert("extract-images", "Extract embedded images", ToolCategory.CONVERT),
         PdfTool("annotate", "Annotate PDF", ToolCategory.REVIEW),
         PdfTool("highlight", "Highlight text", ToolCategory.REVIEW),
         PdfTool("fill", "Fill forms", ToolCategory.REVIEW),

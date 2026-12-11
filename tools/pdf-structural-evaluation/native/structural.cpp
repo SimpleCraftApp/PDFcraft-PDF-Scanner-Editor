@@ -309,6 +309,10 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             })) result.features |= page_annotations;
             if (mode == Mode::inspect && !pdf->getTrailer().getKey("/Info").isNull())
                 result.features |= metadata_omitted;
+            if (mode == Mode::inspect && std::any_of(pdf_pages.begin(), pdf_pages.end(), [](auto& page) {
+                auto unit = page.getAttribute("/UserUnit", false);
+                return !unit.isNull() && (!unit.isNumber() || unit.getNumericValue() != 1.0);
+            })) result.graphics |= 1024;
             if (pdf->anyWarnings()) throw Code::warnings;
             pages.push_back(std::move(pdf_pages));
             sources.push_back(std::move(pdf));
@@ -320,6 +324,12 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             start = Clock::now();
             compression_info(*sources.front(), pages.front(), result);
             result.optimize_ms = elapsed(start);
+            if (sources.front()->anyWarnings()) throw Code::warnings;
+            return result;
+        }
+        if (mode == Mode::extract_images) {
+            if (result.features & encrypted) throw Code::unsupported_security;
+            extract_images(pages.front(), pairs, output, result);
             if (sources.front()->anyWarnings()) throw Code::warnings;
             return result;
         }

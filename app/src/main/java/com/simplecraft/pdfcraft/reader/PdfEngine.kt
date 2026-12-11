@@ -81,5 +81,6 @@ internal interface PdfDocument<Raster> {
     val disconnected: Deferred<Unit>
     suspend fun geometry(page: Int): PageGeometry
     suspend fun render(page: Int, region: RenderRegion): Raster
+    suspend fun renderWithBackground(page: Int, region: RenderRegion, background: Int): Raster = render(page, region)
     suspend fun close()
 }

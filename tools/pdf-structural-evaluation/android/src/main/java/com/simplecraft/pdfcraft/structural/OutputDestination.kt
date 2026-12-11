@@ -25,11 +25,11 @@ internal interface OutputDestination {
         sources: List<ParcelFileDescriptor>, phase: (Phase) -> Unit): List<Uri>
 }
 
-internal fun validateNames(names: List<String>) {
+internal fun validateNames(names: List<String>, format: PublicationFormat = PublicationFormat.PDF) {
     if (names.size !in 1..MAX_OUTPUTS ||
         names.any { name ->
-            val stem = name.dropLast(4).trimEnd()
-            !name.endsWith(".pdf", ignoreCase = true) || name.length !in 5..84 || stem.isBlank() ||
+            val stem = name.dropLast(format.extension.length).trimEnd()
+            !name.endsWith(format.extension, ignoreCase = true) || name.length > 84 || stem.isBlank() ||
                 stem.startsWith(".") || stem.endsWith(".") || stem.first().isWhitespace() ||
                 name.any { it.isISOControl() || Character.getType(it) == Character.FORMAT.toInt() || it in "\\/:*?\"<>|" } ||
                 stem.substringBefore('.').uppercase(java.util.Locale.ROOT) in reservedNames
@@ -48,6 +48,7 @@ internal class PrivateDestination(
     private val context: Context,
     private val root: File = File(context.filesDir, "pdf-structural-results"),
     private val operation: String? = null,
+    private val format: PublicationFormat = PublicationFormat.PDF,
 ) : OutputDestination {
     override suspend fun publish(id: UUID, names: List<String>, artifacts: List<Artifact>, inputUris: List<Uri>,
         sources: List<ParcelFileDescriptor>, phase: (Phase) -> Unit): List<Uri> {
@@ -65,7 +66,7 @@ internal class PrivateDestination(
 
     private suspend fun publishPrivate(root: File, final: File, names: List<String>, artifacts: List<Artifact>,
         phase: (Phase) -> Unit, committed: () -> Unit): List<Uri> {
-        validateNames(names)
+        validateNames(names, format)
         if (artifacts.size != names.size) fail(StructuralError.INVALID_REQUEST)
         if (!root.isDirectory && !root.mkdirs()) fail(StructuralError.STORAGE)
         root.listFiles()?.filter { it.isDirectory && it.name.startsWith(".pending-") &&
@@ -116,7 +117,8 @@ internal class PrivateDestination(
 }
 
 internal enum class PublicationFormat(val mime: String, val extension: String) {
-    PDF("application/pdf", ".pdf"), JPEG("image/jpeg", ".jpg"), PNG("image/png", ".png")
+    PDF("application/pdf", ".pdf"), JPEG("image/jpeg", ".jpg"), PNG("image/png", ".png"),
+    WEBP("image/webp", ".webp"), TEXT("text/plain", ".txt"), MARKDOWN("text/markdown", ".md"), HTML("text/html", ".html")
 }
 
 internal class TreeDestination(
@@ -143,8 +145,7 @@ internal class TreeDestination(
 
     private suspend fun publishDocument(id: UUID, names: List<String>, artifacts: List<Artifact>, inputUris: List<Uri>,
         sources: List<ParcelFileDescriptor>, phase: (Phase) -> Unit): Uri {
-        if (names.any { !it.endsWith(format.extension, ignoreCase = true) }) fail(StructuralError.CONFLICT)
-        validateNames(names.map { it.dropLast(format.extension.length) + ".pdf" })
+        validateNames(names, format)
         if (artifacts.size != 1 || names.size != 1 || !DocumentsContract.isTreeUri(tree))
             fail(StructuralError.VALIDATION_UNAVAILABLE)
         val resolver = context.contentResolver

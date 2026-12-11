@@ -41,3 +41,7 @@ The scanner uses platform Camera2, ImageDecoder, Matrix, bitmap encoding and the
 ## Stage 6A compression
 
 Stage 6A adds no runtime dependency or permission. The qualification worker reuses the pinned QPDF 12.4.3, libjpeg-turbo 3.2.1 and zlib 1.4 with the existing distribution notices. Pillow, pypdf and Poppler run only in the host qualification harness. [QPDF qualification](QPDF_QUALIFICATION.md)
+
+## Stage 6B conversion
+
+Conversion adds no runtime dependencies or permissions. The toolkit uses Android graphics and text APIs and the existing pinned QPDF, zlib and libjpeg-turbo. A second PDF engine, an embedded browser and a TIFF codec were deferred. [Conversion capability matrix](CONVERSION_CAPABILITIES.md)

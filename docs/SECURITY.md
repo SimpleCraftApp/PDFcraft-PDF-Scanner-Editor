@@ -41,3 +41,7 @@ Foreground camera access is the only new permission. Image Picker, SAF and the s
 ## Compression security
 
 Compression uses read-only source descriptors and a bounded, isolated native worker. Verification and publication hash the source and result. Detected signatures and encryption block the operation. The build flag limits compression to qualification packages. [Compression preservation policy](COMPRESSION_PRESERVATION_POLICY.md)
+
+## Stage 6B conversion
+
+Source descriptors stay read-only and outputs are verified before publication. HTML input passes through an inert tag allowlist with attributes removed and no browser runtime. Exports contain no active PDF actions. [Conversion architecture](CONVERSION_ARCHITECTURE.md)

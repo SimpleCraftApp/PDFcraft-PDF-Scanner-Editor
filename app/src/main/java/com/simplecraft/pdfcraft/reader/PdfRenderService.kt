@@ -81,16 +81,17 @@ class PdfRenderService : Service() {
 
         override fun render(
             page: Int, fullWidth: Int, fullHeight: Int, left: Int, top: Int,
-            width: Int, height: Int, output: SharedMemory,
+            width: Int, height: Int, background: Int, output: SharedMemory,
         ): Bundle = output.use { memory ->
             guarded(15, PdfFailure.RENDER_FAILED) {
                 val region = RenderRegion(fullWidth, fullHeight, left, top, width, height)
-                if (!region.valid || memory.size != region.bytes) throw PdfException(PdfFailure.MEMORY_LIMIT)
+                if (!region.valid || memory.size != region.bytes || Color.alpha(background) != 255)
+                    throw PdfException(PdfFailure.RENDER_FAILED)
                 val renderer = pageOwner(page)
                 val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
                 try {
                     if (bitmap.byteCount != region.bytes) throw PdfException(PdfFailure.RENDER_FAILED)
-                    bitmap.eraseColor(Color.WHITE)
+                    bitmap.eraseColor(background)
                     renderer.draw(page, bitmap, region)
                     val pixels = memory.mapReadWrite()
                     try { bitmap.copyPixelsToBuffer(pixels) } finally { SharedMemory.unmap(pixels) }
