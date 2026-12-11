@@ -477,6 +477,59 @@ void compression_info(QPDF& pdf, std::vector<QPDFPageObjectHelper>& pages, Resul
     }
 }
 
+void extract_images(std::vector<QPDFPageObjectHelper>& pages, std::span<const int> settings, FILE* output, Result& result)
+{
+    if (settings.size() < 4 || settings.size() > 514 || settings[0] < 1 || settings[0] > 4096 ||
+        (settings[1] != 0 && settings[1] != 1)) throw Code::invalid_request;
+    constexpr size_t budget = 96 * mb;
+    size_t total = 0;
+    std::set<int> visited;
+    std::set<std::string> exported;
+    auto write_number = [&](unsigned value) {
+        const unsigned char bytes[] = {static_cast<unsigned char>(value >> 24), static_cast<unsigned char>(value >> 16),
+            static_cast<unsigned char>(value >> 8), static_cast<unsigned char>(value)};
+        if (std::fwrite(bytes, 1, sizeof(bytes), output) != sizeof(bytes)) throw Code::output;
+    };
+    write_number(0x50444349); // PDCI, followed by bounded image records.
+    for (size_t i = 2; i < settings.size(); i += 2) {
+        const int index = settings[i];
+        if (index < 0 || static_cast<size_t>(index) >= pages.size() || settings[i + 1] != 0 ||
+            !visited.insert(index).second) throw Code::invalid_request;
+        std::vector<QPDFPageObjectHelper> selected{pages[index]};
+        Placement placement;
+        placement.read(selected);
+        if (!placement.safe) { ++result.skipped; continue; }
+        for (auto& [id, use] : placement.used) {
+            const auto s = spec(use.stream);
+            const auto size = length(use.stream);
+            if (!s || !s->jpeg || std::min(s->w,s->h) < settings[0] || size < 4 || size > 16 * mb) {
+                ++result.skipped;
+                continue;
+            }
+            auto bytes = raw(use.stream,16 * mb);
+            if (bytes.size() != size || bytes[bytes.size()-2] != 0xff || bytes.back() != 0xd9) { ++result.skipped; continue; }
+            if (settings[1] && !exported.insert(hash(bytes)).second) { ++result.deduplicated; continue; }
+            // Decode the whole narrow JPEG profile before treating its stream as a standalone file.
+            std::vector<unsigned char> pixels(static_cast<size_t>(s->w) * s->h * s->channels);
+            if (!pdfcraft_decode_jpeg(bytes.data(), bytes.size(), s->w, s->h, s->channels, pixels.data())) {
+                ++result.skipped;
+                continue;
+            }
+            if (result.images >= 32 || size > budget - total) throw Code::size_limit;
+            write_number(static_cast<unsigned>(size));
+            write_number(static_cast<unsigned>(index));
+            write_number(static_cast<unsigned>(s->w));
+            write_number(static_cast<unsigned>(s->h));
+            if (std::fwrite(bytes.data(), 1, bytes.size(), output) != bytes.size()) throw Code::output;
+            total += bytes.size();
+            ++result.images;
+        }
+    }
+    write_number(0);
+    if (std::fflush(output)) throw Code::output;
+    result.image_kib = static_cast<int>((total + 1023) / 1024);
+}
+
 void optimize(QPDF& pdf, std::vector<QPDFPageObjectHelper>& pages, Compression options, Result& result)
 {
     if (pdf.getObjectCount() > 120'000) throw Code::size_limit;

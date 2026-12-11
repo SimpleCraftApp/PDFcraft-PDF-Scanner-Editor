@@ -17,3 +17,7 @@ The document ViewModel retains logical edits and 20 history entries. Ordinary Ac
 ## Compression jobs
 
 Compression runs one isolated document job at a time. The application reports the current document and preparation, processing, validation and publication transitions. A target request allows at most four attempts. It keeps at most the current attempt and the smallest verified result. [Compression workflow](PDF_COMPRESSION.md)
+
+## Stage 6B conversion jobs
+
+Conversion reports preparation, rendering or extraction, layout and verification from actual job stages. One document is processed at a time. A cancelled batch leaves previously verified results available. [Conversion architecture](CONVERSION_ARCHITECTURE.md)

@@ -13,3 +13,7 @@ The shared image-page writer handles scanner pages and organiser image inputs. I
 ## Embedded PDF images
 
 PDF compression uses QPDF placement geometry to transform eligible embedded streams with the existing native codecs. Camera and scanner image correction retain their separate capture pipeline. [Embedded image optimisation](PDF_IMAGE_OPTIMISATION.md)
+
+## Stage 6B conversion
+
+Conversion uses the shared image decoder and PDF image writer without scanner enhancement. PDF raster export uses bounded reader tiles and Android encoders. [Image conversion](IMAGE_CONVERSION.md)

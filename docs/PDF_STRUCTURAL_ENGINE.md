@@ -41,3 +41,7 @@ Assembly uses QPDF 12.4.3 in the existing isolated process. The new fixed-width 
 ## Stage 6A compression
 
 The same isolated worker accepts typed compression preflight and transformation requests. Compression rewrites the existing QPDF object graph and checks the copy on reopen. For supported image streams it uses the already bundled JPEG and Flate codecs. See [embedded image optimisation](PDF_IMAGE_OPTIMISATION.md).
+
+## Stage 6B embedded images
+
+The isolated QPDF worker can extract original bytes from qualified standalone JPEG streams. It follows painted forms with bounded traversal, respects page selections and prevents encrypted export. [Conversion architecture](CONVERSION_ARCHITECTURE.md)

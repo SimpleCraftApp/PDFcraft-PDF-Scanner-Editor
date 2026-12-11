@@ -157,3 +157,7 @@ Physical camera testing should cover both lenses, focus, torch and flash, orient
 ## Stage 6A compression
 
 Run the existing default and `-PstructuralTools=true` app test, lint and build commands. The `compression` instrumentation suite verifies the isolated worker, source readback, lossless rendering, a reachable target, an impossible target, cancellation, and a subsequent successful job. The Windows harness independently verifies document preservation and quality. [Compression benchmarks](COMPRESSION_BENCHMARKS.md)
+
+## Stage 6B conversion
+
+Use the `conversion` instrumentation suite on Android 29 and live 16 KiB Android 35. The independent Windows harness verifies original embedded image bytes. [Conversion benchmarks](CONVERSION_BENCHMARKS.md)

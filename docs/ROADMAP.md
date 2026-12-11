@@ -34,3 +34,7 @@ Stage 5 implements offline camera capture, image processing, recoverable drafts 
 ## Stage 6A
 
 Offline PDF compression extends the existing structural qualification build. A future Stage 6B can reuse the verified publication transaction and qualified image codec paths where its scope permits. Qualify any new document representations and formats independently. [Known issues](KNOWN_ISSUES.md)
+
+## Stage 6B handoff
+
+Stage 6C can reuse the capability registry, typed requests, source staging and verified publication. Office codecs need independent licensing, offline safety, fidelity and resource qualification. Stage 8 can reuse qualified raster input for OCR while keeping recognised text provenance distinct. [Conversion architecture](CONVERSION_ARCHITECTURE.md)

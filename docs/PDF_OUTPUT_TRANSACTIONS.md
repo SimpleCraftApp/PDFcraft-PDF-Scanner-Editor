@@ -34,3 +34,7 @@ The scanner records a save ID and streams the processed images into a new PDF. A
 ## Stage 6A compression
 
 A compressed candidate must be smaller than its source and pass the independent render checks. Lossless candidates also require matching raster hashes on the sampled pages. Only the selected candidate enters the existing verified private publication and optional folder-export transaction. [Compression preservation policy](COMPRESSION_PRESERVATION_POLICY.md)
+
+## Stage 6B output formats
+
+Verified private publication accepts the typed format's extension and MIME. Conversion reuses private atomic publication, Android folder grants and external readback checks. [Conversion architecture](CONVERSION_ARCHITECTURE.md)

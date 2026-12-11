@@ -57,7 +57,7 @@ internal suspend fun imageSnapshot(descriptor: ParcelFileDescriptor, file: File,
 
 internal data class DecodedPageImage(val bitmap: Bitmap, val dimensions: Paper)
 
-internal fun decodePageImage(file: File, maxSide: Int): DecodedPageImage {
+internal fun decodePageImage(file: File, maxSide: Int, additionalFormats: Set<String> = emptySet()): DecodedPageImage {
     var dimensions = Paper(0, 0)
     val bitmap = try {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
@@ -65,7 +65,8 @@ internal fun decodePageImage(file: File, maxSide: Int): DecodedPageImage {
             dimensions = Paper(size.width, size.height)
             val pixels = size.width.toLong() * size.height
             if (size.width < 1 || size.height < 1 || pixels > 100_000_000L ||
-                info.mimeType.lowercase() !in setOf("image/jpeg", "image/png", "image/webp", "image/heif", "image/heic"))
+                (info.mimeType.lowercase() !in setOf("image/jpeg", "image/png", "image/webp", "image/heif", "image/heic") &&
+                    info.mimeType.lowercase() !in additionalFormats))
                 throw IllegalArgumentException("Unsupported image")
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))

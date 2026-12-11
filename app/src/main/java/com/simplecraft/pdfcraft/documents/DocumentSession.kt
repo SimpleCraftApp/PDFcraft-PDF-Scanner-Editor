@@ -29,6 +29,7 @@ internal class DocumentSession(application: Application) : AndroidViewModel(appl
     val reader = ReaderSession(application, repository, pdfSources, viewModelScope)
     val manipulation by lazy { com.simplecraft.pdfcraft.structural.ManipulationJobs(application, repository, viewModelScope) }
     val scanner by lazy { com.simplecraft.pdfcraft.scanner.ScanJobs(application, repository, viewModelScope) }
+    val conversion by lazy { com.simplecraft.pdfcraft.conversion.ConversionJobs(application, repository, viewModelScope) }
     private val scanRequests = Channel<Unit>(Channel.CONFLATED)
     val scanOpen = scanRequests.receiveAsFlow()
     private val events = Channel<IntakeResult>(Channel.CONFLATED)

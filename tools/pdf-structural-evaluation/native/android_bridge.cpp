@@ -47,7 +47,7 @@ Java_com_simplecraft_pdfcraft_structural_NativeBridge_nativeRun(
     JNIEnv* env, jclass, jint mode, jintArray descriptors, jint output, jintArray mapping, jint angle, jbyteArray password)
 {
     try {
-        if (mode < 0 || mode > 5 || !descriptors || !mapping || !password)
+        if (mode < 0 || mode > 6 || !descriptors || !mapping || !password)
             return wire(env, {Code::invalid_request});
         int count = env->GetArrayLength(descriptors);
         int length = env->GetArrayLength(mapping);
@@ -56,6 +56,7 @@ Java_com_simplecraft_pdfcraft_structural_NativeBridge_nativeRun(
         if (count < 1 || count > 16 || length < 0 || length > stride * structural::max_selections ||
             length % stride != 0 || (mode == 4 && (length != 4 || count != 1)) ||
             (mode == 5 && (length != 0 || count != 1)) || secret_size < 0 || secret_size > structural::max_password ||
+            (mode == 6 && (length < 4 || length > 514 || count != 1 || secret_size != 0)) ||
             (mode == 0 || mode == 5 ? output != -1 : output < 0))
             return wire(env, {Code::invalid_request});
 

@@ -8,7 +8,7 @@ interface IPdfWorker {
     Bundle openDocument(in ParcelFileDescriptor source, @nullable String password);
     Bundle geometry(int page);
     Bundle render(int page, int fullWidth, int fullHeight, int left, int top,
-        int width, int height, in SharedMemory output);
+        int width, int height, int background, in SharedMemory output);
     Bundle closeDocument();
     Bundle textChunk(int page, int offset);
     Bundle find(int page, String query, boolean matchCase, boolean wholeWord);

@@ -165,6 +165,7 @@ internal data class StructuralReport(
     val openMs: Int = 0, val writeMs: Int = 0, val validateMs: Int = 0,
     val images: ImageInventory? = null,
 ) {
+    val hasNonstandardUserUnit: Boolean get() = (images?.graphics ?: 0) and 1024 != 0
     fun requireSuccess(): StructuralReport {
         if (error != StructuralError.SUCCESS) fail(error)
         return this

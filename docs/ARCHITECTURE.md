@@ -51,3 +51,7 @@ Camera2 supplies matched preview, analysis and high-resolution capture streams. 
 ## PDF compression qualification
 
 The qualification-only Compose screen uses the shared structural job and publication architecture. The isolated QPDF worker owns image transforms. Android's renderer independently checks the source and output samples through the same isolated service. [PDF compression](PDF_COMPRESSION.md)
+
+## Stage 6B offline conversion
+
+Typed conversion routes compose the existing isolated reader, structural worker, image writer and output-transaction code. [Conversion architecture](CONVERSION_ARCHITECTURE.md)
