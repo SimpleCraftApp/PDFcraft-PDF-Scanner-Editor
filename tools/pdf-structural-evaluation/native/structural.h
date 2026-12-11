@@ -6,7 +6,7 @@
 #include <span>
 
 namespace structural {
-enum class Mode { inspect, select, rotate, assemble };
+enum class Mode { inspect, select, rotate, assemble, compress, compression_info };
 enum class Code {
     success, invalid_request, source, size_limit, damaged, password, unsupported_security,
     signed_document, preservation, warnings, output, invalid_output, memory, internal
@@ -29,6 +29,15 @@ struct Result {
     int open_ms = 0;
     int write_ms = 0;
     int validate_ms = 0;
+    int images = 0;
+    int image_kib = 0;
+    int optimized = 0;
+    int skipped = 0;
+    int deduplicated = 0;
+    int recompressed = 0;
+    int pdf_version = 0;
+    int graphics = 0;
+    int optimize_ms = 0;
 };
 
 Result run(Mode mode, std::span<FILE* const> input, FILE* output,

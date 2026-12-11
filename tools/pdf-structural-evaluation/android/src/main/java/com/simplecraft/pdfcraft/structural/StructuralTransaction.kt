@@ -46,7 +46,10 @@ internal class StructuralInput(
 
 internal data class Artifact(val file: File, val fingerprint: Fingerprint)
 internal data class Fingerprint(val bytes: Long, val sha256: String)
-internal data class CompletedJob(val id: UUID, val outputs: List<Uri>, val reports: List<StructuralReport>)
+internal data class CompressionOutcome(val sourceBytes: Long, val outputBytes: Long, val attempts: Int,
+    val targetBytes: Long?, val selected: CompressionSettings)
+internal data class CompletedJob(val id: UUID, val outputs: List<Uri>, val reports: List<StructuralReport>,
+    val compression: CompressionOutcome? = null)
 
 internal class StructuralTransaction(
     private val context: Context,
@@ -83,6 +86,14 @@ internal class StructuralTransaction(
             if (fingerprint(lease.descriptor, MAX_BYTES) != before) fail(StructuralError.SOURCE_CHANGED)
         }
         before to report
+    }
+
+    suspend fun inspectCompression(input: StructuralInput): Pair<Long, StructuralReport> = acquire(input).use { lease ->
+        val bytes = withContext(Dispatchers.IO) { Os.fstat(lease.descriptor.fileDescriptor).st_size }
+        if (bytes !in 1..MAX_BYTES) fail(StructuralError.SIZE_LIMIT)
+        val report = engine().use { it.compressionInfo(lease.descriptor, deadlineSeconds(bytes)) }
+        lease.checkAccess()
+        bytes to report
     }
 
     suspend fun execute(inputs: List<StructuralInput>, operation: Operation, names: List<String>, password: ByteArray,
@@ -145,7 +156,15 @@ internal class StructuralTransaction(
                 val artifacts = ArrayList<Artifact>()
                 val reports = ArrayList<StructuralReport>()
                 var outputBytes = 0L
-                for ((index, plan) in plans.withIndex()) {
+                var compression: CompressionOutcome? = null
+                if (operation is Operation.Compress) {
+                    if (encrypted) fail(StructuralError.UNSUPPORTED_SECURITY)
+                    val selection = compressCandidates(worker, descriptors.single(), counts.single(), stage, total,
+                        operation.request, progress)
+                    artifacts.add(selection.artifact)
+                    reports.add(selection.report)
+                    compression = selection.outcome
+                } else for ((index, plan) in plans.withIndex()) {
                     currentCoroutineContext().ensureActive()
                     val local = withContext(Dispatchers.IO) {
                         reserve(stage)
@@ -179,7 +198,7 @@ internal class StructuralTransaction(
                 val record = destination.publish(id, names, artifacts, inputs.mapNotNull { it.uri },
                     leases.map { it.descriptor }, progress)
                 progress(Phase.COMPLETE)
-                CompletedJob(id, record, reports)
+                CompletedJob(id, record, reports, compression)
             }
         } catch (error: CancellationException) {
             progress(Phase.CANCELLED)
@@ -206,6 +225,56 @@ internal class StructuralTransaction(
                 }
             } finally { active.unlock() }
         }
+    }
+
+    private data class CompressionChoice(val artifact: Artifact, val report: StructuralReport, val outcome: CompressionOutcome)
+
+    private suspend fun compressCandidates(worker: StructuralEngine, input: ParcelFileDescriptor, count: Int,
+        stage: File, sourceBytes: Long, request: CompressionRequest, progress: (Phase) -> Unit): CompressionChoice {
+        val samples = listOf(0, count / 2, count - 1).distinct().toIntArray()
+        progress(Phase.VALIDATING)
+        val sourceGeometry = worker.sample(input, samples)
+        if (sourceGeometry.first() != count) fail(StructuralError.INVALID_OUTPUT)
+        val sourceRaster = worker.rasterSignature(input, samples)
+        var retained: CompressionChoice? = null
+        var attempts = 0
+        val target = request.target?.bytes
+        for ((index, settings) in request.candidates().withIndex()) {
+            currentCoroutineContext().ensureActive()
+            attempts++
+            val candidate = withContext(Dispatchers.IO) {
+                reserve(stage, minOf(sourceBytes, MAX_BYTES))
+                File(stage, "compression-$index.part").also { if (!it.createNewFile()) fail(StructuralError.STORAGE) }
+            }
+            var keep = false
+            try {
+                progress(Phase.PROCESSING)
+                val plan = PagePlan(emptyList(), compression = settings)
+                val report = ParcelFileDescriptor.open(candidate, ParcelFileDescriptor.MODE_READ_WRITE).use { output ->
+                    worker.transform(listOf(input), output, plan, byteArrayOf(), deadlineSeconds(sourceBytes)).requireSuccess()
+                }
+                if (report.pages != count || report.features and ENCRYPTED != 0) fail(StructuralError.INVALID_OUTPUT)
+                val size = withContext(Dispatchers.IO) { candidate.length() }
+                if (size >= sourceBytes || size <= 0 || (retained?.artifact?.fingerprint?.bytes ?: Long.MAX_VALUE) <= size)
+                    continue
+                progress(Phase.VALIDATING)
+                val result = privateRead(candidate) { descriptor ->
+                    if (!worker.sample(descriptor, samples).contentEquals(sourceGeometry)) fail(StructuralError.INVALID_OUTPUT)
+                    val rendered = worker.rasterSignature(descriptor, samples)
+                    if (settings.lossless && !rendered.contentEquals(sourceRaster)) fail(StructuralError.INVALID_OUTPUT)
+                    withContext(Dispatchers.IO) { fingerprint(descriptor, MAX_BYTES) }
+                }
+                retained?.let { old -> withContext(Dispatchers.IO) { old.artifact.file.delete() } }
+                retained = CompressionChoice(Artifact(candidate, result), report,
+                    CompressionOutcome(sourceBytes, result.bytes, attempts, target, settings))
+                keep = true
+                if (target == null || result.bytes <= target) break
+            } finally {
+                if (!keep) withContext(NonCancellable + Dispatchers.IO) { candidate.delete() }
+            }
+        }
+        val choice = retained ?: fail(StructuralError.NOT_SMALLER)
+        return choice.copy(outcome = choice.outcome.copy(attempts = attempts))
     }
 
     suspend fun acquire(input: StructuralInput, image: Boolean = false): PdfSourceLease = coroutineScope {

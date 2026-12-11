@@ -30,3 +30,7 @@ Stage 4B adds gated page organisation and assembly. A later Stage 5 brief can de
 ## Stage 5 and follow-on reuse
 
 Stage 5 implements offline camera capture, image processing, recoverable drafts and verified PDF and image export. Stage 6 can reuse the bounded image pipeline, encoding policies and verified publication for conversion and compression. Stage 8 can consume the corrected scan coordinates and pixel input for OCR, with separate language-model licence, quality and privacy qualification. [Scanner architecture](DOCUMENT_SCANNER.md)
+
+## Stage 6A
+
+Offline PDF compression extends the existing structural qualification build. A future Stage 6B can reuse the verified publication transaction and qualified image codec paths where its scope permits. Qualify any new document representations and formats independently. [Known issues](KNOWN_ISSUES.md)

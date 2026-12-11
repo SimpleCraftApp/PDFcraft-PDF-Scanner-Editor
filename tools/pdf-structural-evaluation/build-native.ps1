@@ -86,7 +86,7 @@ foreach ($abi in $Target) {
         $bridge = Join-Path $root 'bridge'
         Invoke-CMake (@('-S',(Join-Path $PSScriptRoot 'native'),'-B',$bridge,
             "-DQPDF_SOURCE=$qpdf","-DQPDF_BUILD=$qbuild","-DQPDF_ARCHIVE=$($qArchive.FullName)",
-            "-DZLIB_ARCHIVE=$($zArchive.FullName)","-DJPEG_ARCHIVE=$($jArchive.FullName)") + $common)
+            "-DZLIB_ARCHIVE=$($zArchive.FullName)","-DJPEG_ARCHIVE=$($jArchive.FullName)","-DCODEC_INCLUDE=$include") + $common)
         Invoke-CMake @('--build',$bridge,'--parallel',"$Jobs")
         if ($abi -ne 'windows-x64') {
             $out = Join-Path $work "jniLibs/$abi"

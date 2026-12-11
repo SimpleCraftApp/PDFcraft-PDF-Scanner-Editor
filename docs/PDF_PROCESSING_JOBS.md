@@ -13,3 +13,7 @@ A folder export creates one new provider document at a time from the verified se
 ## Stage 4B drafts and generated inputs
 
 The document ViewModel retains logical edits and 20 history entries. Ordinary Activity recreation can reuse the draft. Closing with unsaved edits prompts the user. Save and Extract compile a bounded plan only when requested. Image input snapshots are checked against their opening fingerprints and generated as plain one-page PDF sources for the same isolated worker. Process restart can recover a verified result from its manifest. Unsaved draft recovery remains open. [Assembly architecture](PDF_DOCUMENT_ASSEMBLY.md)
+
+## Compression jobs
+
+Compression runs one isolated document job at a time. The application reports the current document and preparation, processing, validation and publication transitions. A target request allows at most four attempts. It keeps at most the current attempt and the smallest verified result. [Compression workflow](PDF_COMPRESSION.md)

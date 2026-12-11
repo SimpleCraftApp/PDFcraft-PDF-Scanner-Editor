@@ -20,6 +20,8 @@ internal interface StructuralEngine : AutoCloseable {
     suspend fun transform(sources: List<ParcelFileDescriptor>, target: ParcelFileDescriptor, plan: PagePlan,
         password: ByteArray, seconds: Int): StructuralReport
     suspend fun sample(source: ParcelFileDescriptor, pages: IntArray): IntArray
+    suspend fun compressionInfo(source: ParcelFileDescriptor, seconds: Int): StructuralReport = fail(StructuralError.VALIDATION_UNAVAILABLE)
+    suspend fun rasterSignature(source: ParcelFileDescriptor, pages: IntArray): ByteArray = fail(StructuralError.VALIDATION_UNAVAILABLE)
 }
 
 internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
@@ -44,6 +46,9 @@ internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
     override suspend fun inspect(source: ParcelFileDescriptor, password: ByteArray, seconds: Int): StructuralReport =
         StructuralReport.read(call(seconds) { it.run(arrayOf(source), null, 0, intArrayOf(), 0, password, seconds) })
 
+    override suspend fun compressionInfo(source: ParcelFileDescriptor, seconds: Int): StructuralReport =
+        StructuralReport.read(call(seconds) { it.run(arrayOf(source), null, 5, intArrayOf(), 0, byteArrayOf(), seconds) })
+
     override suspend fun transform(sources: List<ParcelFileDescriptor>, target: ParcelFileDescriptor, plan: PagePlan,
         password: ByteArray, seconds: Int): StructuralReport = StructuralReport.read(call(seconds) {
         it.run(sources.toTypedArray(), target, plan.mode, plan.wire(),
@@ -54,6 +59,10 @@ internal class IsolatedStructuralEngine(context: Context) : StructuralEngine {
         it.geometry(source, pages)
     }.takeIf { it.size == pages.size * 2 + 1 && it[0] in 1..MAX_PAGES && it.drop(1).all { side -> side in 1..1_000_000 } }
         ?: fail(StructuralError.VALIDATION_UNAVAILABLE)
+
+    override suspend fun rasterSignature(source: ParcelFileDescriptor, pages: IntArray): ByteArray = call(35) {
+        it.rasterSignature(source, pages)
+    }.takeIf { it.size == 32 } ?: fail(StructuralError.VALIDATION_UNAVAILABLE)
 
     private suspend fun <T : Any> call(seconds: Int, operation: (IStructuralWorker) -> T): T {
         if (!bound) fail(StructuralError.WORKER)

@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.net.toUri
 import com.simplecraft.pdfcraft.documents.*
 import com.simplecraft.pdfcraft.BuildConfig
+import com.simplecraft.pdfcraft.structural.CompressionScreen
 import com.simplecraft.pdfcraft.structural.Manipulation
 import com.simplecraft.pdfcraft.structural.ManipulationScreen
 import com.simplecraft.pdfcraft.structural.OrganiserScreen
@@ -268,10 +269,15 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     scannerOpen = false
                                     startTool(Manipulation.ORGANISE, listOf(id))
                                 }) else null,
+                                compress = if (jobs != null && toolState.tool == null) ({ id ->
+                                    scannerOpen = false
+                                    startTool(Manipulation.COMPRESS, listOf(id))
+                                }) else null,
                                 files = { scannerOpen = false; readerId = null; details = null; route = Destination.FILES.route })
                         } else if (currentDetails != null) {
                             key(currentDetails) { DetailsPage(currentDetails, session, openPdf, management,
-                                organise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentDetails)) }) else null)
+                                organise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentDetails)) }) else null,
+                                compress = if (jobs != null) ({ startTool(Manipulation.COMPRESS, listOf(currentDetails)) }) else null)
                             }
                         } else if (currentReader != null) {
                             key(currentReader) {
@@ -282,12 +288,18 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     onChoose = openPdf,
                                     onRotate = if (jobs != null) ({ startTool(Manipulation.ROTATE, listOf(currentReader)) }) else null,
                                     onOrganise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentReader)) }) else null,
+                                    onCompress = if (jobs != null) ({ startTool(Manipulation.COMPRESS, listOf(currentReader)) }) else null,
                                 )
                             }
                         } else if (jobs != null && toolState.tool != null) {
                             key(toolState.tool) {
                                 if (toolState.tool == Manipulation.ORGANISE && toolState.result == null) {
                                     OrganiserScreen(jobs, toolState, repository, discard = { jobs.close(); restoreOrganiserEntry() })
+                                } else if (toolState.tool == Manipulation.COMPRESS) {
+                                    CompressionScreen(jobs, toolState, repository, openRecord, files = {
+                                        jobs.close()
+                                        route = Destination.FILES.route
+                                    })
                                 } else {
                                     ManipulationScreen(jobs, toolState, repository, openRecord,
                                         files = {
@@ -296,7 +308,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             organiserRoute = null
                                             route = Destination.FILES.route
                                         }, back = navigateBack,
-                                        organise = { startTool(Manipulation.ORGANISE, listOf(it)) })
+                                        organise = { startTool(Manipulation.ORGANISE, listOf(it)) },
+                                        compress = { startTool(Manipulation.COMPRESS, listOf(it)) })
                                 }
                             }
                         } else {
@@ -328,6 +341,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                                 startTool(if (ids.size > 1) Manipulation.MERGE else Manipulation.EXTRACT, ids)
                                             }) else null,
                                             organise = if (jobs != null) ({ id -> startTool(Manipulation.ORGANISE, listOf(id)) }) else null,
+                                            compress = if (jobs != null) ({ ids -> startTool(Manipulation.COMPRESS, ids) }) else null,
                                             scan = { scannerOpen = true },
                                         )
                                         Destination.TOOLS -> ToolsPage(openPdf, onTool)

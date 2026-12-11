@@ -19,9 +19,12 @@ using File = std::unique_ptr<FILE, CloseFile>;
 jintArray wire(JNIEnv* env, Result result)
 {
     const jint values[] = {static_cast<jint>(result.code), result.pages, result.features,
-        result.open_ms, result.write_ms, result.validate_ms};
-    jintArray output = env->NewIntArray(6);
-    if (output && !env->ExceptionCheck()) env->SetIntArrayRegion(output, 0, 6, values);
+        result.open_ms, result.write_ms, result.validate_ms, result.images, result.image_kib,
+        result.optimized, result.skipped, result.deduplicated, result.recompressed, result.pdf_version,
+        result.graphics, result.optimize_ms};
+    const auto length = static_cast<jsize>(sizeof(values) / sizeof(values[0]));
+    jintArray output = env->NewIntArray(length);
+    if (output && !env->ExceptionCheck()) env->SetIntArrayRegion(output, 0, length, values);
     return output;
 }
 
@@ -44,15 +47,16 @@ Java_com_simplecraft_pdfcraft_structural_NativeBridge_nativeRun(
     JNIEnv* env, jclass, jint mode, jintArray descriptors, jint output, jintArray mapping, jint angle, jbyteArray password)
 {
     try {
-        if (mode < 0 || mode > 3 || !descriptors || !mapping || !password)
+        if (mode < 0 || mode > 5 || !descriptors || !mapping || !password)
             return wire(env, {Code::invalid_request});
         int count = env->GetArrayLength(descriptors);
         int length = env->GetArrayLength(mapping);
         int secret_size = env->GetArrayLength(password);
         int stride = mode == 3 ? structural::assembly_stride : 2;
         if (count < 1 || count > 16 || length < 0 || length > stride * structural::max_selections ||
-            length % stride != 0 || secret_size < 0 || secret_size > structural::max_password ||
-            (mode == 0 ? output != -1 : output < 0))
+            length % stride != 0 || (mode == 4 && (length != 4 || count != 1)) ||
+            (mode == 5 && (length != 0 || count != 1)) || secret_size < 0 || secret_size > structural::max_password ||
+            (mode == 0 || mode == 5 ? output != -1 : output < 0))
             return wire(env, {Code::invalid_request});
 
         std::array<jint, 16> fds{};

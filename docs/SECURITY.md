@@ -37,3 +37,7 @@ The app shares only read-only source descriptors and a bounded typed plan with t
 ## Stage 5 camera and images
 
 Foreground camera access is the only new permission. Image Picker, SAF and the share target use scoped read grants and validate actual content. Originals and drafts live in private no-backup storage outside share paths. Generated JPEG and PNG files are encoded from pixels. Direct JPEG passthrough admits a narrow, metadata-free baseline JFIF profile. Output verification still uses an isolated renderer and separate files. [Scanner safeguards](SCAN_SESSIONS.md)
+
+## Compression security
+
+Compression uses read-only source descriptors and a bounded, isolated native worker. Verification and publication hash the source and result. Detected signatures and encryption block the operation. The build flag limits compression to qualification packages. [Compression preservation policy](COMPRESSION_PRESERVATION_POLICY.md)

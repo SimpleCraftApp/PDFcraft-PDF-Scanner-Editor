@@ -1,0 +1,1696 @@
+{
+  "host": "Windows x64",
+  "engine": "QPDF 12.4.3",
+  "workloads": {
+    "scan-lossless": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 6955008,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 0,
+      "host_wall_ms": 10.49,
+      "source_bytes": 219575,
+      "output_bytes": 219230,
+      "reduction_percent": 0.16,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "scan-high": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 15015936,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 2,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 11,
+      "host_wall_ms": 30.06,
+      "source_bytes": 219575,
+      "output_bytes": 219230,
+      "reduction_percent": 0.16,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "scan-balanced": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 18976768,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 2,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 17,
+      "host_wall_ms": 28.54,
+      "source_bytes": 219575,
+      "output_bytes": 219230,
+      "reduction_percent": 0.16,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "scan-maximum": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 16449536,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 1,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 14,
+      "host_wall_ms": 25.93,
+      "source_bytes": 219575,
+      "output_bytes": 192174,
+      "reduction_percent": 12.48,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          800,
+          600,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 3.2447,
+      "psnr_db": 25.126,
+      "exact_raster": false,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 3.2447,
+          "psnr_db": 25.126,
+          "exact_raster": false
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "scan-gray": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 15785984,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 1,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 10,
+      "host_wall_ms": 23.53,
+      "source_bytes": 219575,
+      "output_bytes": 204887,
+      "reduction_percent": 6.69,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1000,
+          750,
+          8,
+          "/DeviceGray"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 5.603,
+      "psnr_db": 24.38,
+      "exact_raster": false,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 5.603,
+          "psnr_db": 24.38,
+          "exact_raster": false
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "scan-binary": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 15745024,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 1,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 18,
+      "host_wall_ms": 30.3,
+      "source_bytes": 219575,
+      "output_bytes": 112371,
+      "reduction_percent": 48.82,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1000,
+          750,
+          1,
+          "/DeviceGray"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 12.9525,
+      "psnr_db": 18.887,
+      "exact_raster": false,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 12.9525,
+          "psnr_db": 18.887,
+          "exact_raster": false
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "scan-reflate": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 10887168,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 4,
+      "host_wall_ms": 15.82,
+      "source_bytes": 219575,
+      "output_bytes": 219230,
+      "reduction_percent": 0.16,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "photo-lossless": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 166,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 30158848,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 0,
+      "deduplicated": 1,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 38,
+      "host_wall_ms": 219.63,
+      "source_bytes": 15771837,
+      "output_bytes": 6387484,
+      "reduction_percent": 59.5,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "photo-high": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 1,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 35758080,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 1,
+      "skipped": 0,
+      "deduplicated": 1,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 98,
+      "host_wall_ms": 113.18,
+      "source_bytes": 15771837,
+      "output_bytes": 2763098,
+      "reduction_percent": 82.48,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.8168,
+      "psnr_db": 44.368,
+      "exact_raster": false,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.3923,
+          "psnr_db": 48.908,
+          "exact_raster": false
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.3923,
+          "psnr_db": 48.908,
+          "exact_raster": false
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.8168,
+          "psnr_db": 44.368,
+          "exact_raster": false
+        }
+      ]
+    },
+    "photo-balanced": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 1,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 38719488,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 1,
+      "skipped": 0,
+      "deduplicated": 1,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 91,
+      "host_wall_ms": 104.02,
+      "source_bytes": 15771837,
+      "output_bytes": 1138816,
+      "reduction_percent": 92.78,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1663,
+          1248,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 2.7472,
+      "psnr_db": 29.258,
+      "exact_raster": false,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 2.6059,
+          "psnr_db": 29.258,
+          "exact_raster": false
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 2.6059,
+          "psnr_db": 29.258,
+          "exact_raster": false
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 2.7472,
+          "psnr_db": 32.788,
+          "exact_raster": false
+        }
+      ]
+    },
+    "photo-maximum": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 32743424,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 1,
+      "skipped": 0,
+      "deduplicated": 1,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 55,
+      "host_wall_ms": 67.73,
+      "source_bytes": 15771837,
+      "output_bytes": 146418,
+      "reduction_percent": 99.07,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ],
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          998,
+          749,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 6.5951,
+      "psnr_db": 22.262,
+      "exact_raster": false,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 3.7204,
+          "psnr_db": 25.774,
+          "exact_raster": false
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 3.7204,
+          "psnr_db": 25.774,
+          "exact_raster": false
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 6.5951,
+          "psnr_db": 22.262,
+          "exact_raster": false
+        }
+      ]
+    },
+    "text-lossless": {
+      "code": 0,
+      "pages": 24,
+      "features": 0,
+      "open_ms": 1,
+      "write_ms": 3,
+      "validate_ms": 2,
+      "peak_working_set_bytes": 7077888,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 0,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 46,
+      "host_wall_ms": 63.97,
+      "source_bytes": 800242,
+      "output_bytes": 8116,
+      "reduction_percent": 98.99,
+      "source_images": [],
+      "output_images": [],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 13,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 24,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "text-reflate": {
+      "code": 0,
+      "pages": 24,
+      "features": 0,
+      "open_ms": 1,
+      "write_ms": 3,
+      "validate_ms": 2,
+      "peak_working_set_bytes": 7090176,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 0,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 47,
+      "host_wall_ms": 65.54,
+      "source_bytes": 800242,
+      "output_bytes": 8116,
+      "reduction_percent": 98.99,
+      "source_images": [],
+      "output_images": [],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 13,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 24,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "interactive-lossless": {
+      "code": 0,
+      "pages": 3,
+      "features": 120,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 6889472,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 0,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 0,
+      "host_wall_ms": 11.49,
+      "source_bytes": 101085,
+      "output_bytes": 1809,
+      "reduction_percent": 98.21,
+      "source_images": [],
+      "output_images": [],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "mask-balanced": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 6938624,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 0,
+      "host_wall_ms": 10.97,
+      "source_bytes": 122183,
+      "output_bytes": 121826,
+      "reduction_percent": 0.29,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceRGB"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "cmyk-balanced": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 7000064,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 0,
+      "host_wall_ms": 14.56,
+      "source_bytes": 137354,
+      "output_bytes": 137017,
+      "reduction_percent": 0.25,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceCMYK"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/DeviceCMYK"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    },
+    "icc-balanced": {
+      "code": 0,
+      "pages": 3,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 7008256,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 1,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 0,
+      "host_wall_ms": 13.23,
+      "source_bytes": 111164,
+      "output_bytes": 110599,
+      "reduction_percent": 0.51,
+      "source_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/ICCBased"
+        ]
+      ],
+      "output_images": [
+        [
+          1872,
+          1404,
+          8,
+          "/ICCBased"
+        ]
+      ],
+      "mean_absolute_rgb_error": 0.0,
+      "psnr_db": null,
+      "exact_raster": true,
+      "samples": [
+        {
+          "page": 1,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 2,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        },
+        {
+          "page": 3,
+          "mean_absolute_rgb_error": 0.0,
+          "psnr_db": null,
+          "exact_raster": true
+        }
+      ]
+    }
+  },
+  "fixture_provenance": {
+    "scan": {
+      "source_sha256": "8e7b39a88dbfe1fe09ecec6ff5782dae3db90fe3ad9c273deee0d5ec35adc559",
+      "bytes": 219575,
+      "inventory": {
+        "code": 0,
+        "pages": 3,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6512640,
+        "images": 2,
+        "image_kib": 212,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 291,
+        "optimize_ms": 0,
+        "host_wall_ms": 9.76
+      }
+    },
+    "photo": {
+      "source_sha256": "211bf7737242baf66fdfbdaa6bbb6e96bfbdcc7212a4ef428e6568eea5552de3",
+      "bytes": 15771837,
+      "inventory": {
+        "code": 0,
+        "pages": 3,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6447104,
+        "images": 2,
+        "image_kib": 15400,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 35,
+        "optimize_ms": 0,
+        "host_wall_ms": 15.43
+      }
+    },
+    "text": {
+      "source_sha256": "b6cacc641b6df863c3790beed9274569f9f963a9162ac3af84caff5d3973f8e0",
+      "bytes": 800242,
+      "inventory": {
+        "code": 0,
+        "pages": 24,
+        "features": 0,
+        "open_ms": 1,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6582272,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 3,
+        "optimize_ms": 44,
+        "host_wall_ms": 54.64
+      }
+    },
+    "interactive": {
+      "source_sha256": "1c55fb912955705abe23382f73a6762a80d817632821fc19e1b121792bd51afd",
+      "bytes": 101085,
+      "inventory": {
+        "code": 0,
+        "pages": 3,
+        "features": 120,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6451200,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 3,
+        "optimize_ms": 6,
+        "host_wall_ms": 15.74
+      },
+      "lossy_rejection": 8
+    },
+    "mask": {
+      "source_sha256": "89e1bfdca4a0d85d630c5ded6cf90be19d1f32afd4136422dfa8f4f2bfa6060b",
+      "bytes": 122183,
+      "inventory": {
+        "code": 0,
+        "pages": 3,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6520832,
+        "images": 2,
+        "image_kib": 117,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 803,
+        "optimize_ms": 0,
+        "host_wall_ms": 9.36
+      }
+    },
+    "cmyk": {
+      "source_sha256": "d029fca3d843b63284fd4dc19c4213f46b91da59dd642c4251de902541d18894",
+      "bytes": 137354,
+      "inventory": {
+        "code": 0,
+        "pages": 3,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6447104,
+        "images": 1,
+        "image_kib": 132,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 771,
+        "optimize_ms": 0,
+        "host_wall_ms": 10.35
+      }
+    },
+    "icc": {
+      "source_sha256": "437a67b2d9e6f66cd685c711ca308d7426619140feb42bddf2785753fdf009c4",
+      "bytes": 111164,
+      "inventory": {
+        "code": 0,
+        "pages": 3,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6447104,
+        "images": 1,
+        "image_kib": 106,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 771,
+        "optimize_ms": 0,
+        "host_wall_ms": 10.98
+      }
+    },
+    "signed": {
+      "source_sha256": "e32d0f4fa167614d49659d83ddf033dfd30379ab84e0fd6d6422814294e83ae2",
+      "bytes": 219417,
+      "inventory": {
+        "code": 0,
+        "pages": 3,
+        "features": 10,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6508544,
+        "images": 2,
+        "image_kib": 212,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 13,
+        "graphics": 291,
+        "optimize_ms": 0,
+        "host_wall_ms": 11.03
+      },
+      "rejection": 7
+    },
+    "encrypted": {
+      "source_sha256": "d48d863c1937b350a4b745d2a2e0ca220f2e346822664edff9ca04b08ad5836e",
+      "bytes": 219828,
+      "inventory": {
+        "code": 5,
+        "pages": 0,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 6324224,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "host_wall_ms": 10.08
+      },
+      "rejection": 5
+    }
+  },
+  "reused_engine_corpus": {
+    "text-small": {
+      "bytes": 22924,
+      "source_sha256": "c1f5f29841453aceda91abdf33ff1d3384dd0fc1232d8c9efcd8a39e0386f0ca",
+      "presets": {
+        "lossless": {
+          "code": 0,
+          "pages": 1,
+          "features": 72,
+          "open_ms": 0,
+          "write_ms": 0,
+          "validate_ms": 0,
+          "peak_working_set_bytes": 6823936,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 0,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 0,
+          "host_wall_ms": 12.25,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 21082,
+          "reduction_percent": 8.04,
+          "would_publish": true
+        }
+      }
+    },
+    "text-long": {
+      "bytes": 846051,
+      "source_sha256": "2a6d6e47cac7812eab9045a584b83a923b43027a68676ff89ec4d9686d1dacad",
+      "presets": {
+        "lossless": {
+          "code": 0,
+          "pages": 1000,
+          "features": 72,
+          "open_ms": 49,
+          "write_ms": 46,
+          "validate_ms": 39,
+          "peak_working_set_bytes": 17711104,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 0,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 44,
+          "host_wall_ms": 194.58,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 501,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 1000,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 490334,
+          "reduction_percent": 42.04,
+          "would_publish": true
+        }
+      }
+    },
+    "multilingual": {
+      "bytes": 42916,
+      "source_sha256": "7228674b8f7792f546d89c6dfb1cc3c4c29a6b0dee17456c759d90c1d6d6ddca",
+      "presets": {
+        "lossless": {
+          "code": 0,
+          "pages": 1,
+          "features": 0,
+          "open_ms": 0,
+          "write_ms": 0,
+          "validate_ms": 0,
+          "peak_working_set_bytes": 6975488,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 0,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 1,
+          "host_wall_ms": 13.03,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 39649,
+          "reduction_percent": 7.61,
+          "would_publish": true
+        }
+      }
+    },
+    "vector-mixed": {
+      "bytes": 39365,
+      "source_sha256": "18803d513dc9d3a2e9cce43d9d2800d2ab9bb1ce4f50bfd70a870c5c7c0a8a1e",
+      "presets": {
+        "lossless": {
+          "code": 0,
+          "pages": 4,
+          "features": 0,
+          "open_ms": 0,
+          "write_ms": 3,
+          "validate_ms": 0,
+          "peak_working_set_bytes": 6971392,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 0,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 5,
+          "host_wall_ms": 20.8,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 3,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 4,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 30657,
+          "reduction_percent": 22.12,
+          "would_publish": true
+        }
+      }
+    },
+    "images-scan": {
+      "bytes": 32192359,
+      "source_sha256": "1066cf62a634e40076a134a1dd3cabd18ef66e5976ed9cc7f54676651cc5ba2d",
+      "presets": {
+        "lossless": {
+          "code": 0,
+          "pages": 9,
+          "features": 0,
+          "open_ms": 0,
+          "write_ms": 22,
+          "validate_ms": 0,
+          "peak_working_set_bytes": 13963264,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 0,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 1,
+          "host_wall_ms": 34.72,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 5,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 9,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 32189266,
+          "reduction_percent": 0.01,
+          "would_publish": true
+        },
+        "high": {
+          "code": 0,
+          "pages": 9,
+          "features": 0,
+          "open_ms": 0,
+          "write_ms": 23,
+          "validate_ms": 0,
+          "peak_working_set_bytes": 13967360,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 9,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 1,
+          "host_wall_ms": 35.63,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 5,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 9,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 32189266,
+          "reduction_percent": 0.01,
+          "would_publish": true
+        }
+      }
+    },
+    "large-images": {
+      "bytes": 217689904,
+      "source_sha256": "5ed5da5a79b2ec4e619ddbb9a6eb2c05330cb3f1c70bb6aeced108db8d38dc39",
+      "presets": {
+        "lossless": {
+          "code": 0,
+          "pages": 33,
+          "features": 0,
+          "open_ms": 2,
+          "write_ms": 169,
+          "validate_ms": 1,
+          "peak_working_set_bytes": 20226048,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 0,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 3,
+          "host_wall_ms": 187.74,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 17,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 33,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 217678700,
+          "reduction_percent": 0.01,
+          "would_publish": true
+        },
+        "balanced": {
+          "code": 0,
+          "pages": 33,
+          "features": 0,
+          "open_ms": 2,
+          "write_ms": 173,
+          "validate_ms": 1,
+          "peak_working_set_bytes": 20234240,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 33,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 3,
+          "host_wall_ms": 192.94,
+          "samples": [
+            {
+              "page": 1,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 17,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            },
+            {
+              "page": 33,
+              "mean_absolute_rgb_error": 0.0,
+              "psnr_db": null,
+              "exact_raster": true
+            }
+          ],
+          "output_bytes": 217678700,
+          "reduction_percent": 0.01,
+          "would_publish": true
+        }
+      }
+    },
+    "truncated": {
+      "bytes": 7641,
+      "source_sha256": "85d5797534ffbbc00f3275dc47f171ade8bc36b173e2f0e7124aa3cf44e3a432",
+      "presets": {
+        "lossless": {
+          "code": 4,
+          "pages": 0,
+          "features": 0,
+          "open_ms": 0,
+          "write_ms": 0,
+          "validate_ms": 0,
+          "peak_working_set_bytes": 5939200,
+          "images": 0,
+          "image_kib": 0,
+          "optimized": 0,
+          "skipped": 0,
+          "deduplicated": 0,
+          "recompressed": 0,
+          "pdf_version": 0,
+          "graphics": 0,
+          "optimize_ms": 0,
+          "host_wall_ms": 9.45
+        }
+      }
+    }
+  }
+}

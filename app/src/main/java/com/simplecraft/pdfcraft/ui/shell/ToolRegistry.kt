@@ -33,11 +33,12 @@ internal object ToolRegistry {
         "rotate" -> Manipulation.ROTATE
         "delete-pages" -> Manipulation.DELETE
         "duplicate-pages" -> Manipulation.DUPLICATE
+        "compress" -> Manipulation.COMPRESS
         "organise", "reorder", "crop", "resize" -> Manipulation.ORGANISE
         else -> null
     }
 
-    private fun structural(id: String, label: String) = PdfTool(id, label, ToolCategory.EDIT,
+    private fun structural(id: String, label: String, category: ToolCategory = ToolCategory.EDIT) = PdfTool(id, label, category,
         if (manipulation(id) != null) ToolCapability.MANIPULATE else ToolCapability.PLANNED, requiresQualification = true)
     val openPdf = PdfTool("open-pdf", "Open PDF", ToolCategory.CREATE, ToolCapability.SELECT_PDF, R.drawable.ic_shell_folder)
     private val scan = PdfTool("scan", "Scan to PDF", ToolCategory.CREATE, ToolCapability.SCAN, icon = R.drawable.ic_shell_scan)
@@ -59,7 +60,7 @@ internal object ToolRegistry {
         structural("resize", "Resize pages"),
         structural("delete-pages", "Delete pages"),
         structural("duplicate-pages", "Duplicate pages"),
-        PdfTool("compress", "Compress PDF", ToolCategory.CONVERT),
+        structural("compress", "Compress PDF", ToolCategory.CONVERT),
         PdfTool("pdf-to-images", "PDF to images", ToolCategory.CONVERT),
         PdfTool("office", "Convert Office documents", ToolCategory.CONVERT),
         PdfTool("extract-text", "Extract text", ToolCategory.CONVERT),

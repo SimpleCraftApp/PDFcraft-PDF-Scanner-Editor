@@ -54,6 +54,7 @@ internal fun FilesPage(
     closeSearch: () -> Unit,
     manipulate: ((List<String>) -> Unit)? = null,
     organise: ((String) -> Unit)? = null,
+    compress: ((List<String>) -> Unit)? = null,
     scan: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -183,6 +184,11 @@ internal fun FilesPage(
                 }
                 if (organise != null && selected.size == 1) {
                     TextButton(onClick = { organise(selected.single().id) }) { Text("Organise pages") }
+                }
+                if (compress != null && selected.isNotEmpty()) {
+                    TextButton(onClick = { compress(selected.map { it.id }) }) {
+                        Text(if (selected.size == 1) "Compress PDF" else "Compress ${selected.size} PDFs")
+                    }
                 }
             } else if (folderId == null) {
                 AccessActions(openPdf, selectPdfs, addFolder)
@@ -453,7 +459,7 @@ private fun FolderRow(folder: FolderRecord, onManage: () -> Unit, open: () -> Un
 
 @Composable
 internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Unit, management: ManagementUi,
-    organise: (() -> Unit)? = null) {
+    organise: (() -> Unit)? = null, compress: (() -> Unit)? = null) {
     val detail by collectResult(remember(session, id) { session.repository.details(id) })
     val annotations by collectResult(remember(session, id) { session.management.annotations(id) })
     val document = detail?.getOrNull()
@@ -478,6 +484,8 @@ internal fun DetailsPage(id: String, session: DocumentSession, select: () -> Uni
                     TextButton(onClick = { management.documents(listOf(document), null) }) { Text("Document actions") }
                     if (organise != null && document.location.availability == Availability.AVAILABLE)
                         TextButton(onClick = organise) { Text("Organise pages") }
+                    if (compress != null && document.location.availability == Availability.AVAILABLE)
+                        TextButton(onClick = compress) { Text("Compress PDF") }
                     Detail("Availability", document.location.availability.label())
                     Detail("File size", document.metadata.bytes?.let { Formatter.formatFileSize(context, it) } ?: "Unavailable")
                     Detail("Last modified", document.metadata.modified?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Unavailable")

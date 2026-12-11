@@ -31,8 +31,12 @@ internal data class ToolSource(val uri: Uri, val name: String, val bytes: Long?,
 }
 internal data class ToolOutput(val name: String, val bytes: Long, val uri: Uri, val indexId: String?, val file: File)
 internal data class ToolResult(val id: UUID, val tool: Manipulation, val outputs: List<ToolOutput>, val notes: List<String>)
+internal data class CompressionRow(val input: ToolSource, val preset: CompressionPreset,
+    val output: ToolOutput? = null, val outcome: CompressionOutcome? = null,
+    val inventory: ImageInventory? = null, val message: String? = null)
 internal data class ToolState(val tool: Manipulation? = null, val sources: List<ToolSource> = emptyList(),
-    val phase: Phase? = null, val checking: Boolean = false, val message: String? = null, val result: ToolResult? = null)
+    val phase: Phase? = null, val checking: Boolean = false, val message: String? = null, val result: ToolResult? = null,
+    val compressionRows: List<CompressionRow> = emptyList(), val currentDocument: Int = 0)
 
 internal class ManipulationJobs(private val context: Context, private val repository: DocumentRepository,
     private val scope: CoroutineScope) {
@@ -277,17 +281,24 @@ internal class ManipulationJobs(private val context: Context, private val reposi
     private suspend fun append(source: ToolSource) {
         val current = _state.value
         if (current.sources.any { it.uri == source.uri }) return
-        val limit = if (current.tool == Manipulation.MERGE) MAX_INPUTS else 1
+        val limit = if (current.tool in setOf(Manipulation.MERGE, Manipulation.COMPRESS)) MAX_INPUTS else 1
         if (current.sources.size >= limit) { message("Choose up to $limit PDF documents."); return }
         _state.update { it.copy(sources = it.sources + source) }
         inspect(source, byteArrayOf())
     }
 
     private suspend fun inspect(source: ToolSource, password: ByteArray) {
-        val report = try { transaction.inspect(input(source), password) }
+        var bytes = source.bytes
+        val report = try {
+            if (_state.value.tool == Manipulation.COMPRESS) {
+                val inspected = transaction.inspectCompression(input(source))
+                bytes = inspected.first
+                inspected.second
+            } else transaction.inspect(input(source), password)
+        }
         catch (e: CancellationException) { throw e }
         catch (_: Exception) { StructuralReport(StructuralError.SOURCE, 0, 0) }
-        val updated = source.copy(report = report.takeIf { it.error == StructuralError.SUCCESS },
+        val updated = source.copy(bytes = bytes, report = report.takeIf { it.error == StructuralError.SUCCESS },
             error = report.error.takeUnless { it == StructuralError.SUCCESS })
         _state.update { state -> state.copy(sources = state.sources.map { if (it.uri == source.uri) updated else it }) }
     }
@@ -319,6 +330,59 @@ internal class ManipulationJobs(private val context: Context, private val reposi
             return
         }
         runVerified(tool, current.sources.map(::input), operation, names, tree)
+    }
+
+    fun compress(preset: CompressionPreset, request: CompressionRequest, overrides: Map<Uri, CompressionPreset>, singleName: String) {
+        val selected = _state.value.sources
+        if (active?.isActive == true || _state.value.tool != Manipulation.COMPRESS || selected.isEmpty() || !request.valid()) return
+        if (selected.size == 1 && runCatching { outputNames(singleName, 1) }.isFailure) {
+            message("Choose a valid PDF filename.")
+            return
+        }
+        val lowMemory = context.getSystemService(ActivityManager::class.java).isLowRamDevice
+        val maxBatch = if (lowMemory) 4 else MAX_INPUTS
+        val maxBytes = if (lowMemory) 128L * 1024 * 1024 else MAX_BYTES
+        if (selected.size > maxBatch || selected.filter { it.report != null }.sumOf { it.bytes ?: MAX_BYTES } > maxBytes) {
+            message("This batch can process up to $maxBatch PDFs and ${maxBytes / (1024 * 1024)} MiB.")
+            return
+        }
+        _state.update { it.copy(phase = Phase.PREPARING, compressionRows = emptyList(), message = null, result = null) }
+        active = scope.launch {
+            try {
+                for ((index, source) in selected.withIndex()) {
+                    val individual = overrides[source.uri]
+                        ?.takeUnless { it in setOf(CompressionPreset.TARGET, CompressionPreset.CUSTOM) }
+                    val applied = individual?.let { CompressionRequest(CompressionSettings(it.dpi, it.quality)) } ?: request
+                    val label = individual ?: preset
+                    _state.update { it.copy(phase = Phase.OPENING, currentDocument = index + 1) }
+                    val row = try {
+                        if (source.report == null) fail(source.error ?: StructuralError.SOURCE)
+                        val flags = source.report.features
+                        if (flags and SIGNATURE != 0) fail(StructuralError.SIGNED_DOCUMENT)
+                        if (flags and ENCRYPTED != 0) fail(StructuralError.UNSUPPORTED_SECURITY)
+                        if (!applied.settings.lossless && flags and (COMPLEX_CATALOG or PAGE_ANNOTATIONS) != 0)
+                            fail(StructuralError.PRESERVATION)
+                        val name = if (selected.size == 1) outputNames(singleName, 1).single()
+                            else compressionName(source.name, index)
+                        val result = transaction.execute(listOf(input(source)), Operation.Compress(applied), listOf(name), byteArrayOf(),
+                            PrivateDestination(context, root, Manipulation.COMPRESS.name)) { phase ->
+                            if (phase != Phase.COMPLETE) _state.update { it.copy(phase = phase) }
+                        }
+                        withContext(NonCancellable) {
+                            val verified = readResult(File(root, result.id.toString()), emptyList())
+                            _state.update { it.copy(result = verified) }
+                            CompressionRow(source, label, verified.outputs.single(), result.compression, result.reports.single().images)
+                        }
+                    } catch (error: CancellationException) { throw error }
+                    catch (error: StructuralException) { CompressionRow(source, label, message = problem(error.error)) }
+                    catch (_: Exception) { CompressionRow(source, label, message = "This PDF could not be compressed.") }
+                    _state.update { it.copy(compressionRows = it.compressionRows + row) }
+                }
+            } catch (error: CancellationException) {
+                message("Remaining compression jobs cancelled. Verified results stay in Files.")
+                throw error
+            } finally { _state.update { it.copy(phase = null, currentDocument = 0) } }
+        }
     }
 
     private fun runVerified(tool: Manipulation, inputs: List<StructuralInput>, operation: Operation, names: List<String>,
@@ -491,10 +555,16 @@ internal fun problem(error: StructuralError): String = when (error) {
     StructuralError.STORAGE -> "There is not enough free storage for a verified copy."
     StructuralError.SOURCE, StructuralError.SOURCE_CHANGED -> "A source PDF changed or is inaccessible. Select it again."
     StructuralError.IMAGE -> "This image could not be decoded. Choose a supported JPEG, PNG, WebP or HEIF image within the size limit."
+    StructuralError.NOT_SMALLER -> "No verified candidate was smaller. The original is available in Files."
     StructuralError.DAMAGED, StructuralError.WARNINGS -> "This PDF could not be verified without repair."
     StructuralError.CONFLICT -> "Choose a different output name."
     StructuralError.PUBLICATION -> "The destination could not be verified. Check it for an incomplete copy before trying again."
     StructuralError.BUSY -> "Another PDF operation is running."
     StructuralError.DEADLINE, StructuralError.WORKER -> "The PDF worker stopped. You can try again."
     else -> "The operation could not produce a verified PDF."
+}
+
+private fun compressionName(name: String, index: Int): String {
+    val stem = name.substringBeforeLast('.').take(58).trim().filterNot { it.isISOControl() || it in "\\/:*?\"<>|" }
+    return runCatching { outputNames("${stem}_compressed", 1).single() }.getOrDefault("Compressed-${index + 1}.pdf")
 }

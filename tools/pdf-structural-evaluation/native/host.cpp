@@ -35,7 +35,7 @@ structural::Result execute(int argc, char** argv)
 {
     if (argc < 6 || argc - 5 > structural::max_inputs) return {Code::invalid_request};
     int mode = integer(argv[1]);
-    if (mode < 0 || mode > 3) return {Code::invalid_request};
+    if (mode < 0 || mode > 5) return {Code::invalid_request};
     std::vector<int> mapping;
     std::string_view raw(argv[4]);
     while (!raw.empty()) {
@@ -69,14 +69,14 @@ structural::Result execute(int argc, char** argv)
     }
 
     File output;
-    if (mode) {
+    if (mode != 0 && mode != 5) {
         output.reset(std::fopen(argv[2], "w+bx"));
         if (!output) return {Code::output};
     }
     auto result = structural::run(static_cast<Mode>(mode), streams, output.get(),
         mapping, integer(argv[3]), password.bytes.data());
     output.reset();
-    if (mode && result.code != Code::success) std::filesystem::remove(argv[2]);
+    if (mode != 0 && mode != 5 && result.code != Code::success) std::filesystem::remove(argv[2]);
     return result;
 }
 }
@@ -91,8 +91,11 @@ int main(int argc, char** argv)
     memory.cb = sizeof(memory);
     GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof(memory));
     std::printf("{\"code\":%d,\"pages\":%d,\"features\":%d,\"open_ms\":%d,\"write_ms\":%d,"
-        "\"validate_ms\":%d,\"peak_working_set_bytes\":%llu}\n", static_cast<int>(result.code), result.pages,
+        "\"validate_ms\":%d,\"peak_working_set_bytes\":%llu,\"images\":%d,\"image_kib\":%d,"
+        "\"optimized\":%d,\"skipped\":%d,\"deduplicated\":%d,\"recompressed\":%d,"
+        "\"pdf_version\":%d,\"graphics\":%d,\"optimize_ms\":%d}\n", static_cast<int>(result.code), result.pages,
         result.features, result.open_ms, result.write_ms, result.validate_ms,
-        static_cast<unsigned long long>(memory.PeakWorkingSetSize));
+        static_cast<unsigned long long>(memory.PeakWorkingSetSize), result.images, result.image_kib, result.optimized,
+        result.skipped, result.deduplicated, result.recompressed, result.pdf_version, result.graphics, result.optimize_ms);
     return 0;
 }

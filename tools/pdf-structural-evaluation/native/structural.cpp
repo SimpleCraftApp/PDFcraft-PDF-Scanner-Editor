@@ -1,4 +1,5 @@
 #include "structural.h"
+#include "compression.h"
 
 #include <qpdf/Pipeline.hh>
 #include <qpdf/QPDF.hh>
@@ -12,6 +13,7 @@
 #include <chrono>
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <set>
 #include <vector>
 #ifdef __ANDROID__
@@ -270,12 +272,15 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
     try {
         const bool assembling = mode == Mode::assemble;
         const bool selecting = mode == Mode::select || assembling;
-        const size_t stride = assembling ? assembly_stride : 2;
+        const bool compressing = mode == Mode::compress;
+        const bool inspection = mode == Mode::inspect || mode == Mode::compression_info;
+        const size_t stride = assembling ? assembly_stride : compressing ? 4 : 2;
         if (input.empty() || input.size() > max_inputs || pairs.size() % stride != 0 ||
             pairs.size() > stride * max_selections || (!selecting && input.size() != 1) ||
-            (mode == Mode::inspect ? output || !pairs.empty() || angle : !output || pairs.empty()) ||
+            (inspection ? output || !pairs.empty() || angle : !output || pairs.empty()) ||
             (mode == Mode::rotate ? angle != 90 && angle != 180 && angle != 270 : angle != 0))
             throw Code::invalid_request;
+        const auto compression = compressing ? std::optional<Compression>(compression_request(pairs)) : std::nullopt;
 
         auto start = Clock::now();
         std::vector<std::unique_ptr<QPDF>> sources;
@@ -311,8 +316,15 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         result.open_ms = elapsed(start);
         result.pages = static_cast<int>(opened_pages);
         if (mode == Mode::inspect) return result;
+        if (mode == Mode::compression_info) {
+            start = Clock::now();
+            compression_info(*sources.front(), pages.front(), result);
+            result.optimize_ms = elapsed(start);
+            if (sources.front()->anyWarnings()) throw Code::warnings;
+            return result;
+        }
         if (result.features & has_signature) throw Code::signed_document;
-        if (selecting && (result.features & encrypted)) throw Code::unsupported_security;
+        if ((selecting || compressing) && (result.features & encrypted)) throw Code::unsupported_security;
         if (selecting && (result.features & complex_catalog)) throw Code::preservation;
         if (assembling && (result.features & page_annotations)) throw Code::preservation;
 
@@ -327,7 +339,15 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         }
         std::set<int> rotations;
         std::vector<PageShape> expected_shapes;
-        for (size_t i = 0; i < pairs.size(); i += stride) {
+        std::vector<std::string> expected_streams;
+        if (compression) {
+            start = Clock::now();
+            expected_streams = page_content_digests(pages.front());
+            for (auto& page : pages.front()) expected_shapes.push_back(shape(page));
+            optimize(*destination, pages.front(), *compression, result);
+            result.optimize_ms = elapsed(start);
+        }
+        for (size_t i = 0; !compressing && i < pairs.size(); i += stride) {
             int doc = pairs[i];
             int page = pairs[i + 1];
             if (assembling && doc == -1) {
@@ -369,6 +389,7 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         writer.setStreamDataMode(qpdf_s_preserve);
         writer.setDecodeLevel(qpdf_dl_none);
         writer.setPreserveEncryption(true);
+        if (compression) compression_writer(writer, *compression);
         for (auto& source : sources) writer.setMinimumPDFVersion(source->getPDFVersion(), source->getExtensionLevel());
         writer.write();
         sink.finish();
@@ -393,6 +414,7 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
                     !std::equal(actual.crop.begin(), actual.crop.end(), expected_shape.crop.begin(), close))
                     throw Code::invalid_output;
             }
+            if (compression && page_content_digests(verified) != expected_streams) throw Code::invalid_output;
             if (verify.isEncrypted()) {
                 auto encryption = [](QPDF& pdf) {
                     int r = 0, p = 0, v = 0;

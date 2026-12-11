@@ -27,3 +27,7 @@ Stage 4A.1 adds a standalone developer lab for QPDF structural processing. The p
 Stage 4A.2 implements six structural tools in the explicitly gated app build. It uses stable QPDF 12.4.3 offline and keeps outputs separate from their sources. See [manipulation tools](docs/PDF_MANIPULATION.md), [job recovery](docs/PDF_PROCESSING_JOBS.md) and the [preservation policy](docs/PDF_PRESERVATION_POLICY.md).
 
 Development prioritises functional capabilities and automated regression checks. Consolidated visual and functional audits follow the major implementation stages. [Known issues](docs/KNOWN_ISSUES.md)
+
+## Stage 6A qualification
+
+The structural qualification build adds offline PDF compression, a target-size search, before-and-after previews and sequential batch processing. Each verified result is saved separately. See the [compression workflow](docs/PDF_COMPRESSION.md) and [measured results](docs/COMPRESSION_BENCHMARKS.md).

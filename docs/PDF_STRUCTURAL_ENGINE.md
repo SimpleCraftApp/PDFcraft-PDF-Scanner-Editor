@@ -37,3 +37,7 @@ The app and lab compile the same managed worker contract and JNI source. An expl
 ## Stage 4B assembly
 
 Assembly uses QPDF 12.4.3 in the existing isolated process. The new fixed-width plan carries a source page, relative rotation, visual crop margins, and optional resize parameters, or blank-paper geometry. Reopening validates page order geometry, crop boxes and rotations. Android samples dimensions independently and the host checks representative raster bounds and text. The engine preserves vector streams and applies a form placement for both resizing modes. [Assembly architecture](PDF_DOCUMENT_ASSEMBLY.md)
+
+## Stage 6A compression
+
+The same isolated worker accepts typed compression preflight and transformation requests. Compression rewrites the existing QPDF object graph and checks the copy on reopen. For supported image streams it uses the already bundled JPEG and Flate codecs. See [embedded image optimisation](PDF_IMAGE_OPTIMISATION.md).
