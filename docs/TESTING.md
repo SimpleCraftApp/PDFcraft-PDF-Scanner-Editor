@@ -165,3 +165,7 @@ Use the `conversion` instrumentation suite on Android 29 and live 16 KiB Android
 ## Stage 6C
 
 Run the `office` Android instrumentation suite and use the Windows Office verifier for independent output inspection. Fixtures are included only in the instrumentation APK. [Office benchmarks](OFFICE_CONVERSION_BENCHMARKS.md)
+
+## Stage 7 checks
+
+Use the editing instrumentation suite for annotation and form persistence and erroneous signature fields. Independent fixtures and validation commands live under tools/pdf-structural-evaluation. [Benchmarks](ANNOTATION_FORM_SIGNATURE_BENCHMARKS.md)

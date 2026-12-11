@@ -49,3 +49,7 @@ Conversion adds no runtime dependencies or permissions. The toolkit uses Android
 ## Stage 6C
 
 Office routes use platform ZIP, XML and graphics APIs and existing PDF components. The independent development verifier uses Office and PDF inspection packages on Windows. The application adds no runtime package, permission, font or native Office engine. [Engine evaluation](OFFICE_ENGINE_EVALUATION.md)
+
+## Stage 7 dependencies
+
+Stage 7 adds zero APK dependencies. It uses the existing QPDF runtime and Android renderer. The separate host lab uses pypdf and OpenSSL for independent verification, with Poppler for rendering. [Digital signature qualification](DIGITAL_SIGNATURE_QUALIFICATION.md)

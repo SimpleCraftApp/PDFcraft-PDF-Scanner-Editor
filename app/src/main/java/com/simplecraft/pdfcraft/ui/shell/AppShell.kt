@@ -19,6 +19,8 @@ import androidx.core.net.toUri
 import com.simplecraft.pdfcraft.documents.*
 import com.simplecraft.pdfcraft.BuildConfig
 import com.simplecraft.pdfcraft.structural.CompressionScreen
+import com.simplecraft.pdfcraft.structural.EditEntry
+import com.simplecraft.pdfcraft.structural.PdfEditingScreen
 import com.simplecraft.pdfcraft.conversion.ConversionQueueState
 import com.simplecraft.pdfcraft.conversion.ConversionRoute
 import com.simplecraft.pdfcraft.conversion.ConversionScreen
@@ -49,6 +51,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val conversions = if (BuildConfig.STRUCTURAL_TOOLS) session.conversion else null
     val conversionState = if (conversions != null) conversions.state.collectAsState().value else ConversionQueueState()
     var conversionPage by rememberSaveable { mutableStateOf<Int?>(null) }
+    var editing by remember { mutableStateOf<EditEntry?>(null) }
+    var editUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var editPage by remember { mutableIntStateOf(0) }
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
     var scannerOpen by rememberSaveable { mutableStateOf(false) }
     var organiserReader by rememberSaveable { mutableStateOf<String?>(null) }
@@ -100,8 +105,21 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
         organiserReader = null
         organiserRoute = null
     }
+    fun startEditing(entry: EditEntry, id: String? = null, page: Int = 0) {
+        if (jobs == null || toolState.tool != null || conversionState.route != null) return
+        scope.launch {
+            editUri = id?.let { repository.readerEntry(it).getOrNull()?.first?.location?.uri?.toUri() }
+            editPage = if (editUri == null) 0 else page
+            session.reader.hide()
+            readerId = null
+            details = null
+            route = Destination.TOOLS.route
+            editing = entry
+        }
+    }
     val onTool: (PdfTool) -> Unit = { candidate ->
         if (candidate.capability == ToolCapability.SCAN) scannerOpen = true
+        else if (candidate.capability == ToolCapability.REVIEW) ToolRegistry.editing(candidate.id)?.let { startEditing(it) }
         else if (candidate.capability == ToolCapability.CONVERT) ToolRegistry.conversion(candidate.id)?.let { startConversion(it) }
         else ToolRegistry.manipulation(candidate.id)?.let { startTool(it) }
     }
@@ -150,8 +168,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
             back != null -> route = back.route
         }
     }
-    PredictiveBackHandler(enabled = scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null ||
-        folderBack || back != null || selection.isNotEmpty()) { events ->
+    PredictiveBackHandler(enabled = editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null ||
+        folderBack || back != null || selection.isNotEmpty())) { events ->
         try {
             events.collect { backProgress = it.progress }
             navigateBack()
@@ -236,7 +254,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = useNavigationRail(maxWidth.value, maxHeight.value)
-        val showNav = !scannerOpen && readerId == null && details == null && toolState.tool == null && conversionState.route == null && navigation.panel?.showsNavigation != false
+        val showNav = editing == null && !scannerOpen && readerId == null && details == null && toolState.tool == null && conversionState.route == null && navigation.panel?.showsNavigation != false
         val select: (Destination) -> Unit = { selection = arrayListOf(); route = navigation.select(it).route }
         val search: (() -> Unit)? = if (readerId == null && details == null && navigation.panel == null &&
             (navigation.destination == Destination.HOME || navigation.destination == Destination.FILES)
@@ -257,6 +275,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (scannerOpen || readerId == null || details != null) Toolbar(
                         title = when {
+                            editing != null -> editing?.label ?: "Review PDF"
                             scannerOpen -> "Document scanner"
                             details != null -> "Document details"
                             readerId != null -> readerState.name ?: "PDF reader"
@@ -265,8 +284,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                             else -> navigation.panel?.title ?: if (navigation.destination == Destination.HOME) "PDFcraft"
                             else navigation.destination.label
                         },
-                        up = if (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selection.isNotEmpty()) navigateBack else null,
-                        search = search.takeIf { !scannerOpen && toolState.tool == null && conversionState.route == null },
+                        up = if (editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selection.isNotEmpty())) navigateBack else null,
+                        search = search.takeIf { editing == null && !scannerOpen && toolState.tool == null && conversionState.route == null },
                         wordmark = !scannerOpen && readerId == null && details == null && navigation.destination == Destination.HOME,
                     )
                     if (intakeBusy) {
@@ -283,7 +302,10 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                     }) {
                         val currentDetails = details
                         val currentReader = readerId
-                        if (scannerOpen) {
+                        val currentEditor = editing
+                        if (currentEditor != null) {
+                            PdfEditingScreen(currentEditor, editUri, editPage) { editing = null; editUri = null }
+                        } else if (scannerOpen) {
                             ScanScreen(session.scanner,
                                 open = { scannerOpen = false; openRecord(it) },
                                 organise = if (jobs != null && toolState.tool == null) ({ id ->
@@ -315,6 +337,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     onOrganise = if (jobs != null) ({ startTool(Manipulation.ORGANISE, listOf(currentReader)) }) else null,
                                     onCompress = if (jobs != null) ({ startTool(Manipulation.COMPRESS, listOf(currentReader)) }) else null,
                                     onConvert = if (conversions != null && toolState.tool == null) ({ page -> startConversion(ConversionRoute.PDF_PNG, listOf(currentReader), page) }) else null,
+                                    onEdit = if (jobs != null) ({ page -> startEditing(EditEntry.ANNOTATE, currentReader, page) }) else null,
                                 )
                             }
                         } else if (conversions != null && conversionState.route != null) {

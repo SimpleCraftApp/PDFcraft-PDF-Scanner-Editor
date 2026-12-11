@@ -104,6 +104,7 @@ internal fun PremiumReader(
     onOrganise: (() -> Unit)? = null,
     onCompress: (() -> Unit)? = null,
     onConvert: ((Int) -> Unit)? = null,
+    onEdit: ((Int) -> Unit)? = null,
 ) {
     val raster by session.rasters.collectAsState()
     val scope = rememberCoroutineScope()
@@ -276,6 +277,7 @@ internal fun PremiumReader(
                         if (onOrganise != null) DropdownMenuItem(text = { Text("Organise pages") }, onClick = { menu = false; onOrganise() })
                         if (onCompress != null) DropdownMenuItem(text = { Text("Compress PDF") }, onClick = { menu = false; onCompress() })
                         if (onConvert != null) DropdownMenuItem(text = { Text("Convert current page") }, onClick = { menu = false; onConvert(current) })
+                        if (onEdit != null) DropdownMenuItem(text = { Text("Annotate, fill or sign") }, onClick = { menu = false; onEdit(current) })
                         DropdownMenuItem(text = { Text("Share original PDF") }, onClick = { menu = false; onShare() })
                         DropdownMenuItem(text = { Text("Reader preferences") }, onClick = { menu = false; settings = true })
                     }

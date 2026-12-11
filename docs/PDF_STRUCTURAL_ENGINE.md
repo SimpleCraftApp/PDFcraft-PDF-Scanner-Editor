@@ -45,3 +45,7 @@ The same isolated worker accepts typed compression preflight and transformation 
 ## Stage 6B embedded images
 
 The isolated QPDF worker can extract original bytes from qualified standalone JPEG streams. It follows painted forms with bounded traversal, respects page selections and prevents encrypted export. [Conversion architecture](CONVERSION_ARCHITECTURE.md)
+
+## In-place object graph editing of a copy
+
+Stage 7 mode writes new appearance streams and supported widget values in the existing QPDF graph. It validates page shape and content before the Android transaction can publish. [Annotation architecture](PDF_ANNOTATION_ARCHITECTURE.md)

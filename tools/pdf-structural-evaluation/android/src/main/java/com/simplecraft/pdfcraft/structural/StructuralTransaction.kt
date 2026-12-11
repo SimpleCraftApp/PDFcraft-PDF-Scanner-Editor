@@ -88,6 +88,18 @@ internal class StructuralTransaction(
         before to report
     }
 
+    suspend fun editingFields(input: StructuralInput, page: Int, expected: Fingerprint): List<EditField> =
+        acquire(input).use { lease ->
+            val before = withContext(Dispatchers.IO) { fingerprint(lease.descriptor, MAX_BYTES) }
+            if (before != expected) fail(StructuralError.SOURCE_CHANGED)
+            val fields = engine().use { it.editingInfo(lease.descriptor, page, deadlineSeconds(before.bytes)) }
+            withContext(Dispatchers.IO) {
+                lease.checkAccess()
+                if (fingerprint(lease.descriptor, MAX_BYTES) != before) fail(StructuralError.SOURCE_CHANGED)
+            }
+            fields
+        }
+
     suspend fun inspectCompression(input: StructuralInput): Pair<Long, StructuralReport> = acquire(input).use { lease ->
         val bytes = withContext(Dispatchers.IO) { Os.fstat(lease.descriptor.fileDescriptor).st_size }
         if (bytes !in 1..MAX_BYTES) fail(StructuralError.SIZE_LIMIT)

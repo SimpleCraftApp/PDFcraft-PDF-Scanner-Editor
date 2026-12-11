@@ -24,3 +24,7 @@ The organiser conservatively blocks source annotations and complex catalogs, inc
 ## Stage 6A compression
 
 The whole-document compression policy preserves decoded page content and verifies page geometry. Detected encryption and signatures block compression. See the [compression preservation policy](COMPRESSION_PRESERVATION_POLICY.md).
+
+## Annotation and form exports
+
+Stage 7 retains the original file and checks geometry and content streams for every page. Signature and encryption restrictions still apply. Existing manipulation routes retain their previous annotation and form restrictions. [Verified editing](PDF_ANNOTATION_ARCHITECTURE.md)

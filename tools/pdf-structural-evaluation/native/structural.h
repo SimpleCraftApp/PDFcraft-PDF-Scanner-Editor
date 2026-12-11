@@ -6,7 +6,8 @@
 #include <span>
 
 namespace structural {
-enum class Mode { inspect, select, rotate, assemble, compress, compression_info, extract_images };
+enum class Mode { inspect, select, rotate, assemble, compress, compression_info, extract_images, edit };
+constexpr int max_edit_wire = 24'000;
 enum class Code {
     success, invalid_request, source, size_limit, damaged, password, unsupported_security,
     signed_document, preservation, warnings, output, invalid_output, memory, internal

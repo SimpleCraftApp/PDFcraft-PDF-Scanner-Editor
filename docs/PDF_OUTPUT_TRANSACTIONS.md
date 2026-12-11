@@ -42,3 +42,7 @@ Verified private publication accepts the typed format's extension and MIME. Conv
 ## Stage 6C
 
 The same publication protocol accepts typed DOCX, XLSX, PPTX and CSV results. Office outputs are reopened and relevant contents checked before private commit and external readback. [Office security](OFFICE_CONVERSION_SECURITY.md)
+
+## Edited PDFs
+
+The shared transaction fingerprints the evidence source, opens private staging, independently checks geometry and only then publishes the edited PDF through the folder provider. [Annotation architecture](PDF_ANNOTATION_ARCHITECTURE.md)

@@ -49,3 +49,7 @@ Source descriptors stay read-only and outputs are verified before publication. H
 ## Stage 6C
 
 Office inspection rejects unsupported active inputs and constrains archive and XML data before layout. Formulas are treated as stored values, and CSV output protects suspected formula-like cells. [Office conversion security](OFFICE_CONVERSION_SECURITY.md)
+
+## Editing and signatures
+
+Signed and encrypted documents are protected against Stage 7 writes. The app's digital signature screen reports declarations without assigning trust. Visual signatures remain local. [Digital signature inspection](PDF_DIGITAL_SIGNATURES.md)

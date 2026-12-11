@@ -59,3 +59,7 @@ Typed conversion routes compose the existing isolated reader, structural worker,
 ## Stage 6C
 
 Office conversion extends managed typed conversion and retains the existing isolated PDF reader. Separate high-fidelity Office engines require their own isolation assessment. [Engine evaluation](OFFICE_ENGINE_EVALUATION.md)
+
+## PDF review and signing
+
+The qualification editor combines the existing isolated renderer with bounded annotation and form writes in the existing structural worker. [Editing architecture](PDF_ANNOTATION_ARCHITECTURE.md)

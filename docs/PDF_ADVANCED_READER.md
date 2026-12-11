@@ -22,3 +22,7 @@ Stage 3B.3 is implemented and compilation-tested on Windows. No connected device
 Stage 3B.2 limitations still needing device evidence include geometry shifts with unusual page ratios, reopening at the saved fit without manual zoom, zoomed-page navigation, tile refinement under rapid gestures, thumbnail scheduling and memory-pressure behavior. Sepia was evaluated as a potential display-only filter and left for later visual qualification. Outlines, original page labels, tagged PDF semantics and cross-page selection remain unavailable. OCR for scanned pages is planned separately.
 
 The Windows PDFium evidence supports continued evaluation of a single-engine fallback if Android results reveal a material gap. A cross-engine text overlay needs matched crop, rotation, glyph and layout evidence first. Stage 4A preparation can evaluate QPDF separately for structural operations in a controlled lab, with an audited licence and update path, atomic output, source preservation and independent integrity checks. Stage 3B.3 does not integrate QPDF or a production fallback. See [engine evaluation](PDF_ENGINE_EVALUATION.md#stage-3b3-fallback-assessment).
+
+## Annotation preview
+
+The editor uses the isolated page renderer for a bounded preview and transforms draft points into original PDF coordinates. [Coordinate system](PDF_COORDINATE_SYSTEM.md)

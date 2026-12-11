@@ -39,3 +39,7 @@ The structural qualification build adds offline PDF-to-image and PDF-to-text exp
 ## Stage 6C qualification
 
 PDFcraft provides offline basic Office-to-PDF, editable PDF-to-DOCX, conservative text table extraction, CSV conversion and image-based PowerPoint output in the structural qualification build. [Office conversion](docs/OFFICE_CONVERSION.md) · [Capability matrix](docs/OFFICE_CONVERSION_CAPABILITIES.md)
+
+## Stage 7 editing in the qualification build
+
+Use Review and sign or open the current reader page in the editor. The app saves editable annotation appearances, supported AcroForm values and visual signatures to a verified copy. Digital signature inspection reports structural information. [Stage 7 editing](docs/PDF_ANNOTATIONS.md)

@@ -25,3 +25,7 @@ Conversion reports preparation, rendering or extraction, layout and verification
 ## Stage 6C
 
 Office jobs show source inspection, layout, reconstruction, rendering and output verification as work proceeds. The single-PDF table review can pause generation before processing the selected corrections. [PDF table review](PDF_TABLE_EXTRACTION.md)
+
+## Editing operations
+
+Edits use the shared exclusive execution slot, worker deadline and cancellation. Drafts are held in editor memory. [Annotation architecture](PDF_ANNOTATION_ARCHITECTURE.md)
