@@ -39,3 +39,7 @@ The reader menu opens the qualification editor at the current page while preserv
 ## Recognise a page
 
 The qualification reader offers Recognise current page. Open an exported searchable PDF to use the existing text selection and search on supported Android devices. [Searchable PDFs](SEARCHABLE_PDF_GENERATION.md)
+
+## Edit the current page
+
+The reader opens the current page in the content editor when the structural qualification build is enabled. The editor renders a verified draft using the same reader engine. [Content editor](PDF_CONTENT_EDITING.md)

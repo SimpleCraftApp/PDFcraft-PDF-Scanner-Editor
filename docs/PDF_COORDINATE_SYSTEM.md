@@ -7,3 +7,7 @@ Existing content, MediaBox, CropBox and rotation are verified again after saving
 ## OCR regions
 
 The OCR writer uses the shared display-to-page mapping for crop and page rotation and reverses recognition preprocessing. [OCR text geometry](OCR_TEXT_GEOMETRY.md)
+
+## Content editor coordinates
+
+Stage 9 reuses the crop and media intersection and top-left 10,000-unit grid. Text positioning uses a baseline. Visible edits currently qualify unrotated unit-scale pages. [Page objects](PDF_PAGE_OBJECTS.md)

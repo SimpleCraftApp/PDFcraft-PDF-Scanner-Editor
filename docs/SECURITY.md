@@ -57,3 +57,7 @@ Signed and encrypted documents are protected against Stage 7 writes. The app's d
 ## OCR trust boundaries
 
 Model data comes from the pinned catalogue. Compressed user images go through Android's decoder before OCR, and the engine receives a bounded bitmap. [OCR safety](OCR_PRIVACY_AND_SECURITY.md)
+
+## Stage 9 content edits
+
+Content processing uses bounded commands and isolated input handling. Signed and encrypted files are blocked. Secure redaction requires a separate reachability and historical-content policy. [Editing preservation policy](PDF_EDITING_PRESERVATION_POLICY.md)

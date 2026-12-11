@@ -33,3 +33,7 @@ Edits use the shared exclusive execution slot, worker deadline and cancellation.
 ## OCR job limits
 
 Bound the batch to four inputs and 16 pages. Process one raster at a time, and stop the private worker when cancelled or timed out. [OCR architecture](OCR_ARCHITECTURE.md)
+
+## Content editing jobs
+
+Visible content and OCR corrections run as typed structural jobs. Generated draft previews use private staging and the independent Android reader. [Editing architecture](PDF_EDITING_ARCHITECTURE.md)

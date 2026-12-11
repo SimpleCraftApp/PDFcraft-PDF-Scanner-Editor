@@ -57,3 +57,7 @@ Stage 7 adds zero APK dependencies. It uses the existing QPDF runtime and Androi
 ## OCR qualification inputs
 
 Only the OCR qualification build adds Tesseract4Android 4.9.0 Standard and one bundled tessdata_fast model. The wrapper, runtime and model use Apache 2.0. JPEG, PNG and Leptonica retain their own notices. [Engine evaluation](OCR_ENGINE_EVALUATION.md)
+
+## Stage 9 dependencies
+
+Content editing reuses QPDF 12.4.3, existing Android rendering and image decoding, and standard PDF fonts. There are no new runtime libraries or models. [Engine and licence assessment](PDF_EDITING_ENGINE_EVALUATION.md)

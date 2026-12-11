@@ -1,0 +1,674 @@
+{
+  "baseline": {
+    "main": "204fa04933814c9820bcab06b74fdef0ccb9de9d",
+    "stage7PullRequest": 18,
+    "stage8PullRequest": 19,
+    "stage7Implementation": "f0475b2368227297798920b299abc71e80b5f778",
+    "stage8Implementation": "52b7aa572f256f00568c93acc547225e6892a778",
+    "testsPerStage8Profile": 81,
+    "stage8Evidence": "tools/ocr-qualification/evidence/stage-8-android.json"
+  },
+  "builds": [
+    {
+      "profile": "default",
+      "tests": 85.0,
+      "failures": 0.0,
+      "lintErrors": 0,
+      "lintWarnings": 3,
+      "lintIds": [
+        "ObsoleteSdkInt",
+        "MonochromeLauncherIcon",
+        "MonochromeLauncherIcon"
+      ]
+    },
+    {
+      "profile": "qualification",
+      "tests": 85.0,
+      "failures": 0.0,
+      "lintErrors": 0,
+      "lintWarnings": 3,
+      "lintIds": [
+        "ObsoleteSdkInt",
+        "MonochromeLauncherIcon",
+        "MonochromeLauncherIcon"
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "api": 29,
+      "pageSize": 4096,
+      "abi": "x86_64",
+      "suites": [
+        "content",
+        "ocr",
+        "editing",
+        "office",
+        "conversion",
+        "compression",
+        "reader",
+        "documents",
+        "structural",
+        "organiser",
+        "scanner",
+        "scanner-corpus"
+      ],
+      "content": {
+        "passes": 12,
+        "saveMs": 290,
+        "previewPairMs": 833,
+        "nativeWriteMs": 0,
+        "nativeReopenMs": 0,
+        "ocrCorrectionMs": 213,
+        "scanPixelsIdentical": true,
+        "editedBytes": 2094
+      },
+      "independent": {
+        "extraction": true,
+        "untouched_stream": true,
+        "image_bytes": true,
+        "ocr_extraction": true
+      },
+      "ocrOffline": true
+    },
+    {
+      "api": 35,
+      "pageSize": 16384,
+      "abi": "x86_64",
+      "suites": [
+        "content",
+        "ocr",
+        "editing",
+        "office",
+        "conversion",
+        "compression",
+        "reader",
+        "documents",
+        "structural",
+        "organiser",
+        "scanner",
+        "scanner-corpus"
+      ],
+      "content": {
+        "passes": 12,
+        "saveMs": 175,
+        "previewPairMs": 584,
+        "nativeWriteMs": 0,
+        "nativeReopenMs": 0,
+        "ocrCorrectionMs": 180,
+        "scanPixelsIdentical": true,
+        "editedBytes": 2094
+      },
+      "independent": {
+        "extraction": true,
+        "untouched_stream": true,
+        "image_bytes": true,
+        "ocr_extraction": true
+      },
+      "ocrOffline": true
+    }
+  ],
+  "windowsIndependent": {
+    "independent_text": true,
+    "independent_images": true,
+    "untouched_page_pixel_identical": true,
+    "original_sha256": "940c3d8f5243532653d795bef060642c50875621d13f08bd41aa3587f2432ac6",
+    "edit_pixel_bounds": [
+      53,
+      48,
+      601,
+      719
+    ],
+    "fixture_bytes": 1234,
+    "output_bytes": 2279,
+    "overflow_code": 8,
+    "duplicate_code": 1,
+    "windows_samples": [
+      {
+        "code": 0,
+        "pages": 2,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 7098368,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 69.5
+      },
+      {
+        "code": 0,
+        "pages": 2,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 7143424,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 14.04
+      },
+      {
+        "code": 0,
+        "pages": 2,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 7094272,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 13.57
+      },
+      {
+        "code": 0,
+        "pages": 2,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 7086080,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 12.18
+      },
+      {
+        "code": 0,
+        "pages": 2,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 7151616,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 11.6
+      },
+      {
+        "code": 0,
+        "pages": 2,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 7086080,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 11.32
+      },
+      {
+        "code": 0,
+        "pages": 2,
+        "features": 0,
+        "open_ms": 0,
+        "write_ms": 0,
+        "validate_ms": 0,
+        "peak_working_set_bytes": 7086080,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 11.95
+      }
+    ],
+    "ocr_unicode_extraction": true,
+    "ocr_scan_pixel_identical": true,
+    "ocr_windows_sample": {
+      "code": 0,
+      "pages": 1,
+      "features": 0,
+      "open_ms": 0,
+      "write_ms": 0,
+      "validate_ms": 0,
+      "peak_working_set_bytes": 6995968,
+      "images": 0,
+      "image_kib": 0,
+      "optimized": 0,
+      "skipped": 0,
+      "deduplicated": 0,
+      "recompressed": 0,
+      "pdf_version": 0,
+      "graphics": 0,
+      "optimize_ms": 0,
+      "elapsed_ms": 15.79
+    },
+    "image_move_delete": true,
+    "rectangle_color_preserved": true,
+    "blank_page_insertion": true,
+    "unrelated_annotation_preserved": true,
+    "qualified_layer_order": true,
+    "restrictions": {
+      "form": 8,
+      "signature": 7,
+      "encrypted": 5,
+      "target_annotation": 8
+    },
+    "long_fixture_bytes": 33906,
+    "long_windows_samples": [
+      {
+        "code": 0,
+        "pages": 128,
+        "features": 0,
+        "open_ms": 9,
+        "write_ms": 0,
+        "validate_ms": 9,
+        "peak_working_set_bytes": 8327168,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 38.73
+      },
+      {
+        "code": 0,
+        "pages": 128,
+        "features": 0,
+        "open_ms": 11,
+        "write_ms": 1,
+        "validate_ms": 11,
+        "peak_working_set_bytes": 8323072,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 35.26
+      },
+      {
+        "code": 0,
+        "pages": 128,
+        "features": 0,
+        "open_ms": 9,
+        "write_ms": 0,
+        "validate_ms": 9,
+        "peak_working_set_bytes": 8323072,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 32.27
+      },
+      {
+        "code": 0,
+        "pages": 128,
+        "features": 0,
+        "open_ms": 10,
+        "write_ms": 1,
+        "validate_ms": 9,
+        "peak_working_set_bytes": 8368128,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 32.65
+      },
+      {
+        "code": 0,
+        "pages": 128,
+        "features": 0,
+        "open_ms": 10,
+        "write_ms": 1,
+        "validate_ms": 11,
+        "peak_working_set_bytes": 8335360,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 35.64
+      },
+      {
+        "code": 0,
+        "pages": 128,
+        "features": 0,
+        "open_ms": 9,
+        "write_ms": 0,
+        "validate_ms": 9,
+        "peak_working_set_bytes": 8331264,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 32.27
+      },
+      {
+        "code": 0,
+        "pages": 128,
+        "features": 0,
+        "open_ms": 12,
+        "write_ms": 0,
+        "validate_ms": 11,
+        "peak_working_set_bytes": 8335360,
+        "images": 0,
+        "image_kib": 0,
+        "optimized": 0,
+        "skipped": 0,
+        "deduplicated": 0,
+        "recompressed": 0,
+        "pdf_version": 0,
+        "graphics": 0,
+        "optimize_ms": 0,
+        "elapsed_ms": 39.95
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "file": "pdfcraft-stage9-arm64-signed.apk",
+      "bytes": 15454944,
+      "stage8Bytes": 15323872,
+      "deltaBytes": 131072,
+      "sha256": "61fb8fa22615c45dc6ec3e6acfa4106da3dd6ca4cbdca6b1d29122c8b6f1f2f8"
+    },
+    {
+      "file": "pdfcraft-stage9-arm64-unsigned.apk",
+      "bytes": 15438169,
+      "stage8Bytes": 15307097,
+      "deltaBytes": 131072,
+      "sha256": "e8f529938b96c55ad725323bbc7ae507fdb1a5b2f4075efbf6bb80d45f7b4738"
+    },
+    {
+      "file": "pdfcraft-stage9-default-debug.apk",
+      "bytes": 28523424,
+      "stage8Bytes": 28261280,
+      "deltaBytes": 262144,
+      "sha256": "ffa1fdfe0367202a45853db3524c2fb560d259cb446e4088c86a86a0c9ea61b2"
+    },
+    {
+      "file": "pdfcraft-stage9-default-instrumentation.apk",
+      "bytes": 784529,
+      "stage8Bytes": 720934,
+      "deltaBytes": 63595,
+      "sha256": "b5333d2db22f7d8562d9f0930c2d411e4980a163162ff9600394949e4555043d"
+    },
+    {
+      "file": "pdfcraft-stage9-default-release.apk",
+      "bytes": 3235940,
+      "stage8Bytes": 3235940,
+      "deltaBytes": 0,
+      "sha256": "8b7dfb851d5913eb5e2ec454d0fe475db590852b8d80841a796430dd5b945866"
+    },
+    {
+      "file": "pdfcraft-stage9-qualification-debug.apk",
+      "bytes": 50661398,
+      "stage8Bytes": 50235414,
+      "deltaBytes": 425984,
+      "sha256": "f2ed4233d58ccdc62ac1e2b446a8b7e29f09b04c12843909e609ff3924d2614e"
+    },
+    {
+      "file": "pdfcraft-stage9-qualification-instrumentation.apk",
+      "bytes": 2353293,
+      "stage8Bytes": 2288994,
+      "deltaBytes": 64299,
+      "sha256": "e15c71f06c3c84c0c3457dcd5e4372faf523527c9d0b25cca5b994abb507e36b"
+    },
+    {
+      "file": "pdfcraft-stage9-qualification-release.apk",
+      "bytes": 25682550,
+      "stage8Bytes": 25469558,
+      "deltaBytes": 212992,
+      "sha256": "1ae50bbc2f641200ea88b2c7e364a01748e4e074538dc8de9cd78b9f67832f41"
+    },
+    {
+      "file": "pdfcraft-stage9-qualification.aab",
+      "bytes": 17335689,
+      "stage8Bytes": 17099870,
+      "deltaBytes": 235819,
+      "sha256": "7e80446798f25d61a880b012d1e753bc12c5e674d8fa02dbc0a7ffba2e3a22cf"
+    },
+    {
+      "file": "pdfcraft-stage9-universal-signed.apk",
+      "bytes": 25699485,
+      "stage8Bytes": 25486493,
+      "deltaBytes": 212992,
+      "sha256": "b2689c1127cf5721879919ff52881e7ccd651f3e8f31308f20c0e2bf8dd8308b"
+    }
+  ],
+  "packages": [
+    {
+      "alignment": "16 KiB confirmed",
+      "certificate": "Signer #1 certificate SHA-256 digest: 08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+      "nativeLibraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096
+        },
+        {
+          "name": "lib/arm64-v8a/libjpeg.so",
+          "bytes": 251888
+        },
+        {
+          "name": "lib/arm64-v8a/libleptonica.so",
+          "bytes": 2878240
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 2027912
+        },
+        {
+          "name": "lib/arm64-v8a/libpngx.so",
+          "bytes": 219880
+        },
+        {
+          "name": "lib/arm64-v8a/libtesseract.so",
+          "bytes": 4164360
+        }
+      ],
+      "sha256": "61FB8FA22615C45DC6EC3E6ACFA4106DA3DD6CA4CBDCA6B1D29122C8B6F1F2F8",
+      "bytes": 15454944,
+      "apk": "pdfcraft-stage9-arm64-signed.apk"
+    },
+    {
+      "alignment": "16 KiB confirmed",
+      "certificate": "Signer #1 certificate SHA-256 digest: 08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+      "nativeLibraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096
+        },
+        {
+          "name": "lib/arm64-v8a/libjpeg.so",
+          "bytes": 251888
+        },
+        {
+          "name": "lib/arm64-v8a/libleptonica.so",
+          "bytes": 2878240
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 2027912
+        },
+        {
+          "name": "lib/arm64-v8a/libpngx.so",
+          "bytes": 219880
+        },
+        {
+          "name": "lib/arm64-v8a/libtesseract.so",
+          "bytes": 4164360
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760
+        },
+        {
+          "name": "lib/x86_64/libjpeg.so",
+          "bytes": 281728
+        },
+        {
+          "name": "lib/x86_64/libleptonica.so",
+          "bytes": 3104384
+        },
+        {
+          "name": "lib/x86_64/libpdfcraft_structural.so",
+          "bytes": 2220680
+        },
+        {
+          "name": "lib/x86_64/libpngx.so",
+          "bytes": 231224
+        },
+        {
+          "name": "lib/x86_64/libtesseract.so",
+          "bytes": 4332136
+        }
+      ],
+      "sha256": "B2689C1127CF5721879919FF52881E7CCD651F3E8F31308F20C0E2BF8DD8308B",
+      "bytes": 25699485,
+      "apk": "pdfcraft-stage9-universal-signed.apk"
+    }
+  ],
+  "qpdfLibraries": [
+    {
+      "library": "lib/arm64-v8a/libpdfcraft_structural.so",
+      "bytes": 2027912,
+      "stage8Bytes": 1956800,
+      "deltaBytes": 71112
+    },
+    {
+      "library": "lib/x86_64/libpdfcraft_structural.so",
+      "bytes": 2220680,
+      "stage8Bytes": 2139800,
+      "deltaBytes": 80880
+    }
+  ],
+  "symbols": [
+    {
+      "file": "arm64-v8a.structural.dbg",
+      "bytes": 35994312,
+      "sha256": "833422e863529fa1ff4efe1fc73f2af85f54298e231d9670873934e141fe0ea0",
+      "buildId": "b9ce0996bb6dd39b24952851110046ad61f17a74"
+    },
+    {
+      "file": "x86_64.structural.dbg",
+      "bytes": 33768232,
+      "sha256": "07edc3ac9e9591389559e983b194b18d45aae2d007b884237cff271c461962b9",
+      "buildId": "0801f337c389c6bd646b8d45cb41f25fb1f051f3"
+    }
+  ],
+  "permissions": {
+    "qualification": [
+      "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='android.permission.CAMERA'",
+      "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ],
+    "default": [
+      "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='android.permission.CAMERA'",
+      "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ]
+  },
+  "dependencies": {
+    "newRuntimeLibraries": 0,
+    "newRuntimePermissions": 0,
+    "newFontBytes": 0,
+    "QpdfVersion": "12.4.3",
+    "ocrRuntimeAarBytes": 12848454,
+    "bundledModelBytes": 4113088
+  },
+  "storage": {
+    "initialDriveCFreeBytes": 48071233536,
+    "preBuildDriveCFreeBytes": 48407707648,
+    "measuredDriveCFreeBytes": 45480161280,
+    "stage9WorkLogicalBytes": 326475919.0,
+    "androidFixtureBytes": 1987.0,
+    "newEditorSourceBytes": 65997.0,
+    "stage9EditorObjectBytes": 9579590.0,
+    "nativeSymbolsUncompressedBytes": 69762544.0,
+    "sharedDriveSnapshot": true
+  },
+  "signedUi": {
+    "undoRedo": true,
+    "queuedTypographyEdit": true,
+    "defaultEditorGated": true,
+    "renderedDraft": true,
+    "signedLaunch": true,
+    "objectInspection": true,
+    "pdfPicker": true,
+    "activityRecreation": true,
+    "savedThroughAndroidFolderPicker": true,
+    "independentSavedFontVerification": true,
+    "savedFileBytes": 1594
+  },
+  "releaseGates": [
+    "Physical ARM64 and Poco F6 runtime",
+    "Broader document and device memory corpus",
+    "TalkBack and live provider failure testing",
+    "Complex fonts and graphics",
+    "Durable unsaved drafts",
+    "Commercial distribution review"
+  ]
+}

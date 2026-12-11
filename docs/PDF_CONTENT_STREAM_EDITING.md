@@ -1,0 +1,5 @@
+# PDF content stream editing
+
+The worker uses QPDF token offsets in a bounded decoded stream. It accepts isolated top-level graphics-state groups with tightly checked operator sequences. Text, image and rectangle insertion require a qualified page-end graphics state and can operate on an existing blank page. Each rewrite preserves unrelated decoded bytes in their original order. Reordering requires the entire page to consist of qualifying groups, with whitespace or comments between them. New operators use a validated text string, resource name and finite geometry.
+
+After writing, the worker reopens the result and checks document page geometry, page count, intended stream byte sequences and resource types. It verifies unaffected streams against source digests. Image and font dictionaries are copied only for the affected page. OCR corrections preserve every content stream and replace an independently verified mapping in a private font clone. [Resource editing](PDF_SHARED_RESOURCE_EDITING.md)

@@ -67,3 +67,7 @@ The standalone lab adds a replaceable engine contract and a single-job transacti
 ## Stage 4A.2 production architecture
 
 The gated app shares the structural AIDL interface and managed worker with the standalone lab. Independent rendering and preflight still use the existing descriptor I/O and process boundaries. One ViewModel job owns a verified output set and its publication. [Structural job architecture](PDF_PROCESSING_JOBS.md)
+
+## Writable content
+
+Stage 9 uses the structural worker for content mutations and the reader worker for independent draft rendering. [Editing architecture](PDF_EDITING_ARCHITECTURE.md)

@@ -50,3 +50,7 @@ The shared transaction fingerprints the evidence source, opens private staging, 
 ## OCR publishing
 
 The studio validates reviewed data and uses the existing verified publisher. Searchable PDF writing stays in the isolated structural service. [OCR architecture](OCR_ARCHITECTURE.md)
+
+## Content editor publication
+
+The shared verifier checks stream edits, page geometry and resource types before publishing. Original and external image fingerprints are rechecked. [Content preservation policy](PDF_EDITING_PRESERVATION_POLICY.md)

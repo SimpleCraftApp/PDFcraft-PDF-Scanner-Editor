@@ -49,3 +49,7 @@ The isolated QPDF worker can extract original bytes from qualified standalone JP
 ## In-place object graph editing of a copy
 
 Stage 7 mode writes new appearance streams and supported widget values in the existing QPDF graph. It validates page shape and content before the Android transaction can publish. [Annotation architecture](PDF_ANNOTATION_ARCHITECTURE.md)
+
+## Content edit operation
+
+The isolated QPDF worker accepts typed page-operator and OCR-mapping updates. It reopens the output and verifies edited and untouched content before publication. [Stream editing](PDF_CONTENT_STREAM_EDITING.md)

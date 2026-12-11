@@ -30,3 +30,7 @@ The editor uses the isolated page renderer for a bounded preview and transforms 
 ## OCR review and speech
 
 Review OCR text before export and use the existing offline speech panel to read a recognised passage. [OCR layout](OCR_DOCUMENT_LAYOUT.md)
+
+## Content editing entry
+
+Use the reader menu to open eligible page objects in a separate editing session. Reader rendering also supplies the saved draft proof. [Content editor](PDF_CONTENT_EDITING.md)

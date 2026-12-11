@@ -67,3 +67,7 @@ The qualification editor combines the existing isolated renderer with bounded an
 ## OCR qualification profile
 
 The optional pinned OCR engine runs in a non-exported process, outside the isolated PDF parsing workload. [OCR architecture](OCR_ARCHITECTURE.md)
+
+## Stage 9 editing
+
+The qualification-only workspace binds page-object commands to immutable source fingerprints and delegates native processing to the structural worker. [Editing architecture](PDF_EDITING_ARCHITECTURE.md)
