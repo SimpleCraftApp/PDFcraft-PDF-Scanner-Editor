@@ -161,3 +161,7 @@ Run the existing default and `-PstructuralTools=true` app test, lint and build c
 ## Stage 6B conversion
 
 Use the `conversion` instrumentation suite on Android 29 and live 16 KiB Android 35. The independent Windows harness verifies original embedded image bytes. [Conversion benchmarks](CONVERSION_BENCHMARKS.md)
+
+## Stage 6C
+
+Run the `office` Android instrumentation suite and use the Windows Office verifier for independent output inspection. Fixtures are included only in the instrumentation APK. [Office benchmarks](OFFICE_CONVERSION_BENCHMARKS.md)

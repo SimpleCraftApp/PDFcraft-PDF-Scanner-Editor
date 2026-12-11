@@ -69,6 +69,10 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
     var centered by rememberSaveable { mutableStateOf(false) }
     var unique by rememberSaveable { mutableStateOf(true) }
     var advanced by rememberSaveable { mutableStateOf(false) }
+    var delimiter by rememberSaveable { mutableStateOf(CsvDelimiter.COMMA) }
+    var officeSheet by rememberSaveable { mutableStateOf("1") }
+    var officeGrid by rememberSaveable { mutableStateOf(true) }
+    var officeHeaders by rememberSaveable { mutableStateOf(false) }
     var export by remember { mutableStateOf<ConvertedFile?>(null) }
     var preview by remember { mutableStateOf<ConvertedFile?>(null) }
     var delete by remember { mutableStateOf<ConvertedFile?>(null) }
@@ -86,7 +90,7 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
         original, separators, grouping, paper, Paper(width.toIntOrNull() ?: 0, height.toIntOrNull() ?: 0),
         orientation, margin.toIntOrNull() ?: -1, fill, edge.toIntOrNull() ?: 0, columns.toIntOrNull() ?: 0,
         rows.toIntOrNull() ?: 0, captions, fontSize.toIntOrNull() ?: 0, leading.toIntOrNull() ?: -1, font, centered, number,
-        unique, minimum.toIntOrNull() ?: 0)
+        unique, minimum.toIntOrNull() ?: 0, delimiter, officeSheet.toIntOrNull() ?: 0, officeGrid, officeHeaders)
     val valid = runCatching { request.validate() }.isSuccess
     fun openExternal(file: ConvertedFile, share: Boolean) {
         val uri = jobs.uri(file)
@@ -102,13 +106,17 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item("route") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                ConversionRoute.entries.filter { (it.source == ConvertSource.PDF) == fromPdf }.forEach {
+                ConversionRoute.entries.filter { (it.source == ConvertSource.PDF) == fromPdf &&
+                    (fromPdf || (it.engine == ConvertEngine.OFFICE) == (start.engine == ConvertEngine.OFFICE)) }.forEach {
                     FilterChip(route == it, { route = it }, { Text(it.label) }, enabled = !busy &&
                         (state.inputs.isEmpty() || it.source == route.source))
                 }
             }
             unavailable?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Text(if (fromPdf) "TIFF output requires a qualified encoder." else "TIFF input is unavailable. HEIF and HEIC depend on the device codec. Animated images use the first frame.",
+            route.fidelityLabel?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            if (start.engine == ConvertEngine.OFFICE) Text("Office routes accept DOCX, XLSX, PPTX or CSV as named. Legacy and OpenDocument formats are unavailable.",
+                style = MaterialTheme.typography.bodySmall)
+            else Text(if (fromPdf) "TIFF output requires a qualified encoder." else "TIFF input is unavailable. HEIF and HEIC depend on the device codec. Animated images use the first frame.",
                 style = MaterialTheme.typography.bodySmall)
             if (fromPdf) Text("Converted copies carry no signature or encryption. Encrypted PDFs are unavailable.", style = MaterialTheme.typography.bodySmall)
         }
@@ -117,6 +125,9 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                 Button({ files.launch(when (route.source) {
                     ConvertSource.PDF -> arrayOf("application/pdf")
                     ConvertSource.IMAGE -> arrayOf("image/*")
+                    ConvertSource.DOCX -> arrayOf(PublicationFormat.DOCX.mime, "application/octet-stream")
+                    ConvertSource.XLSX -> arrayOf(PublicationFormat.XLSX.mime, "application/octet-stream")
+                    ConvertSource.PPTX -> arrayOf(PublicationFormat.PPTX.mime, "application/octet-stream")
                     else -> arrayOf("text/*", "application/octet-stream")
                 }) }, enabled = !busy) { Text("Choose files") }
                 if (route.source == ConvertSource.IMAGE) TextButton({ photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -141,8 +152,13 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                     OptionRow(SelectionMode.entries, selection, SelectionMode::label, !busy) { selection = it }
                     if (selection == SelectionMode.RANGE) OutlinedTextField(ranges, { ranges = it.take(1500) }, label = { Text("Pages, for example 3, 1–2") }, enabled = !busy)
                 }
+                if (route.source == ConvertSource.CSV || route.output == PublicationFormat.CSV) {
+                    Text("CSV separator")
+                    OptionRow(CsvDelimiter.entries, delimiter, CsvDelimiter::label, !busy) { delimiter = it }
+                }
+                if (route == ConversionRoute.SHEET_CSV) NumberField(officeSheet, { officeSheet = it }, "Visible worksheet number", !busy)
                 when (route.engine) {
-                    ConvertEngine.RASTER -> {
+                    ConvertEngine.RASTER, ConvertEngine.PDF_SLIDES -> {
                         OptionRow(listOf(72, 96, 150, 200, 300, 600), dpi.toIntOrNull(), { "$it DPI" }, !busy) { dpi = it.toString() }
                         NumberField(dpi, { dpi = it }, "Custom DPI", !busy)
                         if (route.output != PublicationFormat.PNG) NumberField(quality, { quality = it }, "Quality", !busy)
@@ -150,10 +166,11 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                         Toggle("Grayscale", grayscale, !busy) { grayscale = it }
                         Toggle("Black background", black, !busy) { black = it }
                     }
-                    ConvertEngine.PDF_TEXT -> {
+                    ConvertEngine.PDF_TEXT, ConvertEngine.PDF_WORD -> {
                         Text("Exports available text in renderer order. Image-only pages require OCR.")
                         Toggle("Mark page breaks", separators, !busy) { separators = it }
                     }
+                    ConvertEngine.PDF_TABLE -> Text("Extracted tables need consistent rows and columns with visible gaps. Choose a page range to isolate a table.")
                     ConvertEngine.EMBEDDED -> {
                         Toggle("Unique JPEGs only", unique, !busy) { unique = it }
                         NumberField(minimum, { minimum = it }, "Minimum image side in pixels", !busy)
@@ -162,7 +179,7 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                             NumberField(quality, { quality = it }, "Quality", !busy)
                         }
                     }
-                    ConvertEngine.IMAGE_PDF, ConvertEngine.TEXT_PDF -> {
+                    ConvertEngine.IMAGE_PDF, ConvertEngine.TEXT_PDF, ConvertEngine.OFFICE -> if (route.output == PublicationFormat.PDF) {
                         val isImage = route.engine == ConvertEngine.IMAGE_PDF
                         OptionRow(ConvertPaper.entries, paper, ConvertPaper::label, !busy) { paper = it }
                         if (paper == ConvertPaper.CUSTOM) {
@@ -189,7 +206,10 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                             OptionRow(listOf("sans-serif", "serif", "monospace"), font, { it }, !busy) { font = it }
                             NumberField(fontSize, { fontSize = it }, "Font size in points", !busy)
                             NumberField(leading, { leading = it }, "Additional line spacing", !busy)
-                            Toggle("Centre text", centered, !busy) { centered = it }
+                            if (route in setOf(ConversionRoute.CSV_PDF, ConversionRoute.SHEET_PDF)) {
+                                Toggle("Draw grid lines", officeGrid, !busy) { officeGrid = it }
+                                Toggle("Repeat first row on each page", officeHeaders, !busy) { officeHeaders = it }
+                            } else Toggle("Centre text", centered, !busy) { centered = it }
                             Toggle("Page numbers", number, !busy) { number = it }
                         }
                     }
@@ -202,7 +222,11 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                     if (valid) Text(request.name(state.inputs.firstOrNull()?.name ?: "Document", if (route.engine == ConvertEngine.RASTER) 1 else null))
                 }
                 if (!valid) Text("Check the requested settings and filename.")
-                Button({ jobs.run(request) }, enabled = !busy && state.inputs.isNotEmpty() && valid && unavailable == null) { Text("Convert") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button({ jobs.run(request) }, enabled = !busy && state.inputs.isNotEmpty() && valid && unavailable == null) { Text("Convert") }
+                    if (route.engine == ConvertEngine.OFFICE && state.inputs.size == 1)
+                        TextButton({ jobs.inspectOffice(request) }, enabled = !busy && valid) { Text("Inspect source") }
+                }
                 state.work?.let { Text(it); LinearProgressIndicator(Modifier.fillMaxWidth()); TextButton(jobs::cancel) { Text("Cancel") } }
                 if (state.interruptedExport) {
                     Text("An interrupted export may remain in the chosen folder. Check that folder before retrying.")
@@ -238,11 +262,71 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
         }
     }
     preview?.let { ConversionPreview(it) { preview = null } }
+    state.tableReview?.let { OfficeTableReview(it, jobs::cancelTableReview, jobs::saveTableReview) }
     delete?.let { file ->
         AlertDialog({ delete = null }, title = { Text("Delete this private copy?") }, text = { Text(file.name) },
             confirmButton = { TextButton({ jobs.delete(file); delete = null }) { Text("Delete") } },
             dismissButton = { TextButton({ delete = null }) { Text("Cancel") } })
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OfficeTableReview(review: PdfTableReview, cancel: () -> Unit, save: (List<OfficeSheet>, ConversionRoute) -> Unit) {
+    var sheets by remember(review) { mutableStateOf(review.tables) }
+    var route by remember(review) { mutableStateOf(review.request.route) }
+    var shown by remember(review) { mutableIntStateOf(0) }
+    var selected by remember(review) {
+        mutableStateOf(if (route == ConversionRoute.PDF_CSV) setOf(0) else sheets.indices.toSet())
+    }
+    var editing by remember(review) { mutableStateOf<Int?>(null) }
+    val active = sheets[shown]
+    fun update(rows: List<List<OfficeCell>>) {
+        sheets = sheets.mapIndexed { index, sheet -> if (index == shown) sheet.copy(rows = rows) else sheet }
+    }
+    val chosen = sheets.filterIndexed { index, _ -> index in selected }
+    val canSave = chosen.isNotEmpty() && chosen.all { sheet -> sheet.rows.any { row -> row.any { it.text.isNotBlank() } } } &&
+        (route != ConversionRoute.PDF_CSV || chosen.size == 1)
+    AlertDialog(onDismissRequest = cancel, title = { Text("Review extracted tables") }, text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("${sheets.size} tables from ${review.selectedPages} selected pages. Check column alignment and cell values.")
+            OptionRow(listOf(ConversionRoute.PDF_SHEET, ConversionRoute.PDF_CSV), route,
+                { if (it == ConversionRoute.PDF_SHEET) "XLSX" else "CSV" }, true) {
+                route = it
+                if (it == ConversionRoute.PDF_CSV) selected = setOf(shown)
+            }
+            OptionRow(sheets.indices.toList(), shown, { sheets[it].name }, true) { shown = it; editing = null }
+            Toggle("Include ${active.name}", shown in selected, true) { checked ->
+                selected = if (checked && route == ConversionRoute.PDF_CSV) setOf(shown)
+                    else if (checked) selected + shown else selected - shown
+            }
+            Text("${active.rows.size} rows · ${active.rows.maxOfOrNull { it.size } ?: 0} columns")
+            LazyColumn(Modifier.heightIn(max = 245.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                itemsIndexed(active.rows) { index, row ->
+                    if (editing == index) {
+                        row.forEachIndexed { column, cell ->
+                            OutlinedTextField(cell.text, { value ->
+                                update(active.rows.mapIndexed { rowIndex, cells ->
+                                    if (rowIndex != index) cells else cells.mapIndexed { cellIndex, old ->
+                                        if (cellIndex == column) OfficeCell(value.take(OFFICE_CELL_CHARS)) else old
+                                    }
+                                })
+                            }, label = { Text("Row ${index + 1}, column ${column + 1}") })
+                        }
+                        TextButton({ editing = null }) { Text("Done editing") }
+                    } else {
+                        Text(row.joinToString("  |  ") { it.text }, style = MaterialTheme.typography.bodySmall)
+                        FlowRow {
+                            TextButton({ editing = index }) { Text("Edit row ${index + 1}") }
+                            TextButton({ update(active.rows.filterIndexed { rowIndex, _ -> rowIndex != index }); editing = null },
+                                enabled = active.rows.size > 1) { Text("Remove row ${index + 1}") }
+                        }
+                    }
+                }
+            }
+        }
+    }, confirmButton = { TextButton({ save(chosen, route) }, enabled = canSave) { Text("Save reviewed tables") } },
+        dismissButton = { TextButton(cancel) { Text("Cancel") } })
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -270,7 +354,7 @@ private fun Toggle(label: String, checked: Boolean, enabled: Boolean, change: (B
 @Composable
 private fun ConversionPreview(file: ConvertedFile, close: () -> Unit) {
     var bitmap by remember(file) { mutableStateOf<Bitmap?>(null) }
-    var text by remember(file) { mutableStateOf<String?>(null) }
+    var text by remember(file) { mutableStateOf(file.previewText) }
     LaunchedEffect(file) {
         withContext(Dispatchers.IO) {
             if (file.dimensions != null) {
@@ -278,7 +362,7 @@ private fun ConversionPreview(file: ConvertedFile, close: () -> Unit) {
                 bitmap = BitmapFactory.decodeFile(file.file.path, BitmapFactory.Options().apply {
                     inSampleSize = Integer.highestOneBit((edge / 600).coerceAtLeast(1))
                 })
-            } else {
+            } else if (file.previewText == null && !file.format.officePackage) {
                 text = file.file.reader(Charsets.UTF_8).use { reader -> val chars = CharArray(8192); String(chars, 0, reader.read(chars).coerceAtLeast(0)) }
             }
         }

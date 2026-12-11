@@ -12,6 +12,7 @@ internal const val MAX_QUERY = 160
 internal const val MAX_PAGE_MATCHES = 24
 internal const val MAX_TEXT_RECTS = 64
 internal const val MAX_LINKS = 32
+internal const val MAX_POSITIONED_WORDS = 384
 
 internal data class PdfPoint(val x: Float, val y: Float) {
     fun valid(page: PageGeometry) = x.isFinite() && y.isFinite() &&
@@ -31,6 +32,7 @@ internal data class PdfSelection(val text: String, val boxes: List<PdfBox>, val 
     val end: PdfBoundary, val partial: Boolean = false)
 internal data class PdfTextChunk(val text: String, val next: Int?, val partial: Boolean)
 internal data class PdfPageText(val text: String, val partial: Boolean)
+internal data class PdfPositionedWord(val text: String, val box: PdfBox)
 internal data class TextQuery(val value: String, val matchCase: Boolean = false, val wholeWord: Boolean = false)
 internal data class PdfMatch(val boxes: List<PdfBox>)
 internal data class PdfSearchBatch(val matches: List<PdfMatch>, val partial: Boolean)
@@ -43,6 +45,7 @@ internal interface PdfTextAccess {
     suspend fun find(page: Int, query: TextQuery, geometry: PageGeometry): PdfSearchBatch
     suspend fun select(page: Int, start: PdfBoundary, end: PdfBoundary, geometry: PageGeometry): PdfSelection?
     suspend fun links(page: Int, geometry: PageGeometry): List<PdfLink>
+    suspend fun positionedWords(page: Int): List<PdfPositionedWord> = throw PdfException(PdfFailure.TEXT_UNAVAILABLE)
 }
 
 internal fun safeUnicode(text: String): String {

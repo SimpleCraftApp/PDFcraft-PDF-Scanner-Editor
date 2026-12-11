@@ -148,3 +148,7 @@ The qualification path bounds image memory, retry count, concurrent staged copie
 ## Stage 6B conversion budgets
 
 PDF raster encoding limits the maximum live full-image buffer by pixel count and device memory class. Worker rendering stays tiled. The conversion suite records end-to-end emulator timings by route. [Conversion benchmarks](CONVERSION_BENCHMARKS.md)
+
+## Stage 6C
+
+Archive size, expansion, XML depth, cell counts, selected PDF pages and visual slide images have separate limits. Stage 6C records route timings on the Android 29 and 35 emulators. [Office benchmarks](OFFICE_CONVERSION_BENCHMARKS.md)

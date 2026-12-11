@@ -138,6 +138,10 @@ class PdfRenderService : Service() {
             val owner = pageOwner(page)
             owner.withTextPage(page) { it.links(owner.pageCount).linksToWire() }
         }
+
+        override fun positionedWords(page: Int): Bundle = guarded(15, PdfFailure.TEXT_UNAVAILABLE) {
+            pageOwner(page).withTextPage(page) { it.positionedWords().positionedWordsToWire(it.geometry) }
+        }
     }
 
     override fun onBind(intent: Intent): IPdfWorker.Stub? = binder.takeIf { Process.isIsolated() }

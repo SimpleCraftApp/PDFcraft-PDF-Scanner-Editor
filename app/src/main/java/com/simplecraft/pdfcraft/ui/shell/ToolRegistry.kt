@@ -33,6 +33,8 @@ internal object ToolRegistry {
         "extract-text" -> ConversionRoute.PDF_TXT
         "extract-images" -> ConversionRoute.EMBEDDED
         "text-to-pdf" -> ConversionRoute.TXT
+        "office" -> ConversionRoute.WORD_PDF
+        "pdf-to-office" -> ConversionRoute.PDF_WORD
         else -> null
     }
 
@@ -75,7 +77,8 @@ internal object ToolRegistry {
         structural("compress", "Compress PDF", ToolCategory.CONVERT),
         convert("pdf-to-images", "Convert from PDF", ToolCategory.CONVERT),
         convert("text-to-pdf", "Text to PDF", ToolCategory.CONVERT),
-        PdfTool("office", "Convert Office documents", ToolCategory.CONVERT),
+        convert("office", "Convert Office documents", ToolCategory.CONVERT),
+        convert("pdf-to-office", "Convert PDF to Office", ToolCategory.CONVERT),
         convert("extract-text", "Export PDF text", ToolCategory.CONVERT),
         convert("extract-images", "Extract embedded images", ToolCategory.CONVERT),
         PdfTool("annotate", "Annotate PDF", ToolCategory.REVIEW),

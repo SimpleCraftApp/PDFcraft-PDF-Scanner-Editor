@@ -55,3 +55,7 @@ The qualification-only Compose screen uses the shared structural job and publica
 ## Stage 6B offline conversion
 
 Typed conversion routes compose the existing isolated reader, structural worker, image writer and output-transaction code. [Conversion architecture](CONVERSION_ARCHITECTURE.md)
+
+## Stage 6C
+
+Office conversion extends managed typed conversion and retains the existing isolated PDF reader. Separate high-fidelity Office engines require their own isolation assessment. [Engine evaluation](OFFICE_ENGINE_EVALUATION.md)

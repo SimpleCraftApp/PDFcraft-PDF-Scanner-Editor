@@ -20,7 +20,7 @@ import java.io.File
 
 internal data class ConversionQueueState(val route: ConversionRoute? = null, val inputs: List<ConversionInput> = emptyList(),
     val work: String? = null, val results: List<ConversionResult> = emptyList(), val messages: List<String> = emptyList(),
-    val interruptedExport: Boolean = false)
+    val interruptedExport: Boolean = false, val tableReview: PdfTableReview? = null)
 
 internal class ConversionJobs(private val context: Context, private val repository: DocumentRepository, private val scope: CoroutineScope) {
     private val transaction = ConversionTransaction(context)
@@ -52,7 +52,7 @@ internal class ConversionJobs(private val context: Context, private val reposito
             return false
         }
         job?.cancel()
-        current.update { it.copy(route = null, inputs = emptyList(), messages = emptyList()) }
+        current.update { it.copy(route = null, inputs = emptyList(), messages = emptyList(), tableReview = null) }
         return true
     }
 
@@ -94,13 +94,50 @@ internal class ConversionJobs(private val context: Context, private val reposito
     fun run(request: ConversionRequest) {
         val items = current.value.inputs
         if (job?.isActive == true || items.isEmpty()) return
+        if (request.route.engine == ConvertEngine.PDF_TABLE && items.size == 1) {
+            current.update { it.copy(work = "Preparing table review", messages = emptyList()) }
+            job = scope.launch {
+                try {
+                    val review = transaction.reviewTables(items.single(), request) { phase -> current.update { it.copy(work = phase) } }
+                    current.update { it.copy(tableReview = review) }
+                } catch (failure: CancellationException) { throw failure }
+                catch (failure: Exception) { message(conversionIssue(failure)) }
+                finally { current.update { it.copy(work = null) } }
+            }
+            return
+        }
+        runInputs(request, items)
+    }
+
+    fun cancelTableReview() { current.update { it.copy(tableReview = null) } }
+
+    fun inspectOffice(request: ConversionRequest) {
+        val input = current.value.inputs.singleOrNull() ?: return
+        if (job?.isActive == true || request.route.engine != ConvertEngine.OFFICE) return
+        current.update { it.copy(work = "Inspecting the Office document", messages = emptyList()) }
+        job = scope.launch {
+            try { message(transaction.inspectOffice(input, request)) }
+            catch (failure: CancellationException) { throw failure }
+            catch (failure: Exception) { message(conversionIssue(failure)) }
+            finally { current.update { it.copy(work = null) } }
+        }
+    }
+
+    fun saveTableReview(tables: List<OfficeSheet>, route: ConversionRoute) {
+        if (job?.isActive == true || route.engine != ConvertEngine.PDF_TABLE) return
+        val review = current.value.tableReview ?: return
+        cancelTableReview()
+        runInputs(review.request.copy(route = route), listOf(review.input), review.copy(tables = tables))
+    }
+
+    private fun runInputs(request: ConversionRequest, items: List<ConversionInput>, reviewed: PdfTableReview? = null) {
         current.update { it.copy(work = "Preparing conversion", messages = emptyList()) }
         job = scope.launch {
             val groups = if (request.route.source == ConvertSource.IMAGE) listOf(items) else items.map { listOf(it) }
             try {
                 for ((index, group) in groups.withIndex()) {
                     try {
-                        val result = transaction.execute(group, request) { phase ->
+                        val result = transaction.execute(group, request, reviewed) { phase ->
                             current.update { it.copy(work = "${index + 1} of ${groups.size} · $phase") }
                         }
                         withContext(NonCancellable) {
@@ -140,6 +177,7 @@ internal class ConversionJobs(private val context: Context, private val reposito
                         listOf(uri(file)), emptyList()) { phase ->
                         if (phase == Phase.VERIFYING) current.update { it.copy(work = "Verifying exported bytes") }
                     }
+                    pending.delete()
                 }
                 message("Export verified in the selected folder.")
             } catch (error: CancellationException) { throw error }

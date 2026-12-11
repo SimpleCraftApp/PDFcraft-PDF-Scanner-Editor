@@ -38,3 +38,7 @@ A compressed candidate must be smaller than its source and pass the independent 
 ## Stage 6B output formats
 
 Verified private publication accepts the typed format's extension and MIME. Conversion reuses private atomic publication, Android folder grants and external readback checks. [Conversion architecture](CONVERSION_ARCHITECTURE.md)
+
+## Stage 6C
+
+The same publication protocol accepts typed DOCX, XLSX, PPTX and CSV results. Office outputs are reopened and relevant contents checked before private commit and external readback. [Office security](OFFICE_CONVERSION_SECURITY.md)

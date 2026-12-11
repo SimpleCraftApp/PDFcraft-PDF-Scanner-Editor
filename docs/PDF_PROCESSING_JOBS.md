@@ -21,3 +21,7 @@ Compression runs one isolated document job at a time. The application reports th
 ## Stage 6B conversion jobs
 
 Conversion reports preparation, rendering or extraction, layout and verification from actual job stages. One document is processed at a time. A cancelled batch leaves previously verified results available. [Conversion architecture](CONVERSION_ARCHITECTURE.md)
+
+## Stage 6C
+
+Office jobs show source inspection, layout, reconstruction, rendering and output verification as work proceeds. The single-PDF table review can pause generation before processing the selected corrections. [PDF table review](PDF_TABLE_EXTRACTION.md)

@@ -1,0 +1,804 @@
+{
+  "stage6bMerge": "df71990997c40119d29d75ab51e3e371150e4cfc",
+  "defaultBuild": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "lint": "0 errors, 3 warnings"
+  },
+  "qualificationBuild": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "lint": "0 errors, 3 warnings"
+  },
+  "devices": [
+    {
+      "sdk": "29",
+      "pageSizeBytes": "4096",
+      "abi": "x86_64",
+      "suites": {
+        "office": {
+          "passed": true,
+          "result": [
+            "Office conversion checks passed. word.pdf=184240B/534ms sheet.pdf=184512B/221ms deck.pdf=183914B/224ms csv.pdf=184497B/246ms csv.xlsx=1740B/22ms sheet.csv=87B/19ms visual.pptx=12469B/475ms | Wrong-format and cancellation checks passed."
+          ]
+        },
+        "conversion": {
+          "passed": true,
+          "result": [
+            "Conversion checks passed. IMAGES=1530B/298ms IMAGES=3496B/433ms IMAGES=184482B/249ms PDF_JPEG=2268B/443ms PDF_PNG=1280B/521ms PDF_WEBP=1196B/496ms EMBEDDED=9422B/550ms EMBEDDED_PNG=46039B/541ms EMBEDDED_WEBP=40024B/503ms TXT=184114B/355ms MARKDOWN=368663B/332ms HTML=184000B/268ms"
+          ]
+        },
+        "compression": {
+          "passed": true,
+          "result": [
+            "Compression checks passed. source=2330838B lossless=1719429B/1attempts/428ms target-miss=5198B/4attempts/528ms target-hit=559228B/1attempts/355ms after-cancel=7739B/1attempts/313ms"
+          ]
+        },
+        "reader": {
+          "passed": true,
+          "result": [
+            "Reader checks passed."
+          ]
+        },
+        "documents": {
+          "passed": true,
+          "result": [
+            "Document access and management checks passed."
+          ]
+        },
+        "structural": {
+          "passed": true,
+          "result": [
+            "Structural manipulation checks passed."
+          ]
+        },
+        "organiser": {
+          "passed": true,
+          "result": [
+            "Page organiser checks passed. Composite mapping, crop, fit resize, image pixels, blank page, source identity, cancellation and retry verified."
+          ]
+        },
+        "scanner": {
+          "passed": true,
+          "result": [
+            "Scanner checks passed. {\"previewMs\":37,\"threePageVerifiedSaveMs\":570,\"verifiedPdfBytes\":47091,\"fixtureJpegPassthrough\":false}"
+          ]
+        },
+        "lab": {
+          "passed": true,
+          "result": [
+            "INSTRUMENTATION_RESULT: structural=PASS"
+          ]
+        }
+      },
+      "scannerCorpus": {
+        "fixtures": 17,
+        "eligibleJpegFixtures": 17,
+        "sourceJpegBytesPreserved": true
+      },
+      "independentOffice": {
+        "files": {
+          "word.pdf": {
+            "bytes": 184240,
+            "sha256": "27b278b3303e03e52f29254946230ec4eb626756a6563d59f38dec95f4df99bc",
+            "pages": 1,
+            "matched_expected_samples": 3
+          },
+          "sheet.pdf": {
+            "bytes": 184512,
+            "sha256": "5a6a607ed8dffdbab7ccf19b9827a19b0c1ddd524493209d01773d8700f127da",
+            "pages": 1,
+            "matched_expected_samples": 5
+          },
+          "deck.pdf": {
+            "bytes": 183914,
+            "sha256": "24eefbf339d61f3163ac5f4d5eb7ccf62b6d9d35a25598771a8e352469ad728a",
+            "pages": 1,
+            "matched_expected_samples": 2
+          },
+          "csv.pdf": {
+            "bytes": 184497,
+            "sha256": "ea975315a45a7fb875665eeabf04af2dde7ebafffb82578b829758bdfaa0d112",
+            "pages": 1,
+            "matched_expected_samples": 4
+          },
+          "csv.xlsx": {
+            "bytes": 1740,
+            "sha256": "2add865e3d4527c97bec73e12915d2e2645b6d4a9de405d0bebeddf14a491e14",
+            "exact_cells": 9
+          },
+          "sheet.csv": {
+            "bytes": 87,
+            "sha256": "8a708d19497b3a2b96710abb00095c7cd54af5b081f549ceb76accbba569a1f2",
+            "formula_cells_evaluated": 0
+          },
+          "visual.pptx": {
+            "bytes": 12469,
+            "sha256": "4601ffdd1bcd64a0d96000877d7dce9ffe1dac8969e240d012b889f3ba9af293",
+            "decoded_visual_slides": 2,
+            "poppler_72_dpi_comparison": [
+              {
+                "page": 1,
+                "pixel_size": [
+                  612,
+                  792
+                ],
+                "mean_absolute_rgb_error": 0.11331,
+                "psnr_db": 42.863
+              },
+              {
+                "page": 2,
+                "pixel_size": [
+                  612,
+                  792
+                ],
+                "mean_absolute_rgb_error": 0.0472,
+                "psnr_db": 46.408
+              }
+            ]
+          }
+        },
+        "independent_validation_ms": 276.48
+      },
+      "signedUniversalLaunch": [
+        "Starting: Intent { cmp=com.simplecraft.pdfcraft/.MainActivity }",
+        "Status: ok",
+        "LaunchState: COLD",
+        "Activity: com.simplecraft.pdfcraft/.MainActivity",
+        "TotalTime: 1105",
+        "WaitTime: 1119",
+        "Complete"
+      ]
+    },
+    {
+      "sdk": "35",
+      "pageSizeBytes": "16384",
+      "abi": "x86_64",
+      "suites": {
+        "office": {
+          "passed": true,
+          "result": [
+            "Office conversion checks passed. word.pdf=19013B/367ms sheet.pdf=19594B/190ms deck.pdf=6805B/182ms csv.pdf=22095B/183ms csv.xlsx=1740B/33ms sheet.csv=87B/33ms visual.pptx=12448B/388ms editable.docx=1122B/339ms table.xlsx=1758B/354ms table.csv=93B/350ms | Wrong-format and cancellation checks passed."
+          ]
+        },
+        "conversion": {
+          "passed": true,
+          "result": [
+            "Conversion checks passed. IMAGES=1530B/291ms IMAGES=3336B/387ms IMAGES=9624B/190ms PDF_JPEG=2108B/369ms PDF_PNG=1280B/376ms PDF_WEBP=1036B/343ms EMBEDDED=9422B/310ms EMBEDDED_PNG=46039B/343ms EMBEDDED_WEBP=39944B/300ms TXT=13337B/182ms MARKDOWN=17160B/179ms HTML=8627B/176ms PDF_TXT=51B/372ms PDF_MD=52B/341ms PDF_HTML=275B/332ms"
+          ]
+        },
+        "compression": {
+          "passed": true,
+          "result": [
+            "Compression checks passed. source=2330838B lossless=1719429B/1attempts/328ms target-miss=5198B/4attempts/354ms target-hit=559228B/1attempts/333ms after-cancel=7739B/1attempts/304ms"
+          ]
+        },
+        "reader": {
+          "passed": true,
+          "result": [
+            "Reader checks passed."
+          ]
+        },
+        "documents": {
+          "passed": true,
+          "result": [
+            "Document access and management checks passed."
+          ]
+        },
+        "structural": {
+          "passed": true,
+          "result": [
+            "Structural manipulation checks passed."
+          ]
+        },
+        "organiser": {
+          "passed": true,
+          "result": [
+            "Page organiser checks passed. Composite mapping, crop, fit resize, image pixels, blank page, source identity, cancellation and retry verified."
+          ]
+        },
+        "scanner": {
+          "passed": true,
+          "result": [
+            "Scanner checks passed. {\"previewMs\":44,\"threePageVerifiedSaveMs\":456,\"verifiedPdfBytes\":47061,\"fixtureJpegPassthrough\":false}"
+          ]
+        },
+        "lab": {
+          "passed": true,
+          "result": [
+            "INSTRUMENTATION_RESULT: structural=PASS"
+          ]
+        }
+      },
+      "scannerCorpus": {
+        "fixtures": 17,
+        "eligibleJpegFixtures": 17,
+        "sourceJpegBytesPreserved": true
+      },
+      "independentOffice": {
+        "files": {
+          "word.pdf": {
+            "bytes": 19013,
+            "sha256": "35451e6f80faa42e19c99dafe76bd9866f9b854475d81c7fb4e528818d1e5889",
+            "pages": 1,
+            "matched_expected_samples": 3
+          },
+          "sheet.pdf": {
+            "bytes": 19594,
+            "sha256": "0fb3371a9a90d65db0be13d2650a0bbbc2ac17a28ad163a328990417d17b875f",
+            "pages": 1,
+            "matched_expected_samples": 5
+          },
+          "deck.pdf": {
+            "bytes": 6805,
+            "sha256": "cb92abedbc3d14ef9d2625a0dad38bc4cec6fb219fb61edffa583821cc39e0d5",
+            "pages": 1,
+            "matched_expected_samples": 2
+          },
+          "csv.pdf": {
+            "bytes": 22095,
+            "sha256": "119ac6cdc7dea61a89e37438b95b1f74d44fe55c8e67c066320ac97824ea4df3",
+            "pages": 1,
+            "matched_expected_samples": 4
+          },
+          "csv.xlsx": {
+            "bytes": 1740,
+            "sha256": "26969c7165eba64414ef0dd9a8f7b14d955121598cf5b91359c222186c618694",
+            "exact_cells": 9
+          },
+          "sheet.csv": {
+            "bytes": 87,
+            "sha256": "8a708d19497b3a2b96710abb00095c7cd54af5b081f549ceb76accbba569a1f2",
+            "formula_cells_evaluated": 0
+          },
+          "visual.pptx": {
+            "bytes": 12448,
+            "sha256": "99f92dbc9c38ca40c8fc90b1a63f36ba68b5695202576d14e94820b90d6fa63f",
+            "decoded_visual_slides": 2,
+            "poppler_72_dpi_comparison": [
+              {
+                "page": 1,
+                "pixel_size": [
+                  612,
+                  792
+                ],
+                "mean_absolute_rgb_error": 0.11312,
+                "psnr_db": 42.883
+              },
+              {
+                "page": 2,
+                "pixel_size": [
+                  612,
+                  792
+                ],
+                "mean_absolute_rgb_error": 0.04736,
+                "psnr_db": 46.42
+              }
+            ]
+          },
+          "editable.docx": {
+            "bytes": 1122,
+            "sha256": "c9d2d403caa7ed9d5c112721c89ef41fb70ed2b3da8689cea29a1aa1d3dbcba4",
+            "editable_paragraphs": 7
+          },
+          "table.xlsx": {
+            "bytes": 1758,
+            "sha256": "1cb5ac61a037f2108452046c51bd499b9437f14700b96729b553cd012e753975",
+            "exact_cells": 12
+          },
+          "table.csv": {
+            "bytes": 93,
+            "sha256": "8c4b37285ee44d2031560a30e1d5ecbdb9e1d46afc3ffba852649d09bd18012e",
+            "exact_cells": 12
+          },
+          "reviewed.xlsx": {
+            "bytes": 1739,
+            "sha256": "d553b89239de6bf4556192bdce8478eed2d29b5b00250cb01d15568be76bda52",
+            "edited_values_verified": 9
+          }
+        },
+        "independent_validation_ms": 259.36
+      },
+      "signedUniversalLaunch": [
+        "Starting: Intent { cmp=com.simplecraft.pdfcraft/.MainActivity }",
+        "Warning: Activity not started, intent has been delivered to currently running top-most instance.",
+        "Status: ok",
+        "LaunchState: UNKNOWN (0)",
+        "Activity: com.simplecraft.pdfcraft/.MainActivity",
+        "TotalTime: 0",
+        "WaitTime: 8",
+        "Complete"
+      ],
+      "signedUniversalFolderExport": [
+        "Independent readback verified all nine cell values, including literal 021.",
+        "Signed universal APK inspected a 65-byte, three-row CSV and converted it to XLSX.",
+        "Two consecutive verified Android folder exports succeeded and kept distinct names.",
+        "The two XLSX hashes matched and the original CSV hash was unchanged.",
+        "Workbook bytes: 1740",
+        "Workbook SHA-256: 56926241748EB435029C0241E073530B2771F7E0337BD5D9946E0EDCE95B1C55"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "deck.pptx",
+      "bytes": 29137,
+      "sha256": "ED5A7917C47E23CAC9C3519F63EFA27CF3B9A7408E6C5D7850E3C26D0ECD5A2D"
+    },
+    {
+      "name": "notes.docx",
+      "bytes": 36787,
+      "sha256": "539F2758717B7E656504FFDA84C9DBBF0EB4E5E0845FBE2A5DD4B9FC85686080"
+    },
+    {
+      "name": "table.pdf",
+      "bytes": 1912,
+      "sha256": "1581199B33D658A5A7110056D9605FAD970F6127C889B680874E9D376706EB88"
+    },
+    {
+      "name": "totals.xlsx",
+      "bytes": 5388,
+      "sha256": "20580FA81A5DD352C6FBDC23031ED96864CB28AC5CF4408F6B66697B2EE136ED"
+    },
+    {
+      "name": "values.csv",
+      "bytes": 65,
+      "sha256": "7F004FDCA26051A2CB9B1B96EEE5BC62F22EC5461BC568CF9A9FCCBFB9F5AE73"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "pdfcraft-office-arm64-signed.apk",
+      "bytes": 5406642,
+      "stage6bBytes": 5308338,
+      "deltaBytes": 98304,
+      "sha256": "5F3CBAE854416F286E66B5B5A9F13980619A8C1E6974E0F74C2DC2B5AAF9D6B9",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": true,
+      "permissions": [
+        "uses-permission: name='android.permission.CAMERA'",
+        "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "libraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096,
+          "stage6bBytes": 10096,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1787776,
+          "stage6bBytes": 1787776,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pdfcraft-office-arm64-unsigned.apk",
+      "bytes": 5392071,
+      "stage6bBytes": 5293767,
+      "deltaBytes": 98304,
+      "sha256": "776956560B88144364A3969928B88F1521FF4146119875E4151924027713A051",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": null,
+      "permissions": [
+        "uses-permission: name='android.permission.CAMERA'",
+        "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "libraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096,
+          "stage6bBytes": 10096,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1787776,
+          "stage6bBytes": 1787776,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pdfcraft-office-default-debug.apk",
+      "bytes": 27638585,
+      "stage6bBytes": 27360057,
+      "deltaBytes": 278528,
+      "sha256": "2B1B4D42D3FDEAFC85B9BC5054A4178B5916B3239D6114B98C76E6791C4F7931",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": null,
+      "permissions": [
+        "uses-permission: name='android.permission.CAMERA'",
+        "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "libraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096,
+          "stage6bBytes": 10096,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "bytes": 7252,
+          "stage6bBytes": 7252,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86/libandroidx.graphics.path.so",
+          "bytes": 9284,
+          "stage6bBytes": 9284,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760,
+          "stage6bBytes": 10760,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pdfcraft-office-default-release-unsigned.apk",
+      "bytes": 2990132,
+      "stage6bBytes": 2990132,
+      "deltaBytes": 0,
+      "sha256": "5CA5D56D97F4D672396C0F6A57943B9BC1F9C8FB5EAF3D99AB5DCE22586A3F06",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": null,
+      "permissions": [
+        "uses-permission: name='android.permission.CAMERA'",
+        "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "libraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096,
+          "stage6bBytes": 10096,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "bytes": 7252,
+          "stage6bBytes": 7252,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86/libandroidx.graphics.path.so",
+          "bytes": 9284,
+          "stage6bBytes": 9284,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760,
+          "stage6bBytes": 10760,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pdfcraft-office-default-test.apk",
+      "bytes": 467510,
+      "stage6bBytes": 370617,
+      "deltaBytes": 96893,
+      "sha256": "414B5EAF564A19BBA413E0726C9704F8DD0720086DD98C8A3D136857EFBD6447",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": null,
+      "permissions": [],
+      "libraries": []
+    },
+    {
+      "name": "pdfcraft-office-qualification-debug.apk",
+      "bytes": 32804288,
+      "stage6bBytes": 32525760,
+      "deltaBytes": 278528,
+      "sha256": "82A4D7D051DA033DB075BEE145C4FCC048A5BC3E102F38A23A42EF1B3030ECB5",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": null,
+      "permissions": [
+        "uses-permission: name='android.permission.CAMERA'",
+        "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "libraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096,
+          "stage6bBytes": 10096,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1787776,
+          "stage6bBytes": 1787776,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "bytes": 7252,
+          "stage6bBytes": 7252,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libpdfcraft_structural.so",
+          "bytes": 1189344,
+          "stage6bBytes": 1189344,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760,
+          "stage6bBytes": 10760,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libpdfcraft_structural.so",
+          "bytes": 1962616,
+          "stage6bBytes": 1962616,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pdfcraft-office-qualification-test.apk",
+      "bytes": 470902,
+      "stage6bBytes": 374009,
+      "deltaBytes": 96893,
+      "sha256": "A974444EAF63E031650935CA49D30731DDCC9091D7E5DFE539D5CC4EB5414759",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": null,
+      "permissions": [],
+      "libraries": []
+    },
+    {
+      "name": "pdfcraft-office-universal-signed.apk",
+      "bytes": 8614154,
+      "stage6bBytes": 8515850,
+      "deltaBytes": 98304,
+      "sha256": "0EDC01942E28985A92328A03AF7683385B5265E94C4260C1222BA043E6DE6CC0",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": true,
+      "permissions": [
+        "uses-permission: name='android.permission.CAMERA'",
+        "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "libraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096,
+          "stage6bBytes": 10096,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1787776,
+          "stage6bBytes": 1787776,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "bytes": 7252,
+          "stage6bBytes": 7252,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libpdfcraft_structural.so",
+          "bytes": 1189344,
+          "stage6bBytes": 1189344,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760,
+          "stage6bBytes": 10760,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libpdfcraft_structural.so",
+          "bytes": 1962616,
+          "stage6bBytes": 1962616,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pdfcraft-office-universal-unsigned.apk",
+      "bytes": 8598295,
+      "stage6bBytes": 8499991,
+      "deltaBytes": 98304,
+      "sha256": "D6FC837E5345B7C5D2E284611690162EBC198901F74F02E0160D76B7CC0C4077",
+      "zipAlignmentBytes": 16384,
+      "certificateMatchesStage6B": null,
+      "permissions": [
+        "uses-permission: name='android.permission.CAMERA'",
+        "permission: com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "uses-permission: name='com.simplecraft.pdfcraft.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "libraries": [
+        {
+          "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "bytes": 10096,
+          "stage6bBytes": 10096,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/arm64-v8a/libpdfcraft_structural.so",
+          "bytes": 1787776,
+          "stage6bBytes": 1787776,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "bytes": 7252,
+          "stage6bBytes": 7252,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/armeabi-v7a/libpdfcraft_structural.so",
+          "bytes": 1189344,
+          "stage6bBytes": 1189344,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libandroidx.graphics.path.so",
+          "bytes": 10760,
+          "stage6bBytes": 10760,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "name": "lib/x86_64/libpdfcraft_structural.so",
+          "bytes": 1962616,
+          "stage6bBytes": 1962616,
+          "elfLoadAlignmentBytes": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ]
+    }
+  ],
+  "qualificationBundle": {
+    "name": "pdfcraft-office-qualification.aab",
+    "bytes": 9345518,
+    "sha256": "074E07DE9D63C8DE9DC9420C74FD4C652AD156C452A78BB192485AF31775B6F6"
+  },
+  "freeSpace": [
+    "Before build: 48674041856 free bytes",
+    "After build: 48656384000 free bytes"
+  ],
+  "releaseGates": [
+    "Physical ARM and Poco F6",
+    "Low-memory, peak PSS, storage and thermal coverage",
+    "TalkBack and multiple storage providers",
+    "Office layout and font fidelity across real documents"
+  ]
+}
