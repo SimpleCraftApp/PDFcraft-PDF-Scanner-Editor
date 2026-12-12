@@ -37,3 +37,9 @@ Bound the batch to four inputs and 16 pages. Process one raster at a time, and s
 ## Content editing jobs
 
 Visible content and OCR corrections run as typed structural jobs. Generated draft previews use private staging and the independent Android reader. [Editing architecture](PDF_EDITING_ARCHITECTURE.md)
+
+## Stage 10 qualification
+
+Protection batches commit one file at a time. Cancellation leaves completed outputs intact.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

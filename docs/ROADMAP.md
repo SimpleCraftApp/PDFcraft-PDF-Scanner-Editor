@@ -54,3 +54,9 @@ Stage 9 can reuse page transforms, source binding, review and verified output. O
 ## Stage 9 handoff
 
 The qualified editor supplies reusable occurrence identification, bounded stream inspection and verified write transactions. Evaluate resource reachability, annotations, signatures, metadata and historical bytes under the separate Stage 10 security brief. [Editing qualification](PDF_EDITING_QUALIFICATION.md)
+
+## Stage 10 qualification
+
+Security remains under qualification. Resolve the blockers in KNOWN_ISSUES before production exposure.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

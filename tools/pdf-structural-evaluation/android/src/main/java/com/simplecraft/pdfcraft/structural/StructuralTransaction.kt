@@ -170,13 +170,20 @@ internal class StructuralTransaction(
             val seconds = deadlineSeconds(total)
             return engine().use { worker ->
                 progress(Phase.OPENING)
-                val inspections = descriptors.map { worker.inspect(it, password, seconds).requireSuccess() }
+                val credentials = if (operation is Operation.Security)
+                    password.copyOf(password.indexOf(31).takeIf { it >= 0 } ?: fail(StructuralError.INVALID_REQUEST))
+                else password
+                val inspections = try {
+                    descriptors.map { worker.inspect(it, credentials, seconds).requireSuccess() }
+                } finally {
+                    if (credentials !== password) credentials.fill(0)
+                }
                 if (inspections.any { it.features and SIGNATURE != 0 }) fail(StructuralError.SIGNED_DOCUMENT)
                 val counts = inspections.map { it.pages }
                 val plans = operation.plan(counts)
                 if (plans.size != names.size) fail(StructuralError.INVALID_REQUEST)
                 val encrypted = inspections.any { it.features and ENCRYPTED != 0 }
-                if (encrypted && operation !is Operation.Rotate) fail(StructuralError.UNSUPPORTED_SECURITY)
+                if (encrypted && operation !is Operation.Security && operation !is Operation.Rotate) fail(StructuralError.UNSUPPORTED_SECURITY)
                 val artifacts = ArrayList<Artifact>()
                 val reports = ArrayList<StructuralReport>()
                 var outputBytes = 0L
@@ -199,13 +206,13 @@ internal class StructuralTransaction(
                         worker.transform(descriptors, file, plan, password, seconds).requireSuccess()
                     }
                     val expected = if (plan.rotation == 0) plan.outputCount else counts.single()
-                    if (report.pages != expected || (report.features and ENCRYPTED != 0) != encrypted)
+                    if (report.pages != expected || (report.features and ENCRYPTED != 0) != (plan.security?.let { it.action != 2 } ?: encrypted))
                         fail(StructuralError.INVALID_OUTPUT)
                     progress(Phase.VALIDATING)
                     // API-independent geometry validation is required before publication.
-                    if (encrypted) fail(StructuralError.VALIDATION_UNAVAILABLE)
+                    if (encrypted && plan.security == null) fail(StructuralError.VALIDATION_UNAVAILABLE)
                     val hash = privateRead(local) { descriptor ->
-                        independentlyCheck(worker, descriptors, counts, descriptor, plan, expected)
+                        if (plan.security == null) independentlyCheck(worker, descriptors, counts, descriptor, plan, expected)
                         withContext(Dispatchers.IO) { fingerprint(descriptor, MAX_BYTES - outputBytes) }
                     }
                     outputBytes += hash.bytes

@@ -29,6 +29,10 @@ class DocumentAccessInstrumentation : Instrumentation() {
         val results = Bundle()
         val code = try {
             when (arguments.getString("suite")) {
+                "security" -> {
+                    val evidence = runBlocking { com.simplecraft.pdfcraft.structural.verifySecurity(targetContext, context) }
+                    results.putString("stream", "SECURITY " + evidence)
+                }
                 "content" -> {
                     val evidence = runBlocking {
                         com.simplecraft.pdfcraft.structural.verifyContent(targetContext, context, arguments.getString("retain") == "yes")

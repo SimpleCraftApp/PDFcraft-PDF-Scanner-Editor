@@ -54,3 +54,9 @@ The studio validates reviewed data and uses the existing verified publisher. Sea
 ## Content editor publication
 
 The shared verifier checks stream edits, page geometry and resource types before publishing. Original and external image fingerprints are rechecked. [Content preservation policy](PDF_EDITING_PRESERVATION_POLICY.md)
+
+## Stage 10 qualification
+
+Security jobs publish new copies. Password output uses native reopening and digest comparisons. Raster output adds a platform render pass.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)
