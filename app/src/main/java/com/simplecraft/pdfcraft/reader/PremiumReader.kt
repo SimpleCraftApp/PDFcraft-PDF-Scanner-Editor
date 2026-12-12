@@ -92,8 +92,8 @@ internal fun ReaderHeader(name: String, close: () -> Unit, progress: Float? = nu
 @Composable
 private fun ReaderIcon(icon: Int, label: String, onClick: () -> Unit, enabled: Boolean = true) {
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    IconButton(onClick, enabled = enabled, interactionSource = source, modifier = Modifier.size(48.dp).press(source)) {
-        Icon(painterResource(icon), label, Modifier.size(20.dp))
+    IconButton(onClick, enabled = enabled, interactionSource = source, modifier = Modifier.size(48.dp)) {
+        Icon(painterResource(icon), label, Modifier.size(20.dp).press(source))
     }
 }
 

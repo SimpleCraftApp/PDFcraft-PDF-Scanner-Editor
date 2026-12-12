@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.simplecraft.pdfcraft.ui.theme.*
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -41,7 +43,7 @@ internal fun Toolbar(title: String, up: (() -> Unit)?, search: (() -> Unit)? = n
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
         ) {
-            if (up != null) IconButton(onClick = up) { ShellIcon(R.drawable.ic_shell_back, "Back") }
+            if (up != null) ToolbarAction(R.drawable.ic_shell_back, "Back", up)
             if (wordmark && up == null && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.1f) {
                 ShellIcon(R.drawable.ic_herb_leaf, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(4.dp))
@@ -52,13 +54,19 @@ internal fun Toolbar(title: String, up: (() -> Unit)?, search: (() -> Unit)? = n
                 style = if (wordmark) Type.wordmark else Type.screenTitle,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
-            if (search != null) IconButton(onClick = search) {
-                ShellIcon(R.drawable.ic_shell_search, "Search files")
-            }
-            if (multi != null) IconButton(onClick = multi) { ShellIcon(R.drawable.ic_shell_select, "Select documents") }
-            if (settings != null) IconButton(onClick = settings) { ShellIcon(R.drawable.ic_shell_settings, "Settings") }
+            if (search != null) ToolbarAction(R.drawable.ic_shell_search, "Search files", search)
+            if (multi != null) ToolbarAction(R.drawable.ic_shell_select, "Select documents", multi)
+            if (settings != null) ToolbarAction(R.drawable.ic_shell_settings, "Settings", settings)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun ToolbarAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    IconButton(onClick = onClick, modifier = Modifier.size(Space.touchTarget), interactionSource = source) {
+        Box(Modifier.press(source)) { ShellIcon(icon, label) }
     }
 }
 
@@ -77,9 +85,11 @@ internal fun PrimaryNavigation(selected: Destination, rail: Boolean, onSelect: (
                 val width = maxWidth / primaryDestinations.size
                 val offset = animateDpAsState(width * primaryDestinations.indexOf(selected).coerceAtLeast(0),
                     if (LocalReducedMotion.current) snap() else Motion.settle(), label = "Destination")
-                Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(offset.value.roundToPx(), 0) }
-                    .width(width).height(Space.navigation).padding(4.dp)
-                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(Space.corner)))
+                Box(Modifier.matchParentSize()) {
+                    Box(Modifier.graphicsLayer { translationX = offset.value.toPx() }
+                        .width(width).fillMaxHeight().padding(4.dp)
+                        .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(Space.corner)))
+                }
                 Row(Modifier.fillMaxWidth().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                     primaryDestinations.forEach { destination ->
                         NavigationItem(destination, selected == destination, Modifier.weight(1f), false) { onSelect(destination) }
@@ -103,8 +113,8 @@ private fun NavigationItem(destination: Destination, selected: Boolean, modifier
     val source = remember { MutableInteractionSource() }
     val haptic = feedback()
     Column(
-        modifier.heightIn(min = Space.navigation).press(source)
-            .selectable(selected, interactionSource = source, indication = null, role = Role.Tab) {
+        modifier.heightIn(min = Space.navigation)
+            .selectable(selected, interactionSource = source, indication = LocalIndication.current, role = Role.Tab) {
                 if (!selected) haptic(android.view.HapticFeedbackConstants.CLOCK_TICK)
                 onClick()
             }
@@ -113,7 +123,7 @@ private fun NavigationItem(destination: Destination, selected: Boolean, modifier
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
     ) {
         Box(
-            Modifier.background(
+            Modifier.press(source).background(
                 if (selected && rail) colors.secondaryContainer else Color.Transparent,
                 RoundedCornerShape(Space.corner),
             ).padding(horizontal = Space.compact, vertical = 3.dp),
@@ -122,7 +132,9 @@ private fun NavigationItem(destination: Destination, selected: Boolean, modifier
         }
         Text(
             destination.label, color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-            style = Type.caption, textAlign = TextAlign.Center,
+            style = Type.caption.copy(fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold
+                else androidx.compose.ui.text.font.FontWeight.Medium),
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -133,7 +145,8 @@ internal fun StateMessage(title: String, detail: String, action: (@Composable ()
         Modifier.fillMaxWidth().padding(vertical = Space.item),
         verticalArrangement = Arrangement.spacedBy(Space.compact),
     ) {
-        Text(title, style = Type.section)
+        HorizontalDivider(Modifier.width(32.dp), color = MaterialTheme.colorScheme.primary)
+        Text(title, Modifier.semantics { heading() }, style = Type.section)
         Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = Type.body)
         action?.invoke()
     }

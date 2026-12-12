@@ -1,6 +1,8 @@
 package com.simplecraft.pdfcraft.ui.shell
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -8,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -22,19 +25,14 @@ import com.simplecraft.pdfcraft.ui.theme.*
 internal fun SettingsPage(appearance: Appearance, debug: Boolean, version: String, reader: com.simplecraft.pdfcraft.reader.ReaderSession, open: (Panel) -> Unit) {
     SettingsContent {
         SectionHeading("Personalisation")
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = DocumentSpacing.touchTarget)
-                .clickable(role = Role.Button) { open(Panel.APPEARANCE) }
-                .padding(vertical = DocumentSpacing.compact),
-        ) {
-            Text("Appearance", style = DocumentTypography.body)
-            Text(appearanceSummary(appearance), style = DocumentTypography.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SettingsEntry("Appearance", appearanceSummary(appearance), R.drawable.ic_herb_leaf) {
+            open(Panel.APPEARANCE)
         }
         SectionDivider()
         SectionHeading("Document preferences")
         var showReader by rememberSaveable { mutableStateOf(false) }
         var notices by rememberSaveable { mutableStateOf(false) }
-        TextButton(onClick = { showReader = true }) { Text("Reader preferences") }
+        SettingsEntry("Reader preferences", null, R.drawable.ic_shell_document) { showReader = true }
         if (showReader) {
             var preferences by remember { mutableStateOf(reader.preferences) }
             com.simplecraft.pdfcraft.reader.ReaderSettings(preferences, null, { showReader = false }) {
@@ -76,6 +74,26 @@ internal fun appearanceSummary(appearance: Appearance): String {
         Accent.CUSTOM -> "Custom color"
     }
     return if (appearance.reducedMotion) "$mode · $accent · Reduced motion" else "$mode · $accent"
+}
+
+@Composable
+private fun SettingsEntry(title: String, detail: String?, icon: Int, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = DocumentSpacing.touchTarget)
+            .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button, onClick = onClick)
+            .padding(vertical = DocumentSpacing.compact),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DocumentSpacing.item),
+    ) {
+        Box(Modifier.press(source)) { ShellIcon(icon, tint = colors.primary) }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = DocumentTypography.label)
+            detail?.let { Text(it, style = DocumentTypography.metadata, color = colors.onSurfaceVariant) }
+        }
+        ShellIcon(R.drawable.ic_shell_forward, tint = colors.onSurfaceVariant)
+    }
 }
 
 @Composable

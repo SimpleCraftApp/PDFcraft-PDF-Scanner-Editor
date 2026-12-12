@@ -43,3 +43,23 @@ Set the two variables to verified local inputs. Compare the signer SHA-256 with 
 ## Integration
 
 Stage 10 is absent. Reconcile its lock and vault entry routes, secure surfaces, biometric challenges, recovery, re-lock events and sensitive file lifecycle before merging. Keep vault IDs, thumbnails, reading history, bookmarks and tool usage outside the public index and preferences. Review concurrent changes to AppShell, ToolRegistry, SettingsPages and document queries. No Pro destination or legal links should be added until configured.
+
+## Stage 10.5R refinement
+
+| Before | After | Why |
+|---|---|---|
+| Bottom track translation ran in layout. The indicator was based on a fixed height. | The existing spring translates one graphics layer. Its height follows the measured navigation row. | A new target interrupts the spring, while translated or enlarged labels keep their full selected background. |
+| Some chrome compressed the actionable container or gave no press response. | Toolbar and reader glyphs compress inside fixed 48 dp actions. Destination and tool artwork compresses inside the existing target. | Immediate feedback with a stable touch area and native focus indication. |
+| Pins added a second text line, and frequent tools could lag a repeated launch. | A small badge and spoken pin state preserve tile height. Session counts refresh the group even when recency order stays the same. | More even scanning and accurate discovery state. |
+| Disclosure controls changed labels when expanded and used a fixed-duration resize. | A single, whole-row header exposes its state. Its content settles with the shared spring or updates immediately with reduced motion. | Users can find the same control in either state and reverse it during motion. |
+| Settings entries used mixed row and button treatments. | Appearance and Reader preferences share the same icon, title and destination alignment. | The existing choices and routes read as one family. |
+| Library entry points and loading feedback had uneven spacing. | Quick actions use a compact internal rhythm. Section headings, a spoken loading state and tabular metadata support scanning. | More room for files and steadier alignment across reflow. |
+
+The shared disclosure applies to conversion filenames and structural compression. Existing verified-output descriptions, cancellation, camera capture handling, OCR data, editing engines and capability gates carry forward. Follow the original local structural, OCR and editing qualification before enabling those capabilities.
+
+### Stage 10 integration checks
+
+- **AppShell and navigation**: Preserve the public route scopes, predictive back and Settings return location while adding lock and vault routes. A re-lock should retire any sensitive visible surface before the next frame can show it again.
+- **ToolRegistry**: Resolve authorisation and capability gates before emitting tools or launch events for protected files. Keep protected tool history separate.
+- **Settings**: Reuse the row hierarchy for lock and vault entries. Keep appearance, reduced motion and haptics independent of authentication state.
+- **Protected surfaces**: Review reader, sheet, scanner, thumbnails, previews, recents and pending results for visibility and lifecycle. The generic press, disclosure and disclosure-state components require no document data.

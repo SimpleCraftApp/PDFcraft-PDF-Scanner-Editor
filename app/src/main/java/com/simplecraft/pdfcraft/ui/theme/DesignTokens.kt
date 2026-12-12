@@ -46,7 +46,7 @@ object DocumentTypography {
     val section = TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
     val filename = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
     val body = TextStyle(fontSize = 15.sp, lineHeight = 22.sp)
-    val metadata = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
+    val metadata = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum")
     val label = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
     val caption = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
 }

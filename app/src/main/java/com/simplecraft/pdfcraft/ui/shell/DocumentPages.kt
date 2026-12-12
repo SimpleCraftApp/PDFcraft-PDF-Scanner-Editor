@@ -1,6 +1,7 @@
 package com.simplecraft.pdfcraft.ui.shell
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -219,7 +220,7 @@ internal fun FilesPage(
                         Text("Files", Modifier.weight(1f), style = Type.screenTitle)
                         TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide actions" else "Show actions") }
                     }
-                    Column(if (reduced) Modifier else Modifier.animateContentSize()) {
+                    Column(if (reduced) Modifier else Modifier.animateContentSize(Motion.settle())) {
                         if (expanded) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (scan != null) QuickAction("Scan", R.drawable.ic_shell_scan, true, scan)
                             QuickAction("Import", R.drawable.ic_shell_folder, false, selectPdfs)
@@ -480,7 +481,8 @@ internal fun DocumentRow(document: DocumentRecord, modifier: Modifier, checked: 
             .background(if (checked) colors.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(Space.corner))
             .then(if (longPress != null) Modifier.combinedClickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, role = Role.Button, onClick = open,
                 onLongClick = { haptic(android.view.HapticFeedbackConstants.LONG_PRESS); longPress() }, onLongClickLabel = "Select PDF").semantics { selected = checked }
-            else Modifier.clickable(role = Role.Button, onClick = open))
+            else Modifier.clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current,
+                role = Role.Button, onClick = open))
             .padding(vertical = Space.compact),
         horizontalArrangement = Arrangement.spacedBy(Space.item),
         verticalAlignment = Alignment.CenterVertically,
@@ -506,7 +508,7 @@ internal fun DocumentRow(document: DocumentRecord, modifier: Modifier, checked: 
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (metadata.isNotEmpty()) Text(metadata, style = Type.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (checked) ShellIcon(R.drawable.ic_shell_select, "Selected", colors.onSecondaryContainer)
+        if (checked) ShellIcon(R.drawable.ic_shell_select, tint = colors.onSecondaryContainer)
         else if (document.favourite) Text("★", Modifier.semantics { contentDescription = "Favourite" }, color = colors.tertiary)
     }
 }
@@ -602,7 +604,12 @@ private fun Detail(label: String, value: String) {
 
 @Composable
 private fun LoadingDocuments() {
-    Text("Loading documents…", Modifier.padding(vertical = Space.item), style = Type.body)
+    Row(Modifier.padding(vertical = Space.item).semantics {
+        liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+    }, horizontalArrangement = Arrangement.spacedBy(Space.compact), verticalAlignment = Alignment.CenterVertically) {
+        if (!LocalReducedMotion.current) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        Text("Loading documents…", style = Type.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 private fun Availability.label() = when (this) {
@@ -635,8 +642,9 @@ private fun RowScope.QuickAction(label: String, icon: Int, primary: Boolean, cli
     val colors = MaterialTheme.colorScheme
     Surface(onClick = click, modifier = Modifier.weight(1f).press(source), interactionSource = source,
         shape = RoundedCornerShape(Space.corner), color = if (primary) colors.primary else colors.surfaceVariant) {
-        Column(Modifier.heightIn(min = 64.dp).padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
+        Column(Modifier.heightIn(min = 60.dp).padding(horizontal = 5.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
             ShellIcon(icon)
             Text(label, style = Type.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }

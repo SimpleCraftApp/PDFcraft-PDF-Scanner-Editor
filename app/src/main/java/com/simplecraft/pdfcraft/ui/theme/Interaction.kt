@@ -28,6 +28,10 @@ internal fun Modifier.press(source: MutableInteractionSource): Modifier {
     if (LocalReducedMotion.current) return this
     val down by source.collectIsPressedAsState()
     val scale = animateFloatAsState(if (down) Motion.pressed else 1f,
-        animationSpec = if (down) tween(65, easing = FastOutSlowInEasing) else Motion.settle(), label = "Press")
-    return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+        animationSpec = if (down) tween(55, easing = LinearOutSlowInEasing) else Motion.settle(), label = "Press")
+    return graphicsLayer {
+        val pressedScale = scale.value
+        scaleX = pressedScale
+        scaleY = pressedScale
+    }
 }
