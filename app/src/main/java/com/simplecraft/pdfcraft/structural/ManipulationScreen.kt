@@ -136,7 +136,7 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
                     if (state.phase != null) TextButton(onClick = jobs::cancel) { Text("Cancel") }
                 }
                 state.message?.let { details ->
-                    Text(details, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    com.simplecraft.pdfcraft.ui.components.WorkflowNote(details)
                     if (details.contains("destination", ignoreCase = true) && details.contains("interrupted", ignoreCase = true))
                         TextButton(onClick = jobs::acknowledgeExport) { Text("Acknowledge export") }
                 }
@@ -144,7 +144,7 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
         }
         if (result != null) {
             full { Column {
-                Text("${result.outputs.size} verified PDF(s) saved in PDFcraft", style = MaterialTheme.typography.titleMedium)
+                com.simplecraft.pdfcraft.ui.components.WorkflowNote("${result.outputs.size} verified PDF(s) saved in PDFcraft")
                 result.notes.forEach { Text(it) }
             } }
             result.outputs.forEachIndexed { index, output ->

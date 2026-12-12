@@ -35,14 +35,15 @@ object DocumentSpacing {
     val touchTarget = 48.dp
     val toolbar = 56.dp
     val navigation = 64.dp
-    val corner = 8.dp
+    val corner = 14.dp
+    val elevation = 1.dp
     val divider = 1.dp
 }
 
 object DocumentTypography {
-    val wordmark = TextStyle(fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold)
-    val screenTitle = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
-    val section = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
+    val wordmark = TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontSize = 21.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold)
+    val screenTitle = TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
+    val section = TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
     val filename = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
     val body = TextStyle(fontSize = 15.sp, lineHeight = 22.sp)
     val metadata = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)

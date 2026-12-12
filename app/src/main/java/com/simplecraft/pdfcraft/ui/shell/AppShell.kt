@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: String, session: DocumentSession) {
-    var route by rememberSaveable { mutableStateOf(Destination.HOME.route) }
+    var route by rememberSaveable { mutableStateOf(Destination.FILES.route) }
     val navigation = ShellNavigation.restore(route, debug)
     val holder = rememberSaveableStateHolder()
     val snackbar = remember { SnackbarHostState() }
@@ -64,13 +64,16 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     var ocrSource by remember { mutableStateOf<OcrSource?>(null) }
     var ocrPage by remember { mutableStateOf<Int?>(null) }
     var readerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var bookmarkRequest by rememberSaveable { mutableStateOf<String?>(null) }
     var scannerOpen by rememberSaveable { mutableStateOf(false) }
     var organiserReader by rememberSaveable { mutableStateOf<String?>(null) }
     var organiserRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     var folders by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var selection by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
-    val currentFolder = folders.lastOrNull()
+    val currentFolder = folders.lastOrNull().takeIf { navigation.destination == Destination.FILES }
+    var selecting by rememberSaveable { mutableStateOf(false) }
+    var settingsOrigin by rememberSaveable { mutableStateOf(Destination.FILES.route) }
     val back = navigation.back()
     val folderBack = navigation.destination == Destination.FILES && navigation.panel == null && currentFolder != null
     val reducedMotion = LocalReducedMotion.current
@@ -168,6 +171,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     }
 
     fun readDocument(id: String) {
+        bookmarkRequest = null
         details = null
         session.reader.show(id, 0)
         readerId = id
@@ -199,13 +203,17 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 if (jobs?.organiserBack() == true) restoreOrganiserEntry()
             }
             toolState.tool != null -> jobs?.close()
-            selection.isNotEmpty() -> selection = arrayListOf()
+            selection.isNotEmpty() || selecting -> {
+                selection = arrayListOf()
+                selecting = false
+            }
+            navigation.destination == Destination.SETTINGS && navigation.panel == null -> route = settingsOrigin
             folderBack -> folders = ArrayList(folders.dropLast(1))
             back != null -> route = back.route
         }
     }
     PredictiveBackHandler(enabled = !contentOpen && !ocrOpen && editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null ||
-        folderBack || back != null || selection.isNotEmpty())) { events ->
+        folderBack || back != null || selecting || selection.isNotEmpty())) { events ->
         try {
             events.collect { backProgress = it.progress }
             navigateBack()
@@ -290,16 +298,16 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = useNavigationRail(maxWidth.value, maxHeight.value)
-        val showNav = !contentOpen && !ocrOpen && editing == null && !scannerOpen && readerId == null && details == null && toolState.tool == null && conversionState.route == null && navigation.panel?.showsNavigation != false
-        val select: (Destination) -> Unit = { selection = arrayListOf(); route = navigation.select(it).route }
+        val showNav = navigation.destination != Destination.SETTINGS && !contentOpen && !ocrOpen && editing == null && !scannerOpen && readerId == null && details == null && toolState.tool == null && conversionState.route == null && navigation.panel?.showsNavigation != false
+        val select: (Destination) -> Unit = { selecting = false; selection = arrayListOf(); route = navigation.select(it).route }
         val search: (() -> Unit)? = if (readerId == null && details == null && navigation.panel == null &&
-            (navigation.destination == Destination.HOME || navigation.destination == Destination.FILES)
+            navigation.destination == Destination.FILES
         ) {
             { route = navigation.open(Panel.SEARCH).route }
         } else null
 
         Scaffold(
-            containerColor = colors.surface,
+            containerColor = colors.background,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
@@ -319,12 +327,17 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                             readerId != null -> readerState.name ?: "PDF reader"
                             conversionState.route != null -> "Convert documents"
                             toolState.tool != null -> toolState.tool.title
-                            else -> navigation.panel?.title ?: if (navigation.destination == Destination.HOME) "PDFcraft"
+                            else -> navigation.panel?.title ?: if (navigation.destination == Destination.FILES) "PDFcraft"
                             else navigation.destination.label
                         },
-                        up = if (!contentOpen && !ocrOpen && editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selection.isNotEmpty())) navigateBack else null,
-                        search = search.takeIf { !contentOpen && !ocrOpen && editing == null && !scannerOpen && toolState.tool == null && conversionState.route == null },
-                        wordmark = !scannerOpen && readerId == null && details == null && navigation.destination == Destination.HOME,
+                        settings = if (showNav && navigation.panel == null && !selecting && selection.isEmpty()) ({
+                            settingsOrigin = route
+                            route = Destination.SETTINGS.route
+                        }) else null,
+                        multi = if (showNav && search != null && !selecting && selection.isEmpty()) ({ selecting = true }) else null,
+                        up = if (navigation.destination == Destination.SETTINGS || !contentOpen && !ocrOpen && editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selecting || selection.isNotEmpty())) navigateBack else null,
+                        search = search.takeIf { !selecting && selection.isEmpty() && !contentOpen && !ocrOpen && editing == null && !scannerOpen && toolState.tool == null && conversionState.route == null },
+                        wordmark = !scannerOpen && readerId == null && details == null && navigation.destination == Destination.FILES,
                     )
                     if (intakeBusy) {
                         Row(
@@ -372,6 +385,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                         } else if (currentReader != null) {
                             key(currentReader) {
                                 ReaderPage(readerState, session.reader,
+                                    showBookmarks = bookmarkRequest == currentReader,
+                                    consumeBookmarks = { bookmarkRequest = null },
                                     onClose = navigateBack,
                                     onDetails = { session.reader.hide(); details = currentReader },
                                     onShare = { management.share(currentReader) },
@@ -418,14 +433,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                     Panel.APPEARANCE -> AppearancePage(appearance)
                                     Panel.CATALOGUE -> CataloguePage()
                                     Panel.SEARCH, null -> when (navigation.destination) {
-                                        Destination.HOME -> HomePage(
-                                            repository, openPdf, openRecord, browseFiles = { select(Destination.FILES) },
-                                            allTools = { select(Destination.TOOLS) },
-                                            onTool = onTool,
-                                        )
-                                        Destination.FILES -> FilesPage(
-                                            navigation.panel == Panel.SEARCH, currentFolder, repository,
-                                            openPdf, selectPdfs, addFolder, refresh,
+                                        Destination.RECENT, Destination.SAVED, Destination.FILES -> FilesPage(
+                                            search = navigation.panel == Panel.SEARCH, folderId = currentFolder, repository = repository,
+                                            selectPdfs = selectPdfs, addFolder = addFolder, refresh = refresh,
                                             enterFolder = {
                                                 if (it !in folders) folders = ArrayList(folders + it)
                                                 if (navigation.panel == Panel.SEARCH) route = Destination.FILES.route
@@ -433,8 +443,12 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             openRecord = openRecord,
                                             session = session,
                                             management = management,
+                                            destination = navigation.destination,
+                                            openBookmarks = { id -> readDocument(id); bookmarkRequest = id },
+                                            selecting = selecting,
+                                            create = if (conversions != null) ({ startConversion(ConversionRoute.IMAGES) }) else null,
                                             selectedIds = selection,
-                                            selectIds = { selection = ArrayList(it) },
+                                            selectIds = { selection = ArrayList(it); if (it.isNotEmpty()) selecting = false },
                                             closeSearch = { if (navigation.panel == Panel.SEARCH) route = Destination.FILES.route },
                                             manipulate = if (jobs != null) ({ ids ->
                                                 startTool(if (ids.size > 1) Manipulation.MERGE else Manipulation.EXTRACT, ids)
@@ -445,7 +459,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             scan = { scannerOpen = true },
                                         )
                                         Destination.TOOLS -> ToolsPage(openPdf, onTool)
-                                        Destination.SETTINGS -> SettingsPage(appearance.value, debug, version) {
+                                        Destination.SETTINGS -> SettingsPage(appearance.value, debug, version, session.reader) {
                                             route = navigation.open(it).route
                                         }
                                     }

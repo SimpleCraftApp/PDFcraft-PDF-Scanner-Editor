@@ -7,8 +7,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppearanceTest {
+    @Test fun legacyAccentAndFeedbackChoicesSurviveThemeChanges() {
+        ThemeMode.entries.forEach { mode ->
+            val restored = restoreAppearance(mapOf("mode" to mode.name, "accent" to "BLUE", "haptics" to false))
+            assertEquals(mode, restored.mode)
+            assertEquals(Accent.BLUE, restored.accent)
+            assertEquals(false, restored.haptics)
+        }
+    }
     @Test fun customAccentMeetsTextContrastOnEachSurface() {
-        val surfaces = listOf(Color(0xfffaf9f7), Color(0xff111318), Color.Black)
+        val surfaces = listOf(Color(0xffe8eddf), Color(0xff283129), Color.Black)
         val colors = listOf(Color.White, Color.Black, Color(0xff00ff00), Color(0xffff0000), Color(0xff3457c4))
         surfaces.forEachIndexed { index, surface ->
             colors.forEach { raw ->
@@ -28,7 +36,7 @@ class AppearanceTest {
 
     @Test fun appearanceDefaultsAreStable() {
         assertEquals(ThemeMode.SYSTEM, Appearance().mode)
-        assertEquals(Accent.BLUE, Appearance().accent)
+        assertEquals(Accent.HERBARIUM, Appearance().accent)
         assertEquals(false, Appearance().reducedMotion)
     }
 

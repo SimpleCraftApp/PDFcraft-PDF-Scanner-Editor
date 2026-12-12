@@ -23,6 +23,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import com.simplecraft.pdfcraft.ui.theme.press
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -202,7 +203,7 @@ internal fun ScanScreen(jobs: ScanJobs, open: (String) -> Unit, organise: ((Stri
                         val id = item.id.toString()
                         selected = ArrayList(if (checked) selected + id else selected - id)
                     }, enabled = !busy, modifier = Modifier.semantics { contentDescription = "Select page ${index + 1}" }) },
-                    modifier = Modifier.combinedClickable(enabled = !busy, onClick = {
+                    modifier = (if (com.simplecraft.pdfcraft.ui.theme.LocalReducedMotion.current) Modifier else Modifier.animateItem()).combinedClickable(enabled = !busy, onClick = {
                         current = item.id.toString(); sheet = ScanSheet.EDIT
                     }, onLongClick = {
                         val id = item.id.toString()
@@ -372,13 +373,24 @@ private fun CameraPanel(mode: ScanMode, automatic: Boolean, auto: (Boolean) -> U
             val quad = status.detection?.corners ?: return@Canvas
             val bounds = fittedRect(size.width, size.height, dimensions.width, dimensions.height)
             val points = quad.points.map { Offset(bounds.left + it.x * bounds.width, bounds.top + it.y * bounds.height) }
+            points.forEach { drawCircle(accent, 5.dp.toPx(), it) }
             points.forEachIndexed { index, point -> drawLine(accent, point, points[(index + 1) % 4], 3.dp.toPx()) }
         }
     }
     Text(status.issue ?: if (status.busy) "Capturing…" else status.detection?.guidance ?: if (status.ready)
         "Position the document" else "Starting camera…", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        Button(controller::capture, enabled = enabled && status.ready && !status.busy) { Text("Capture page") }
+        val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val haptic = com.simplecraft.pdfcraft.ui.theme.feedback()
+        Button({
+            haptic(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            controller.capture()
+        }, enabled = enabled && status.ready && !status.busy, interactionSource = source,
+            modifier = Modifier.heightIn(min = 56.dp).press(source)) {
+            com.simplecraft.pdfcraft.ui.shell.ShellIcon(com.simplecraft.pdfcraft.R.drawable.ic_shell_scan)
+            Spacer(Modifier.width(8.dp))
+            Text("Capture page")
+        }
         if (mode != ScanMode.PHOTO) FilterChip(automatic, { auto(!automatic) }, label = { Text("Auto capture") })
         if (status.bothLenses) TextButton(controller::switchLens, enabled = !status.busy) { Text("Switch camera") }
         if (status.canFlash) {

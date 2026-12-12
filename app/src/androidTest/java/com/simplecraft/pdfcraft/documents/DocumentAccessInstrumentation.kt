@@ -142,6 +142,11 @@ class DocumentAccessInstrumentation : Instrumentation() {
                 check(store.annotations(replacement.id).tags.isEmpty())
                 store.setFavourite(listOf(replacement.id), false)
                 check(store.query(DocumentQuery(mode = ViewMode.FAVOURITES)).total == 0)
+                check(store.addBookmark(replacement.id, 0, 0f, "Opening", 42L))
+                check(store.query(DocumentQuery(mode = ViewMode.BOOKMARKS)).records.single().id == replacement.id)
+                check(store.query(DocumentQuery(mode = ViewMode.FAVOURITES)).total == 0)
+                store.deleteBookmarks(replacement.id, setOf(store.bookmarks(replacement.id).single().id))
+                check(store.query(DocumentQuery(mode = ViewMode.BOOKMARKS)).total == 0)
             }
         } finally {
             SQLiteDatabase.deleteDatabase(path)

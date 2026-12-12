@@ -1,5 +1,10 @@
 package com.simplecraft.pdfcraft.ui.shell
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.simplecraft.pdfcraft.ui.theme.*
 import android.text.format.Formatter
 import android.content.Context
 import androidx.core.content.edit
@@ -21,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -38,10 +45,13 @@ import java.util.Date
 
 @Composable
 internal fun FilesPage(
+    destination: Destination,
+    openBookmarks: (String) -> Unit,
+    selecting: Boolean,
+    create: (() -> Unit)?,
     search: Boolean,
     folderId: String?,
     repository: DocumentRepository,
-    openPdf: () -> Unit,
     selectPdfs: () -> Unit,
     addFolder: () -> Unit,
     refresh: () -> Unit,
@@ -60,11 +70,16 @@ internal fun FilesPage(
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("files_view", Context.MODE_PRIVATE) }
-    var mode by rememberSaveable { mutableStateOf(ViewMode.ALL) }
+    val choices = remember(destination) { libraryModes(destination) }
+    val recent = destination == Destination.RECENT
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    var mode by rememberSaveable { mutableStateOf(choices.first()) }
+    var expanded by rememberSaveable { mutableStateOf(true) }
+    val reduced = LocalReducedMotion.current
     var order by rememberSaveable { mutableStateOf(DocumentOrder.entries.firstOrNull { it.name == preferences.getString("order", null) } ?: DocumentOrder.NAME) }
     var descending by rememberSaveable { mutableStateOf(preferences.getBoolean("descending", false)) }
     var grid by rememberSaveable { mutableStateOf(preferences.getBoolean("grid", false)) }
-    var explicitSort by rememberSaveable { mutableStateOf(preferences.contains("order")) }
+    var explicitSort by rememberSaveable { mutableStateOf(!recent && preferences.contains("order")) }
     var collectionId by rememberSaveable { mutableStateOf<Long?>(null) }
     var filter by rememberSaveable(stateSaver = filterSaver) { mutableStateOf(DocumentFilter()) }
     var filterOpen by remember { mutableStateOf(false) }
@@ -93,6 +108,9 @@ internal fun FilesPage(
     var previousQuery by rememberSaveable { mutableStateOf(queryKey) }
     val docsQuery = queryWithoutOffset.copy(offset = if (previousQuery == queryKey) page * PAGE_SIZE else 0)
 
+    LaunchedEffect(selecting, selectedIds.isEmpty()) {
+        if (selecting || selectedIds.isNotEmpty()) listState.scrollToItem(0)
+    }
     LaunchedEffect(query) {
         delay(200)
         debounced = query
@@ -195,9 +213,23 @@ internal fun FilesPage(
                     TextButton(onClick = { convert(selected.map { it.id }) }) { Text("Convert selected PDFs") }
                 }
             } else if (folderId == null) {
-                AccessActions(openPdf, selectPdfs, addFolder)
-                if (scan != null) TextButton(onClick = scan) { Text("Scan documents or import images") }
-                FileModes(currentMode) { mode = it; collectionId = null; selectIds(emptySet()) }
+                if (selecting) SectionHeading("Tap PDFs to select")
+                if (destination == Destination.FILES && !search && !selecting) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Files", Modifier.weight(1f), style = Type.screenTitle)
+                        TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide actions" else "Show actions") }
+                    }
+                    Column(if (reduced) Modifier else Modifier.animateContentSize()) {
+                        if (expanded) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (scan != null) QuickAction("Scan", R.drawable.ic_shell_scan, true, scan)
+                            QuickAction("Import", R.drawable.ic_shell_folder, false, selectPdfs)
+                            if (create != null) QuickAction("Create PDF", R.drawable.ic_shell_add, false, create)
+                        }
+                    }
+                }
+                FileModes(choices, currentMode) { mode = it; collectionId = null; selectIds(emptySet()) }
+                if (browsingRoots) TextButton(onClick = addFolder) { Text("Add folder") }
+                if (currentMode == ViewMode.BOOKMARKS) Text("Choose a PDF to view its saved pages.", style = Type.metadata)
                 if (currentMode == ViewMode.RECENT) TextButton(onClick = management.clearHistory) { Text("Clear history") }
                 if (currentMode == ViewMode.LARGE) Text("PDFs with a known size of at least 10 MiB.", style = Type.metadata)
                 if (selectedGroup != null && currentMode == ViewMode.COLLECTION) {
@@ -249,7 +281,7 @@ internal fun FilesPage(
                         }
                     }
                 }
-                if (!browsingRoots && !browsingCollections) IconToggleButton(checked = grid, onCheckedChange = {
+                if (!largeText && !browsingRoots && !browsingCollections) IconToggleButton(checked = grid, onCheckedChange = {
                     grid = it; preferences.edit { putBoolean("grid", it) }
                 }) {
                     ShellIcon(if (grid) R.drawable.ic_shell_grid else R.drawable.ic_shell_list, "Grid layout",
@@ -323,7 +355,8 @@ internal fun FilesPage(
                 current.total == 0 -> item("empty") {
                     when {
                         searchTerm.isNotBlank() -> StateMessage("No matching PDFs", "Try a different filename.")
-                        currentMode == ViewMode.RECENT -> StateMessage("No recent documents", "PDFs you open will appear here.")
+                        currentMode == ViewMode.BOOKMARKS -> StateMessage("No bookmarked pages", "Save a page from the reader to find its PDF here.")
+                        recent -> StateMessage("No recent documents", "PDFs you open will appear here.")
                         currentMode == ViewMode.FOLDER -> StateMessage("No PDFs in this folder", "Try a subfolder or refresh this location.")
                         currentMode == ViewMode.FAVOURITES -> StateMessage("No favourites", "Use a PDF’s actions to add it to favourites.")
                         currentMode == ViewMode.COLLECTION -> StateMessage("This collection is empty", "Add PDFs from their document actions.")
@@ -340,7 +373,11 @@ internal fun FilesPage(
                             Modifier.padding(top = Space.compact), style = Type.metadata)
                         if (current.total > PAGE_SIZE) TextButton(onClick = { jumpOpen = true }) { Text("Jump to page") }
                     }
-                    documentItems(current.records, grid, selection, visibleIds, openRecord, selectIds)
+                    documentItems(current.records, grid && !largeText, selection, visibleIds,
+                        if (currentMode == ViewMode.BOOKMARKS) openBookmarks else openRecord, selectIds, selecting,
+                        currentMode.takeIf { recent && !explicitSort && (!grid || largeText) }) { document ->
+                        management.documents(listOf(document), collectionId.takeIf { currentMode == ViewMode.COLLECTION })
+                    }
                     if (current.total > PAGE_SIZE) item("file-pagination") {
                         Pagination("PDFs", page, current.total) {
                             selectIds(emptySet())
@@ -356,20 +393,11 @@ internal fun FilesPage(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccessActions(open: () -> Unit, select: () -> Unit, add: () -> Unit) {
+private fun FileModes(choices: List<ViewMode>, mode: ViewMode, select: (ViewMode) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.compact)) {
-        TextButton(onClick = open) { Text("Open PDF") }
-        TextButton(onClick = select) { Text("Select PDFs") }
-        TextButton(onClick = add) { Text("Add folder") }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FileModes(mode: ViewMode, select: (ViewMode) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.compact)) {
-        for (choice in ViewMode.entries) {
-            FilterChip(selected = mode == choice, onClick = { select(choice) }, label = { Text(choice.label) })
+        for (choice in choices) {
+            FilterChip(selected = mode == choice, onClick = { select(choice) }, label = { Text(choice.label) },
+                shape = RoundedCornerShape(50), leadingIcon = if (mode == choice) ({ Text("✓") }) else null)
         }
     }
 }
@@ -389,10 +417,11 @@ private fun Pagination(label: String, page: Int, total: Int, onPage: (Int) -> Un
 
 private fun LazyListScope.documentItems(
     documents: List<DocumentRecord>, grid: Boolean, selection: VisibleSelection, visible: Set<String>,
-    open: (String) -> Unit, select: (Set<String>) -> Unit,
+    open: (String) -> Unit, select: (Set<String>) -> Unit, selecting: Boolean, chronology: ViewMode?,
+    manage: (DocumentRecord) -> Unit,
 ) {
     val toggle: (String) -> Unit = { id -> select(selection.toggle(id, visible).ids) }
-    val itemClick: (String) -> Unit = if (selection.ids.isEmpty()) open else toggle
+    val itemClick: (String) -> Unit = if (!selecting && selection.ids.isEmpty()) open else toggle
     if (grid) {
         items(documents.chunked(2), key = { "grid-${it.first().id}" }) { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.item)) {
@@ -403,8 +432,29 @@ private fun LazyListScope.documentItems(
             }
         }
     } else {
-        items(documents, key = { "document-${it.id}" }) { document ->
-            DocumentRow(document, Modifier.fillMaxWidth(), document.id in selection.ids, { toggle(document.id) }) { itemClick(document.id) }
+        fun rows(records: List<DocumentRecord>) {
+            items(records, key = { "document-${it.id}" }) { document ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    DocumentRow(document, Modifier.weight(1f), document.id in selection.ids, { toggle(document.id) }) { itemClick(document.id) }
+                    if (!selecting && selection.ids.isEmpty()) IconButton(onClick = { manage(document) }) {
+                        ShellIcon(R.drawable.ic_reader_more, "Actions for ${document.metadata.name}")
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+        }
+        if (chronology == null) rows(documents) else {
+            val date = DateFormat.getDateInstance()
+            documents.groupBy {
+                when (chronology) {
+                    ViewMode.ADDED -> it.dateAdded
+                    ViewMode.MODIFIED -> it.metadata.modified
+                    else -> it.lastOpened
+                }?.let { time -> date.format(Date(time)) } ?: "Unknown date"
+            }.forEach { (day, records) ->
+                item("day-$day") { Text(day, Modifier.padding(vertical = Space.compact), style = Type.section) }
+                rows(records)
+            }
         }
     }
 }
@@ -422,23 +472,42 @@ internal fun DocumentRow(document: DocumentRecord, modifier: Modifier, checked: 
             document.location.availability.takeUnless { it == Availability.AVAILABLE }?.label(),
         ).joinToString(" · ")
     }
+    val source = remember { MutableInteractionSource() }
+    val haptic = feedback()
+    val colors = MaterialTheme.colorScheme
     Row(
-        modifier.heightIn(min = Space.touchTarget)
-            .then(if (longPress != null) Modifier.combinedClickable(role = Role.Button, onClick = open,
-                onLongClick = longPress, onLongClickLabel = "Select PDF").semantics { selected = checked }
+        modifier.heightIn(min = Space.touchTarget).press(source)
+            .background(if (checked) colors.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(Space.corner))
+            .then(if (longPress != null) Modifier.combinedClickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, role = Role.Button, onClick = open,
+                onLongClick = { haptic(android.view.HapticFeedbackConstants.LONG_PRESS); longPress() }, onLongClickLabel = "Select PDF").semantics { selected = checked }
             else Modifier.clickable(role = Role.Button, onClick = open))
             .padding(vertical = Space.compact),
         horizontalArrangement = Arrangement.spacedBy(Space.item),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShellIcon(R.drawable.ic_shell_document, tint = if (checked) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+        val pigment = when (document.id.hashCode().and(3)) {
+            0 -> colors.tertiary
+            1 -> colors.onSurfaceVariant
+            else -> colors.primary
+        }
+        androidx.compose.foundation.Canvas(Modifier.size(35.dp, 46.dp)) {
+            val unit = size.width / 35f
+            drawRect(androidx.compose.ui.graphics.lerp(colors.surface, pigment, .13f))
+            drawRect(pigment.copy(alpha = .35f), style = androidx.compose.ui.graphics.drawscope.Stroke(unit))
+            fun rule(y: Float, end: Float, weight: Float) = drawLine(pigment,
+                androidx.compose.ui.geometry.Offset(5 * unit, y * unit),
+                androidx.compose.ui.geometry.Offset(end * unit, y * unit), weight * unit)
+            rule(7f, 27f, 2f)
+            rule(11f, 19f, 1f)
+            for (line in 0..4) rule(20f + line * 4, if (line == 4) 18f else 29f, .7f)
+        }
         Column(Modifier.weight(1f)) {
             Text(document.metadata.name, style = Type.filename, maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (metadata.isNotEmpty()) Text(metadata, style = Type.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (checked) Text("Selected", style = Type.caption, color = MaterialTheme.colorScheme.primary)
-        else if (document.favourite) Text("Favourite", style = Type.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (checked) ShellIcon(R.drawable.ic_shell_select, "Selected", colors.onSecondaryContainer)
+        else if (document.favourite) Text("★", Modifier.semantics { contentDescription = "Favourite" }, color = colors.tertiary)
     }
 }
 
@@ -559,3 +628,17 @@ private val filterSaver = listSaver<DocumentFilter, String>(
             Origin.entries.firstOrNull { it.name == fields[5] }, Availability.entries.firstOrNull { it.name == fields[6] })
     },
 )
+
+@Composable
+private fun RowScope.QuickAction(label: String, icon: Int, primary: Boolean, click: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val colors = MaterialTheme.colorScheme
+    Surface(onClick = click, modifier = Modifier.weight(1f).press(source), interactionSource = source,
+        shape = RoundedCornerShape(Space.corner), color = if (primary) colors.primary else colors.surfaceVariant) {
+        Column(Modifier.heightIn(min = 64.dp).padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center) {
+            ShellIcon(icon)
+            Text(label, style = Type.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}

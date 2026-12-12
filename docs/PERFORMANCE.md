@@ -164,3 +164,9 @@ OCR uses bounded rasters and sequential work. [OCR benchmarks](OCR_BENCHMARKS.md
 ## Content editing measurements
 
 Stage 9 reports independent Windows saves, peak working set and Android preview and save latency for controlled fixtures. [Editing benchmarks](PDF_EDITING_BENCHMARKS.md)
+
+## Herbarium
+
+Measure cold Files launch, rapid tab changes, grid scrolling and scan insertion on the same build profile and device. Compare frame timing and allocations with f7b92f7. Covers draw simple rules without opening documents. Recent groups only the current bounded page. Tool history holds four IDs and counts per registered tool. Verify future thumbnail work against the renderer cache budget.
+
+The standard Cloud debug APK measured 28,630,718 bytes compared with 28,523,424 bytes for a fresh f7b92f7 build using the same SDK and debug signer. The difference was 107,294 bytes (0.38%). Neither build includes qualification engines. This comparison does not measure release size or runtime performance.

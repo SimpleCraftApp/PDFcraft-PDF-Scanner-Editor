@@ -18,12 +18,29 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
 
 internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR, CONTENT }
 
+@DrawableRes
+private fun toolIcon(id: String, category: ToolCategory): Int = when (id) {
+    "merge" -> R.drawable.ic_herb_merge
+    "split" -> R.drawable.ic_herb_split
+    "rotate" -> R.drawable.ic_herb_rotate
+    "crop" -> R.drawable.ic_herb_crop
+    "compress" -> R.drawable.ic_herb_compress
+    "ocr", "searchable" -> R.drawable.ic_herb_ocr
+    "duplicate-pages" -> R.drawable.ic_herb_duplicate
+    "delete-pages" -> R.drawable.ic_herb_delete
+    "image-to-pdf", "pdf-to-images", "extract-images" -> R.drawable.ic_herb_images
+    "text-to-pdf", "extract-text", "fill" -> R.drawable.ic_herb_text
+    "organise", "reorder" -> R.drawable.ic_shell_grid
+    "annotate", "highlight" -> R.drawable.ic_shell_edit
+    else -> category.icon
+}
+
 internal data class PdfTool(
     val id: String,
     val label: String,
     val category: ToolCategory,
     val capability: ToolCapability = ToolCapability.PLANNED,
-    @get:DrawableRes val icon: Int = category.icon,
+    @get:DrawableRes val icon: Int = toolIcon(id, category),
     val requiresQualification: Boolean = false,
 )
 
@@ -73,7 +90,6 @@ internal object ToolRegistry {
     val openPdf = PdfTool("open-pdf", "Open PDF", ToolCategory.CREATE, ToolCapability.SELECT_PDF, R.drawable.ic_shell_folder)
     private val scan = PdfTool("scan", "Scan to PDF", ToolCategory.CREATE, ToolCapability.SCAN, icon = R.drawable.ic_shell_scan)
     private val blank = PdfTool("create-blank", "Create blank PDF", ToolCategory.CREATE)
-    val homeActions = listOf(scan.copy(label = "Scan document"), openPdf, blank.copy(label = "Create PDF"))
 
     val all = listOf(
         scan, openPdf, blank,

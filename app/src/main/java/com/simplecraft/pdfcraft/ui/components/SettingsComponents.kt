@@ -23,9 +23,13 @@ fun SectionHeading(text: String) {
 
 @Composable
 fun SettingRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val haptic = com.simplecraft.pdfcraft.ui.theme.feedback()
     Row(
         Modifier.fillMaxWidth().heightIn(min = DocumentSpacing.touchTarget)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { value ->
+                haptic(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                onCheckedChange(value)
+            }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

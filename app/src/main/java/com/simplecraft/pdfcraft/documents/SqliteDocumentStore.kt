@@ -415,6 +415,8 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
         val conditions = mutableListOf("d.hidden = 0")
         when (query.mode) {
             ViewMode.ALL -> Unit
+            ViewMode.BOOKMARKS -> conditions += "d.id IN (SELECT doc FROM reading_bookmarks)"
+            ViewMode.MODIFIED -> conditions += "d.modified IS NOT NULL"
             ViewMode.RECENT -> conditions += "d.opened IS NOT NULL"
             ViewMode.FOLDER -> {
                 conditions += "EXISTS (SELECT 1 FROM locations f WHERE f.doc = d.id AND f.parent = ? AND f.availability != 'MISSING')"
@@ -459,6 +461,7 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
         }
         val where = " WHERE " + conditions.joinToString(" AND ")
         val chosenSort = if (query.sortedExplicitly) query.order else when (query.mode) {
+            ViewMode.MODIFIED -> DocumentOrder.MODIFIED
             ViewMode.RECENT -> DocumentOrder.OPENED
             ViewMode.ADDED -> DocumentOrder.ADDED
             ViewMode.LARGE -> DocumentOrder.SIZE
@@ -471,7 +474,7 @@ internal class SqliteDocumentStore(context: Context, name: String = "documents.d
             DocumentOrder.ADDED -> "d.added"
             DocumentOrder.OPENED -> "d.opened"
         }
-        val direction = if (query.descending || (!query.sortedExplicitly && query.mode in listOf(ViewMode.RECENT, ViewMode.ADDED, ViewMode.LARGE))) "DESC" else "ASC"
+        val direction = if (query.descending || (!query.sortedExplicitly && query.mode in listOf(ViewMode.MODIFIED, ViewMode.RECENT, ViewMode.ADDED, ViewMode.LARGE))) "DESC" else "ASC"
         val order = if (chosenSort == DocumentOrder.NAME) "$column $direction, d.id" else "$column IS NULL, $column $direction, d.id"
         return readableDatabase.transaction(exclusive = false) {
             val totals = rawQuery("SELECT count(*), total(bytes), count(bytes) FROM documents d$where", args.toTypedArray()).use {

@@ -64,7 +64,7 @@ internal fun OrganiserScreen(jobs: ManipulationJobs, state: ToolState, repositor
     Column(Modifier.widthIn(max = 1120.dp).fillMaxSize().padding(horizontal = 16.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
         if (pages.isNotEmpty()) {
-            Text("${pages.size} pages · ${view.selection.size} selected" + if (view.dirty) " · Unsaved changes" else "")
+            com.simplecraft.pdfcraft.ui.components.WorkflowNote("${pages.size} pages · ${view.selection.size} selected" + if (view.dirty) " · Unsaved changes" else "")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 TextButton({ edit { undo() } }, enabled = !busy && view.undo) { Text("Undo") }
                 TextButton({ edit { redo() } }, enabled = !busy && view.redo) { Text("Redo") }

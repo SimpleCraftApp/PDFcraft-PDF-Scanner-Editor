@@ -214,8 +214,7 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                         }
                     }
                 }
-                TextButton({ advanced = !advanced }) { Text(if (advanced) "Hide filename options" else "Filename options") }
-                if (advanced) {
+                com.simplecraft.pdfcraft.ui.components.OptionsPanel("filename options", advanced, { advanced = !advanced }) {
                     OutlinedTextField(prefix, { prefix = it.take(62) }, label = { Text("Filename prefix") }, enabled = !busy)
                     NumberField(padding, { padding = it }, "Filename number padding", !busy)
                     if (route.engine == ConvertEngine.RASTER) Toggle("Use original page numbers", original, !busy) { original = it }

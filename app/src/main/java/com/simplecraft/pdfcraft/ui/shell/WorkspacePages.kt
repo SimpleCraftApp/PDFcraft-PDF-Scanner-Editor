@@ -9,100 +9,104 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.simplecraft.pdfcraft.documents.DocumentQuery
-import com.simplecraft.pdfcraft.documents.DocumentRepository
-import com.simplecraft.pdfcraft.documents.ViewMode
+import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import com.simplecraft.pdfcraft.ui.components.SectionHeading
+import com.simplecraft.pdfcraft.ui.theme.*
 import com.simplecraft.pdfcraft.ui.theme.DocumentSpacing as Space
 import com.simplecraft.pdfcraft.ui.theme.DocumentTypography as Type
 
-@Composable
-internal fun HomePage(
-    repository: DocumentRepository,
-    openPdf: () -> Unit,
-    openRecord: (String) -> Unit,
-    browseFiles: () -> Unit,
-    allTools: () -> Unit,
-    onTool: (PdfTool) -> Unit = {},
-) {
-    val recents by collectResult(remember(repository) { repository.documents(DocumentQuery(mode = ViewMode.RECENT, limit = 5)) })
-    LazyColumn(
-        Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(),
-        contentPadding = PaddingValues(horizontal = Space.screen, vertical = Space.item),
-    ) {
-        item("actions") {
-            SectionHeading("Get started")
-            val open = ToolRegistry.openPdf
-            Button(
-                onClick = openPdf,
-                modifier = Modifier.fillMaxWidth().padding(top = Space.compact).heightIn(min = Space.touchTarget),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(Space.corner),
-            ) {
-                ShellIcon(open.icon)
-                Spacer(Modifier.width(Space.compact))
-                Text(open.label, style = Type.label)
-            }
-            ToolRegistry.homeActions.filter { it.id != open.id }.forEach { tool ->
-                ToolRow(tool) { onTool(tool) }
-            }
-        }
-        item("recent") {
-            SectionDivider()
-            SectionHeading("Recent documents")
-        }
-        val recent = recents?.getOrNull()
-        when {
-            recents == null -> item("recent-loading") {
-                Text("Loading recent documents…", Modifier.padding(vertical = Space.item), style = Type.body)
-            }
-            recent == null -> item("recent-error") {
-                StateMessage("Recents unavailable", "Open Files to refresh the local index.") {
-                    TextButton(onClick = browseFiles) { Text("Go to Files") }
-                }
-            }
-            recent.records.isEmpty() -> item("recent-empty") {
-                StateMessage("No recent documents", "Open a PDF to see it here. You can also add folders from Files.")
-            }
-            else -> items(recent.records, key = { "recent-${it.id}" }) {
-                DocumentRow(it, Modifier.fillMaxWidth()) { openRecord(it.id) }
-            }
-        }
-        item("quick") {
-            SectionDivider()
-            SectionAction("Quick tools", "All tools", allTools)
-        }
-        val quick = ToolRegistry.quickTools() + ToolRegistry.all.filter { it.id == "merge" && it.capability == ToolCapability.MANIPULATE }
-        items(quick.distinctBy(PdfTool::id), key = PdfTool::id) { tool ->
-            ToolRow(tool) { if (tool.capability == ToolCapability.SELECT_PDF) openPdf() else onTool(tool) }
-        }
-    }
-}
+internal fun discoverTools(query: String, tools: List<PdfTool> = ToolRegistry.all) =
+    tools.filter { it.capability != ToolCapability.PLANNED &&
+        "${it.label} ${it.category.label} ${it.id}".contains(query.trim(), ignoreCase = true) }
 
 @Composable
 internal fun ToolsPage(openPdf: () -> Unit, onTool: (PdfTool) -> Unit = {}) {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("tool_usage", 0) }
+    var pins by remember { mutableStateOf(prefs.getStringSet("pins", emptySet()).orEmpty().toSet()) }
+    var recent by remember { mutableStateOf(prefs.getString("recent", "").orEmpty().split(",").filter(String::isNotEmpty)) }
+    var query by rememberSaveable { mutableStateOf("") }
     var notices by rememberSaveable { mutableStateOf(false) }
-    LazyColumn(
-        Modifier.widthIn(max = 720.dp).fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = Space.screen, vertical = Space.item),
-    ) {
-        for ((category, tools) in ToolRegistry.byCategory) {
-            item("heading-${category.name}") {
-                if (category != ToolCategory.CREATE) SectionDivider()
-                SectionHeading(category.label)
+    val matches = remember(query) { discoverTools(query) }
+    val groups = remember(matches, pins, recent) {
+        buildMap<String, List<PdfTool>> {
+            if (query.isBlank()) {
+                put("Pinned", matches.filter { it.id in pins })
+                put("Recent", recent.mapNotNull { id -> matches.find { it.id == id } })
+                put("Frequent", matches.filter { prefs.getInt(it.id, 0) >= 2 }
+                    .sortedByDescending { prefs.getInt(it.id, 0) }.take(4))
             }
-            items(tools, key = PdfTool::id) { tool ->
-                ToolRow(tool) { if (tool.capability == ToolCapability.SELECT_PDF) openPdf() else onTool(tool) }
+            putAll(matches.groupBy { it.category.label })
+        }.filterValues { it.isNotEmpty() }
+    }
+    BoxWithConstraints(Modifier.widthIn(max = 840.dp).fillMaxSize().padding(horizontal = Space.screen)) {
+        val columns = toolColumns(maxWidth.value, LocalDensity.current.fontScale)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.compact),
+            contentPadding = PaddingValues(vertical = Space.item)) {
+            item("search") {
+                OutlinedTextField(query, { query = it.take(80) }, Modifier.fillMaxWidth(),
+                    singleLine = true, label = { Text("Search tools") })
+                Text("Touch and hold a tool to pin or unpin it.", style = Type.metadata)
             }
-        }
-        if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) item("notices") {
-            TextButton(onClick = { notices = true }) { Text("Third-party software notices") }
+            if (matches.isEmpty()) item("empty") { StateMessage("No matching tools", "Try a different name or category.") }
+            groups.forEach { (title, group) ->
+                item("title-$title") { SectionHeading(title) }
+                items(group.chunked(columns), key = { "$title-${it.first().id}" }) { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEach { tool ->
+                            key(tool.id) {
+                                ToolTile(tool, tool.id in pins, Modifier.weight(1f), pin = {
+                                    pins = if (tool.id in pins) pins - tool.id else pins + tool.id
+                                    prefs.edit().putStringSet("pins", pins).apply()
+                                }) {
+                                    recent = (listOf(tool.id) + recent).distinct().take(4)
+                                    prefs.edit().putString("recent", recent.joinToString(","))
+                                        .putInt(tool.id, prefs.getInt(tool.id, 0) + 1).apply()
+                                    if (tool.capability == ToolCapability.SELECT_PDF) openPdf() else onTool(tool)
+                                }
+                            }
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+            if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) item("notices") {
+                TextButton(onClick = { notices = true }) { Text("Third-party software notices") }
+            }
         }
     }
     if (notices) StructuralNotices { notices = false }
 }
 
 @Composable
-private fun StructuralNotices(close: () -> Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+private fun ToolTile(tool: PdfTool, pinned: Boolean, modifier: Modifier, pin: () -> Unit, open: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val colors = MaterialTheme.colorScheme
+    val tint = when (tool.category) {
+        ToolCategory.CREATE, ToolCategory.EDIT -> colors.primary
+        ToolCategory.CONVERT, ToolCategory.PROFESSIONAL -> colors.tertiary
+        else -> colors.onSurfaceVariant
+    }
+    Column(modifier.press(source).combinedClickable(interactionSource = source, indication = LocalIndication.current,
+        role = Role.Button, onLongClickLabel = if (pinned) "Unpin" else "Pin", onLongClick = pin, onClick = open)
+        .padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(Space.corner),
+            color = if (pinned) colors.secondaryContainer else colors.surface) {
+            Box(Modifier.size(Space.touchTarget), contentAlignment = Alignment.Center) { ShellIcon(tool.icon, tint = tint) }
+        }
+        Text(tool.label, style = Type.caption, textAlign = TextAlign.Center)
+        if (pinned) Text("Pinned", style = Type.caption)
+    }
+}
+
+@Composable
+internal fun StructuralNotices(close: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val notices = listOf("QPDF-LICENSE.txt", "QPDF-NOTICE.txt", "zlib-LICENSE.txt", "libjpeg-turbo-LICENSE.txt",
         "IJG-README.txt", "NDK-NOTICE.txt", "NDK-toolchain-NOTICE.txt")
@@ -130,12 +134,4 @@ private fun StructuralNotices(close: () -> Unit) {
 @Composable
 internal fun SectionDivider() {
     HorizontalDivider(Modifier.padding(top = Space.item, bottom = Space.item))
-}
-
-@Composable
-private fun SectionAction(title: String, action: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { SectionHeading(title) }
-        TextButton(onClick = onClick) { Text(action) }
-    }
 }

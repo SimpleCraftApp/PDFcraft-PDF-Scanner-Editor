@@ -9,13 +9,14 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
-enum class Accent { DYNAMIC, BLUE, TEAL, VIOLET, AMBER, CUSTOM }
+enum class Accent { HERBARIUM, DYNAMIC, BLUE, TEAL, VIOLET, AMBER, CUSTOM }
 
 data class Appearance(
     val mode: ThemeMode = ThemeMode.SYSTEM,
-    val accent: Accent = Accent.BLUE,
+    val accent: Accent = Accent.HERBARIUM,
     val customAccent: Int = 0xff3457c4.toInt(),
     val reducedMotion: Boolean = false,
+    val haptics: Boolean = true,
 )
 
 internal fun parseAccent(value: String): Int? {
@@ -26,9 +27,10 @@ internal fun parseAccent(value: String): Int? {
 
 internal fun restoreAppearance(values: Map<String, *>): Appearance = Appearance(
     mode = ThemeMode.entries.firstOrNull { it.name == values["mode"] } ?: ThemeMode.SYSTEM,
-    accent = Accent.entries.firstOrNull { it.name == values["accent"] } ?: Accent.BLUE,
+    accent = Accent.entries.firstOrNull { it.name == values["accent"] } ?: Accent.HERBARIUM,
     customAccent = ((values["customAccent"] as? Int) ?: 0xff3457c4.toInt()) or 0xff000000.toInt(),
     reducedMotion = values["reducedMotion"] as? Boolean ?: false,
+    haptics = values["haptics"] as? Boolean ?: true,
 )
 
 class AppearanceStore(context: Context) {
@@ -45,6 +47,7 @@ class AppearanceStore(context: Context) {
             putString("accent", appearance.accent.name)
             putInt("customAccent", appearance.customAccent)
             putBoolean("reducedMotion", appearance.reducedMotion)
+            putBoolean("haptics", appearance.haptics)
         }
     }
 }

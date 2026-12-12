@@ -163,7 +163,7 @@ internal fun PdfEditingScreen(entry: EditEntry, initialUri: Uri?, initialPage: I
             if (busy) TextButton(onClick = { job?.cancel() }) { Text("Cancel save") }
         }
         if (loading || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        message?.let { com.simplecraft.pdfcraft.ui.components.WorkflowNote(it) }
         if (report != null) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 EditEntry.entries.forEach { target ->

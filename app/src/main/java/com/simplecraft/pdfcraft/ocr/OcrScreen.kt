@@ -174,7 +174,7 @@ internal fun OcrScreen(initial: OcrSource?, firstPage: Int?, reader: ReaderSessi
             LinearProgressIndicator(Modifier.fillMaxWidth())
             TextButton(onClick = { job?.cancel() }) { Text("Cancel") }
         }
-        status?.let { Text(it) }
+        status?.let { com.simplecraft.pdfcraft.ui.components.WorkflowNote(it) }
         sources.forEach { Text(it.name, style = MaterialTheme.typography.bodySmall) }
         if (sources.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

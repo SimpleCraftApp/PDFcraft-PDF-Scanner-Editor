@@ -185,8 +185,7 @@ internal fun CompressionScreen(jobs: ManipulationJobs, state: ToolState, reposit
             else "Up to ${requested.dpi} DPI at the largest known placement · JPEG quality ${requested.quality}. Text and vectors stay in the PDF.")
             if (!requested.lossless && (requested.tone != ImageTone.PRESERVE || gray || preset == CompressionPreset.MAXIMUM))
                 Text("Selected settings can reduce fine detail or remove colour from eligible images.")
-            TextButton({ advanced = !advanced }) { Text(if (advanced) "Hide structural settings" else "Structural settings") }
-            if (advanced) {
+            com.simplecraft.pdfcraft.ui.components.OptionsPanel("structural settings", advanced, { advanced = !advanced }) {
                 CheckSetting("Compress uncompressed streams", streams, !busy) { streams = it }
                 CheckSetting("Generate object streams", objects, !busy) { objects = it }
                 CheckSetting("Deduplicate identical eligible images", duplicates, !busy) { duplicates = it }

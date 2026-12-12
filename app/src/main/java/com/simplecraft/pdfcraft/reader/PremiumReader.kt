@@ -65,6 +65,7 @@ import com.simplecraft.pdfcraft.ui.theme.LocalReducedMotion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.filterNotNull
+import com.simplecraft.pdfcraft.ui.theme.press
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -75,13 +76,13 @@ internal fun ReaderHeader(name: String, close: () -> Unit, progress: Float? = nu
         Row(Modifier.fillMaxWidth().padding(end = 4.dp).heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically) {
             ReaderIcon(R.drawable.ic_shell_back, "Close reader", close)
-            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, Modifier.weight(1f), style = com.simplecraft.pdfcraft.ui.theme.DocumentTypography.filename,
+                fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             actions()
         }
         if (progress == null) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         else {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant)) {
+            Box(Modifier.fillMaxWidth().height(2.dp).background(MaterialTheme.colorScheme.outlineVariant)) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(MaterialTheme.colorScheme.primary))
             }
         }
@@ -90,7 +91,8 @@ internal fun ReaderHeader(name: String, close: () -> Unit, progress: Float? = nu
 
 @Composable
 private fun ReaderIcon(icon: Int, label: String, onClick: () -> Unit, enabled: Boolean = true) {
-    IconButton(onClick, enabled = enabled, modifier = Modifier.size(48.dp)) {
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    IconButton(onClick, enabled = enabled, interactionSource = source, modifier = Modifier.size(48.dp).press(source)) {
         Icon(painterResource(icon), label, Modifier.size(20.dp))
     }
 }
@@ -107,12 +109,20 @@ internal fun PremiumReader(
     onEdit: ((Int) -> Unit)? = null,
     onOcr: ((Int) -> Unit)? = null,
     onContent: ((Int) -> Unit)? = null,
+    showBookmarks: Boolean = false,
+    consumeBookmarks: () -> Unit = {},
 ) {
     val raster by session.rasters.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val tools = remember(ready.revision, scope) { ReaderTextTools(session, scope, ready.count) }
     var bookmarks by remember { mutableStateOf(false) }
+    LaunchedEffect(showBookmarks) {
+        if (showBookmarks) {
+            bookmarks = true
+            consumeBookmarks()
+        }
+    }
     var links by remember { mutableStateOf(false) }
     var plainText by remember { mutableStateOf(false) }
     var speech by remember { mutableStateOf<SpeechTarget?>(null) }
@@ -233,7 +243,7 @@ internal fun PremiumReader(
             if (step == 0 || tools.search) false else { move(current + step); true }
         }) {
             if (chrome) ReaderHeader(ready.name, onClose, (current + 1f) / ready.count) {
-                TextButton(onClick = { jumping = true }, modifier = Modifier.semantics {
+                FilledTonalButton(onClick = { jumping = true }, contentPadding = PaddingValues(horizontal = 8.dp), modifier = Modifier.semantics {
                     contentDescription = "Page ${current + 1} of ${ready.count}, go to page"
                     liveRegion = LiveRegionMode.Polite
                 }) { Text("${current + 1} / ${ready.count}", maxLines = 1) }
@@ -522,7 +532,7 @@ internal fun PremiumReader(
                 Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { move(current - 1) }, enabled = current > 0) { Text("Previous") }
-                    TextButton(onClick = { jumping = true }) { Text("Go to page") }
+                    FilledTonalButton(onClick = { jumping = true }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Go to page") }
                     TextButton(onClick = { move(current + 1) }, enabled = current + 1 < ready.count) { Text("Next") }
                 }
             }
@@ -653,7 +663,7 @@ private fun PageJump(page: Int, count: Int, dismiss: () -> Unit, navigate: (Int)
 }
 
 @Composable
-private fun ReaderSettings(value: ReaderPreferences, capabilities: PdfCapabilities, dismiss: () -> Unit,
+internal fun ReaderSettings(value: ReaderPreferences, capabilities: PdfCapabilities?, dismiss: () -> Unit,
     onChange: (ReaderPreferences) -> Unit) {
     AlertDialog(onDismissRequest = dismiss, title = { Text("Reader preferences") }, text = {
         LazyColumn(Modifier.heightIn(max = 440.dp)) {
@@ -668,7 +678,7 @@ private fun ReaderSettings(value: ReaderPreferences, capabilities: PdfCapabiliti
             } }
             item { PreferenceToggle("Double-tap zoom", value.doubleTap) { onChange(value.copy(doubleTap = it)) } }
             item { PreferenceToggle("Keep screen awake", value.awake) { onChange(value.copy(awake = it)) } }
-            if (!capabilities.enhancedAppearances) item {
+            if (capabilities?.enhancedAppearances == false) item {
                 Text("Some form values or annotations may be absent on this Android version.",
                     Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
             }

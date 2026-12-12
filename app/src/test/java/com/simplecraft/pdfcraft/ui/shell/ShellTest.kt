@@ -7,11 +7,37 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ShellTest {
-    @Test fun allPrimaryDestinationsRestoreAndBackReturnsHome() {
+    @Test fun toolGridAdaptsToWidthAndFontScale() {
+        assertEquals(4, toolColumns(320f, 1f))
+        assertEquals(3, toolColumns(280f, 1f))
+        assertEquals(2, toolColumns(320f, 2f))
+        assertEquals(6, toolColumns(1200f, 1f))
+    }
+
+    @Test fun savedModesStayDistinctFromPublicHistory() {
+        val saved = libraryModes(Destination.SAVED)
+        assertEquals(listOf("FAVOURITES", "BOOKMARKS", "COLLECTION"), saved.map { it.name })
+        assertTrue(saved.intersect(libraryModes(Destination.RECENT).toSet()).isEmpty())
+    }
+
+    @Test fun libraryIsTheRootAndSettingsIsSecondary() {
+        assertEquals(listOf("files", "recent", "saved", "tools"), primaryDestinations.map { it.route })
+        assertEquals(Destination.FILES, ShellNavigation.restore("home", false).destination)
+        assertEquals(Destination.SAVED, ShellNavigation.restore("saved", false).destination)
+    }
+
+    @Test fun discoveryRespectsEngineGatesAndCategorySearch() {
+        assertTrue(discoverTools(" SCAN ").any { it.id == "scan" })
+        assertTrue(discoverTools("vault").isEmpty())
+        assertFalse(discoverTools("").any { it.capability == ToolCapability.PLANNED })
+        assertEquals(com.simplecraft.pdfcraft.BuildConfig.OCR_TOOLS, discoverTools("ocr").any { it.id == "ocr" })
+    }
+
+    @Test fun allPrimaryDestinationsRestoreAndBackReturnsFiles() {
         Destination.entries.forEach { destination ->
             val selected = ShellNavigation().select(destination)
             assertEquals(selected, ShellNavigation.restore(selected.route, debug = false))
-            assertEquals(if (destination == Destination.HOME) null else ShellNavigation(), selected.back())
+            assertEquals(if (destination == Destination.FILES) null else ShellNavigation(), selected.back())
         }
     }
 

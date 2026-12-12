@@ -47,3 +47,7 @@ The Stage 4B brief reports that some previous features may fail. It gives no aff
 | PDFC-041 | Visible text and process recovery | Subset restriction | Try an embedded subset, multilingual visible text, paragraph reflow or force-stop an unsaved draft | Standard ASCII runs and in-process Activity recreation are supported. Shaping, reflow and process-death draft recovery need separate work | Broader editing qualification |
 | PDFC-042 | Image and vector content | Subset restriction | Try a nested Form XObject, nonorthogonal placement, arbitrary paths, image clipping or mixed-layer reordering | Direct rectangular placements and simple RGB rectangles qualify. Reordering requires independent groups across the entire page | Broader editing qualification |
 | PDFC-043 | Editing runtime, physical devices and providers | Release gate | Use a large mixed document, TalkBack, touch and stylus on a physical ARM device, or interrupt a remote provider | Controlled save, preview and cancellation evidence is available. Broader corpus, physical PSS and thermal testing remain open | Consolidated release audit |
+
+## Herbarium branch
+
+The public library indexes PDFs only. Covers are illustrations. Saved groups bookmarks by PDF and uses the reader for individual pages. Create PDF opens image conversion when available. No verified Pro destination or integrated Stage 10 security UI exists on this baseline. Native accessibility, adaptive layout and hardware testing remain necessary. See [integration notes](HERBARIUM.md).

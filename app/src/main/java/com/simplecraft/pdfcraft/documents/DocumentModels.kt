@@ -14,7 +14,7 @@ internal enum class Origin { PICKER, SHARED, FOLDER, PRIVATE }
 internal enum class Grant { TEMPORARY, PERSISTED, PRIVATE }
 internal enum class Availability { AVAILABLE, REVOKED, MISSING, UNREACHABLE }
 internal enum class ViewMode(val label: String) {
-    ALL("All"), RECENT("Recent"), FOLDER("Folders"), FAVOURITES("Favourites"),
+    BOOKMARKS("Bookmarks"), MODIFIED("Modified"), ALL("All PDFs"), RECENT("Opened"), FOLDER("Folders"), FAVOURITES("Favourites"),
     COLLECTION("Collections"), ADDED("Recently added"), LARGE("Large PDFs"),
 }
 internal enum class DocumentOrder(val label: String) {

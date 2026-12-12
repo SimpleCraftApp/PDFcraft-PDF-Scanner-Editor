@@ -238,7 +238,7 @@ internal fun ContentEditingScreen(draft: ContentDraft, onClose: () -> Unit) {
             if (busy) TextButton(onClick = { job?.cancel() }) { Text("Cancel") }
         }
         if (busy || opening) LinearProgressIndicator(Modifier.fillMaxWidth())
-        message?.let { Text(it) }
+        message?.let { com.simplecraft.pdfcraft.ui.components.WorkflowNote(it) }
         source?.let { info ->
             Row {
                 TextButton(enabled = page > 0 && !busy, onClick = { message = null; draft.page-- }) { Text("Previous") }

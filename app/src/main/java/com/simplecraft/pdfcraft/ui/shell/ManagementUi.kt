@@ -334,11 +334,17 @@ internal fun rememberManagementUi(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ActionSheet(title: String, dismiss: () -> Unit, items: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
-    AlertDialog(onDismissRequest = dismiss, title = { Text(title) }, text = {
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = items)
-    }, confirmButton = { TextButton(onClick = dismiss) { Text("Close") } })
+    ModalBottomSheet(onDismissRequest = dismiss, containerColor = MaterialTheme.colorScheme.surface,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            com.simplecraft.pdfcraft.ui.components.SectionHeading(title)
+            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth(), content = items)
+            TextButton(onClick = dismiss) { Text("Close") }
+        }
+    }
 }
 
 @Composable

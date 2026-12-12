@@ -19,9 +19,9 @@ import com.simplecraft.pdfcraft.ui.theme.*
 
 
 @Composable
-internal fun SettingsPage(appearance: Appearance, debug: Boolean, version: String, open: (Panel) -> Unit) {
+internal fun SettingsPage(appearance: Appearance, debug: Boolean, version: String, reader: com.simplecraft.pdfcraft.reader.ReaderSession, open: (Panel) -> Unit) {
     SettingsContent {
-        SectionHeading("Preferences")
+        SectionHeading("Personalisation")
         Column(
             Modifier.fillMaxWidth().heightIn(min = DocumentSpacing.touchTarget)
                 .clickable(role = Role.Button) { open(Panel.APPEARANCE) }
@@ -31,7 +31,23 @@ internal fun SettingsPage(appearance: Appearance, debug: Boolean, version: Strin
             Text(appearanceSummary(appearance), style = DocumentTypography.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SectionDivider()
-        SectionHeading("About")
+        SectionHeading("Document preferences")
+        var showReader by rememberSaveable { mutableStateOf(false) }
+        var notices by rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { showReader = true }) { Text("Reader preferences") }
+        if (showReader) {
+            var preferences by remember { mutableStateOf(reader.preferences) }
+            com.simplecraft.pdfcraft.reader.ReaderSettings(preferences, null, { showReader = false }) {
+                reader.savePreferences(it)
+                preferences = it
+            }
+        }
+        SectionDivider()
+        SectionHeading("About PDFcraft")
+        if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) {
+            TextButton(onClick = { notices = true }) { Text("Third-party software notices") }
+            if (notices) StructuralNotices { notices = false }
+        }
         Text("PDFcraft", style = DocumentTypography.section)
         Text("Version $version · SimpleCraft", style = DocumentTypography.metadata)
         Text("An offline-first workspace for PDF documents.", style = DocumentTypography.body)
@@ -52,6 +68,7 @@ internal fun appearanceSummary(appearance: Appearance): String {
     }
     val accent = when (appearance.accent) {
         Accent.DYNAMIC -> "Wallpaper colors"
+        Accent.HERBARIUM -> "Herbarium"
         Accent.BLUE -> "Blue"
         Accent.TEAL -> "Teal"
         Accent.VIOLET -> "Violet"
@@ -102,6 +119,7 @@ internal fun AppearancePage(store: AppearanceStore) {
         }
         HorizontalDivider()
         SettingRow("Reduce motion", "Reduce app animations when available", current.reducedMotion) { store.update(current.copy(reducedMotion = it)) }
+        SettingRow("Haptic feedback", "Selection and capture feedback", current.haptics) { store.update(current.copy(haptics = it)) }
     }
 }
 

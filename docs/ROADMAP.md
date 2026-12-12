@@ -54,3 +54,12 @@ Stage 9 can reuse page transforms, source binding, review and verified output. O
 ## Stage 9 handoff
 
 The qualified editor supplies reusable occurrence identification, bounded stream inspection and verified write transactions. Evaluate resource reachability, annotations, signatures, metadata and historical bytes under the separate Stage 10 security brief. [Editing qualification](PDF_EDITING_QUALIFICATION.md)
+
+## Stage 10.5 and Stage 13 handoff
+
+[Herbarium](HERBARIUM.md) is pending native inspection and Stage 10 reconciliation. Keep this branch separate until functional integration and approval.
+
+- 13A covers real library previews, page-level Saved navigation and additional supported settings.
+- 13B covers frame timing, thumbnail memory and release size comparisons.
+- 13C covers typography at large scales, icon consistency and transition tuning after native review.
+- 13D covers camera hardware, accessibility, signing, encrypted isolation, lock transitions and regression qualification on devices.
