@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.reader
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +45,7 @@ internal fun ReaderPage(
     showBookmarks: Boolean = false,
     consumeBookmarks: () -> Unit = {},
 ) {
+    if (state is ReaderState.Locked || state is ReaderState.Ready && state.requiresPassword) com.simplecraft.pdfcraft.ProtectScreen()
     val export = rememberTextExport(session)
     if (state is ReaderState.Ready) {
         PremiumReader(state, session, onClose, onDetails, onShare, onChoose, export, onRotate, onOrganise, onCompress, onConvert, onEdit, onOcr, onContent, showBookmarks, consumeBookmarks)
@@ -84,7 +85,7 @@ private fun PasswordDialog(retry: Boolean, onPassword: (String) -> Unit, onClose
             password = ""
         }
     }
-    AlertDialog(onDismissRequest = onClose, title = { Text("Open locked PDF") },
+    HerbDialog(properties = androidx.compose.ui.window.DialogProperties(securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn), onDismissRequest = onClose, title = { Text("Open locked PDF") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(DocumentSpacing.item)) {
                 Text(if (retry) "The password was rejected, or this PDF uses unsupported encryption."

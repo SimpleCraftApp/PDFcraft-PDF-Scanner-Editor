@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
@@ -247,7 +248,7 @@ internal fun CompressionScreen(jobs: ManipulationJobs, state: ToolState, reposit
         val query by remember(search) { repository.documents(DocumentQuery(search = search)) }
             .collectAsState(initial = Result.success(DocumentPage(emptyList(), 0)))
         val chosen = remember { mutableStateListOf<String>() }
-        AlertDialog(onDismissRequest = { library = false }, title = { Text("Choose PDFs from Files") },
+        HerbDialog(onDismissRequest = { library = false }, title = { Text("Choose PDFs from Files") },
             text = {
                 Column {
                     OutlinedTextField(search, { search = it.take(160) }, label = { Text("Search PDFs") }, singleLine = true)
@@ -266,7 +267,7 @@ internal fun CompressionScreen(jobs: ManipulationJobs, state: ToolState, reposit
             dismissButton = { TextButton({ library = false }) { Text("Cancel") } })
     }
     overrideSource?.let { source ->
-        AlertDialog(onDismissRequest = { overrideSource = null }, title = { Text("Preset for ${source.name}") },
+        HerbDialog(onDismissRequest = { overrideSource = null }, title = { Text("Preset for ${source.name}") },
             text = { Column {
                 TextButton({ overrides = overrides - source.uri; overrideSource = null }) { Text("Use common preset") }
                 CompressionPreset.entries.filter { it !in setOf(CompressionPreset.TARGET, CompressionPreset.CUSTOM) }.forEach {
@@ -301,7 +302,7 @@ private fun CompareCompression(jobs: ManipulationJobs, row: CompressionRow, clos
     val edges = if (large) 980 else 520
     val beforeImage by comparedPage(beforeSession, page, edges)
     val afterImage by comparedPage(afterSession, page, edges)
-    AlertDialog(onDismissRequest = close, title = { Text("Compare verified PDF · page ${page + 1}") },
+    HerbDialog(onDismissRequest = close, title = { Text("Compare verified PDF · page ${page + 1}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 BoxWithConstraints {

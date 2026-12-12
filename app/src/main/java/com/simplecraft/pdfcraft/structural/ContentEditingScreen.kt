@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -400,7 +401,7 @@ internal fun ContentEditingScreen(draft: ContentDraft, onClose: () -> Unit) {
     }
 
     guard?.let { action ->
-        AlertDialog(onDismissRequest = { guard = null }, title = { Text("Discard pending content edits?") },
+        HerbDialog(onDismissRequest = { guard = null }, title = { Text("Discard pending content edits?") },
             text = { Text("Unsaved edits are held in this session.") },
             confirmButton = { TextButton(onClick = { job?.cancel(); guard = null; action() }) { Text("Discard") } },
             dismissButton = { TextButton(onClick = { guard = null }) { Text("Keep editing") } })

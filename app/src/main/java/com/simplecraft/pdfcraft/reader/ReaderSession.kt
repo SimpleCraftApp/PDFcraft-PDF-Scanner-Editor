@@ -39,6 +39,7 @@ internal sealed interface ReaderState {
         val pageFailure: PdfFailure? = null,
         val position: ReadingPosition = ReadingPosition(page),
         val revision: Long = 0,
+        val requiresPassword: Boolean = false,
     ) : ReaderState
     data class Failed(override val name: String?, val reason: PdfFailure) : ReaderState
 }
@@ -269,13 +270,14 @@ internal class ReaderSession(
             name = record.metadata.name
             val (source, location) = prepare(selected, name, locations)
             lease = source
-            document = open(selected, name, source)
+            var authenticated = false
+            document = open(selected, name, source) { authenticated = true }
             val opened = document
             val position = (checkpoint ?: repository.readingPosition(selected.id) ?:
                 ReadingPosition(selected.initialPage, mode = preferences.mode, fit = preferences.fit)).bounded(opened.pageCount)
             if (!isCurrent(selected)) return
             val ready = ReaderState.Ready(name, position.page, opened.pageCount, opened.capabilities,
-                position = position, revision = selected.revision)
+                position = position, revision = selected.revision, requiresPassword = authenticated)
             cache = SessionCache(cacheLimit)
             currentCache = cache
             opened.textAccess?.let { textOwner = TextOwner(selected, source, opened, cache, it) }
@@ -335,8 +337,9 @@ internal class ReaderSession(
         throw PdfException(last)
     }
 
-    private suspend fun open(selected: Target, name: String, source: PdfSourceLease): PdfDocument<Bitmap> {
+    private suspend fun open(selected: Target, name: String, source: PdfSourceLease, challenge: () -> Unit): PdfDocument<Bitmap> {
         runCatchingPassword { engine.open(source, null) }?.let { return it }
+        challenge()
         var retry = false
         while (isCurrent(selected)) {
             val prompt = CompletableDeferred<String>()

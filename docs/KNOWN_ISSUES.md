@@ -71,3 +71,7 @@ The public library indexes PDFs only. Covers are illustrations. Saved groups boo
 ## Herbarium local integration
 
 Physical review remains open for authentication, haptics, high refresh, camera, large text, TalkBack, live gestures and OEM picker resumption. Emulator navigation had three slow frames in a short sample. Profile cold tab creation on target hardware before release. No dedicated Compose automation suite was added. Stage 10 release blockers remain in effect.
+
+## Stage 10.5.1
+
+Visual acceptance remains with the user. Physical TalkBack, OEM task previews, enrolled authentication, hardware haptics, real encrypted reader workflows and interrupted provider pickers still require manual qualification. The full security tool group remains protected. Tool-specific editing forms and reader overlays continue to use native modal windows where appropriate. Full draft restoration across process death is unverified. Existing Stage 10 release blockers remain open.

@@ -83,14 +83,14 @@ internal fun FilesPage(
     var explicitSort by rememberSaveable { mutableStateOf(!recent && preferences.contains("order")) }
     var collectionId by rememberSaveable { mutableStateOf<Long?>(null) }
     var filter by rememberSaveable(stateSaver = filterSaver) { mutableStateOf(DocumentFilter()) }
-    var filterOpen by remember { mutableStateOf(false) }
+    var filterOpen by rememberSaveable { mutableStateOf(false) }
     var jumpOpen by remember { mutableStateOf(false) }
     val groups by collectResult(session.management.collections)
     var query by rememberSaveable { mutableStateOf("") }
     var debounced by remember { mutableStateOf(query) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var folderPage by rememberSaveable { mutableIntStateOf(0) }
-    var showSort by remember { mutableStateOf(false) }
+    var showSort by rememberSaveable { mutableStateOf(false) }
     val status by repository.status.collectAsState()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -167,24 +167,17 @@ internal fun FilesPage(
         folders?.getOrNull()?.let { if (folderPage > 0 && folderPage * PAGE_SIZE >= it.total) folderPage = 0 }
     }
 
+    if (search) Box(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.compact)) {
+        HerbSearch(query, "Files, folders, collections or tags", closeSearch) {
+            query = it.take(256)
+            selectIds(emptySet())
+        }
+    }
     LazyColumn(
         Modifier.widthIn(max = 720.dp).fillMaxSize(),
         state = listState,
         contentPadding = PaddingValues(horizontal = Space.screen, vertical = Space.item),
     ) {
-        if (search) item("search") {
-            val focus = remember { FocusRequester() }
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it.take(256); selectIds(emptySet()) },
-                label = { Text("Filename, folder, collection or tag") },
-                leadingIcon = { ShellIcon(R.drawable.ic_shell_search) },
-                modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            )
-            LaunchedEffect(Unit) { focus.requestFocus() }
-        }
         item("access") {
             if (selection.ids.isNotEmpty()) {
                 val selected = visible.filter { it.id in selection.ids }
@@ -213,6 +206,8 @@ internal fun FilesPage(
                 if (convert != null && selected.isNotEmpty()) {
                     TextButton(onClick = { convert(selected.map { it.id }) }) { Text("Convert selected PDFs") }
                 }
+            } else if (search) {
+                Spacer(Modifier.height(2.dp))
             } else if (folderId == null) {
                 if (selecting) SectionHeading("Tap PDFs to select")
                 if (destination == Destination.FILES && !search && !selecting) {
@@ -256,12 +251,12 @@ internal fun FilesPage(
                 status.message?.let { Text(it, style = Type.metadata, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
-        item("list-options") {
+        if (!search) item("list-options") {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     if (!browsingRoots && !browsingCollections) {
                         TextButton(onClick = { showSort = true }) { Text("Sort") }
-                        DropdownMenu(expanded = showSort, onDismissRequest = { showSort = false }) {
+                        if (showSort) ChoiceSheet("Sort PDFs", { showSort = false }) {
                             for (choice in DocumentOrder.entries) {
                                 DropdownMenuItem(
                                     text = { Text(if (choice == order) "${choice.label} (selected)" else choice.label) },
@@ -626,7 +621,7 @@ internal fun <T> collectResult(flow: kotlinx.coroutines.flow.Flow<Result<T>>?): 
         flow?.collect { value = it }
     }
 
-private val filterSaver = listSaver<DocumentFilter, String>(
+internal val filterSaver = listSaver<DocumentFilter, String>(
     save = { f -> listOf(f.minimumBytes, f.modifiedAfter, f.addedAfter, f.openedAfter, f.favourite, f.origin, f.availability)
         .map { it?.toString().orEmpty() } },
     restore = { fields ->

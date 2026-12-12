@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -261,11 +262,11 @@ internal fun PdfEditingScreen(entry: EditEntry, initialUri: Uri?, initialPage: I
     }
 
     exit?.let { action ->
-        AlertDialog(onDismissRequest = { exit = null }, title = { Text("Discard pending edits?") },
+        HerbDialog(onDismissRequest = { exit = null }, title = { Text("Discard pending edits?") },
             confirmButton = { TextButton(onClick = { job?.cancel(); exit = null; action() }) { Text("Discard") } },
             dismissButton = { TextButton(onClick = { exit = null }) { Text("Keep editing") } })
     }
-    if (showFields) AlertDialog(onDismissRequest = { showFields = false }, title = { Text("Page form fields") },
+    if (showFields) HerbDialog(onDismissRequest = { showFields = false }, title = { Text("Page form fields") },
         text = {
             Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
                 if (fields.isNullOrEmpty()) Text("No supported AcroForm widgets were found on this page.")
@@ -280,7 +281,7 @@ internal fun PdfEditingScreen(entry: EditEntry, initialUri: Uri?, initialPage: I
             }
         }, confirmButton = { TextButton(onClick = { showFields = false }) { Text("Close") } })
     editingField?.let { field ->
-        AlertDialog(onDismissRequest = { editingField = null }, title = { Text(field.name.ifBlank { "Form value" }) },
+        HerbDialog(onDismissRequest = { editingField = null }, title = { Text(field.name.ifBlank { "Form value" }) },
             text = {
                 Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
                     if (field.kind == 1) OutlinedTextField(value, { if (it.length <= 120) value = it }, label = { Text("Value") }, singleLine = true)

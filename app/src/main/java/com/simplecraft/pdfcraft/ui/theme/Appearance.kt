@@ -17,6 +17,7 @@ data class Appearance(
     val customAccent: Int = 0xff3457c4.toInt(),
     val reducedMotion: Boolean = false,
     val haptics: Boolean = true,
+    val privateScreens: Boolean = false,
 )
 
 internal fun parseAccent(value: String): Int? {
@@ -30,6 +31,7 @@ internal fun restoreAppearance(values: Map<String, *>): Appearance = Appearance(
     accent = Accent.entries.firstOrNull { it.name == values["accent"] } ?: Accent.HERBARIUM,
     customAccent = ((values["customAccent"] as? Int) ?: 0xff3457c4.toInt()) or 0xff000000.toInt(),
     reducedMotion = values["reducedMotion"] as? Boolean ?: false,
+    privateScreens = values["privateScreens"] as? Boolean ?: false,
     haptics = values["haptics"] as? Boolean ?: true,
 )
 
@@ -47,6 +49,7 @@ class AppearanceStore(context: Context) {
             putString("accent", appearance.accent.name)
             putInt("customAccent", appearance.customAccent)
             putBoolean("reducedMotion", appearance.reducedMotion)
+            putBoolean("privateScreens", appearance.privateScreens)
             putBoolean("haptics", appearance.haptics)
         }
     }

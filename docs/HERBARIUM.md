@@ -73,3 +73,11 @@ Use one serif screen title and sans labels. Use the existing surface and on-surf
 Selection changes immediately. The track mirrors in RTL and the selected symbol lifts 2 dp with damping 0.85 and stiffness 850. The disclosure rotates 180 degrees. Read these animated values in the graphics layer and redirect the spring on reversal. Never transform a PDF viewport or shift hit testing for decorative feedback. Reduced motion snaps these transitions. Emit a single policy-controlled tick for a disclosure or committed manual mask and long-press feedback for pinning. Do not signal successful authentication before Android returns success.
 
 The app gate uses a centred, scrollable prompt. Credential entry stays with Android. A cancelled challenge has a retry state. Vault screens retain recovery warnings and secure windows. Keep the existing Stage 10 qualification restrictions. Phone layout uses bottom destinations and wide windows use the rail. Settings returns to its caller. The security screen handles its own back action.
+
+## Stage 10.5.1
+
+Search replaces the Files header in a separate saveable scope. It keeps the 200 ms cancellable library query delay. Tools filters its small local registry immediately, with separate browse and result scroll positions. Use HerbSearch for a labelled single-line query with clear and IME Search actions. Use SettingsEntry for a single destination, ChoiceSheet for short lists and HerbDialog for confirmations. Never place a second modal over a pending action.
+
+Settings routes cover Appearance, Reader preferences, Storage & data, Privacy & security and About. Licence detail returns to the filtered list, then About. History uses the existing destructive confirmation. Offline language status checks existing model digests on IO. Changes to the screenshot preference use the existing appearance store. Theme samples and accent swatches retain text labels. Legal information is under About, outside Tools.
+
+Panel entry moves six dp over 155 ms with no outgoing screen retained. Search focus uses a 110 ms border transition. App reduced motion bypasses both. Keep keyboard focus and native ripple targets independent of motion. The settings glyph uses eight teeth and an open circular centre.

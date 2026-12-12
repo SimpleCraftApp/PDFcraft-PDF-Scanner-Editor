@@ -75,6 +75,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val currentFolder = folders.lastOrNull().takeIf { navigation.destination == Destination.FILES }
     var selecting by rememberSaveable { mutableStateOf(false) }
     var settingsOrigin by rememberSaveable { mutableStateOf(Destination.FILES.route) }
+    var notice by rememberSaveable { mutableStateOf<String?>(null) }
     val back = navigation.back()
     val folderBack = navigation.destination == Destination.FILES && navigation.panel == null && currentFolder != null
     val reducedMotion = LocalReducedMotion.current
@@ -209,6 +210,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 selection = arrayListOf()
                 selecting = false
             }
+            navigation.panel == Panel.LICENCES && notice != null -> notice = null
             navigation.destination == Destination.SETTINGS && navigation.panel == null -> route = settingsOrigin
             folderBack -> folders = ArrayList(folders.dropLast(1))
             back != null -> route = back.route
@@ -319,7 +321,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                     VerticalDivider(color = colors.outlineVariant)
                 }
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (scannerOpen || readerId == null || details != null) Toolbar(
+                    if ((navigation.panel != Panel.SEARCH || details != null || contentOpen || toolState.tool != null || conversionState.route != null || editing != null || ocrOpen || scannerOpen) && (scannerOpen || readerId == null || details != null)) Toolbar(
                         title = when {
                             contentOpen -> security?.label ?: "Edit PDF content"
                             ocrOpen -> "Offline OCR"
@@ -350,7 +352,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                             TextButton(onClick = session::cancelIntake) { Text("Cancel") }
                         }
                     }
-                    Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer {
+                    Box(Modifier.weight(1f).fillMaxWidth()
+                        .panelArrival(navigation.panel, reducedMotion)
+                        .graphicsLayer {
                         alpha = backContentAlpha(backProgress, reducedMotion, ValueAnimator.areAnimatorsEnabled())
                     }) {
                         val currentDetails = details
@@ -431,13 +435,18 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                 }
                             }
                         } else {
-                            val key = if (navigation.panel == Panel.SEARCH) Destination.FILES.route else navigation.route
+                            val key = navigation.route
                             holder.SaveableStateProvider(key) {
                                 when (navigation.panel) {
+                                    Panel.READER -> ReaderOptionsPage(session.reader)
+                                    Panel.STORAGE -> StoragePage(management.clearHistory)
+                                    Panel.PRIVACY -> PrivacyPage(appearance, onTool)
+                                    Panel.ABOUT -> AboutPage(version) { route = Panel.LICENCES.route }
+                                    Panel.LICENCES -> LicencePage(notice) { notice = it }
                                     Panel.APPEARANCE -> AppearancePage(appearance)
                                     Panel.CATALOGUE -> CataloguePage()
                                     Panel.SEARCH, null -> when (navigation.destination) {
-                                        Destination.RECENT, Destination.SAVED, Destination.FILES -> FilesPage(
+                                        Destination.RECENT, Destination.SAVED, Destination.FILES -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) { FilesPage(
                                             search = navigation.panel == Panel.SEARCH, folderId = currentFolder, repository = repository,
                                             selectPdfs = selectPdfs, addFolder = addFolder, refresh = refresh,
                                             enterFolder = {
@@ -461,9 +470,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             compress = if (jobs != null) ({ ids -> startTool(Manipulation.COMPRESS, ids) }) else null,
                                             convert = if (conversions != null) ({ ids -> startConversion(ConversionRoute.PDF_PNG, ids) }) else null,
                                             scan = { scannerOpen = true },
-                                        )
+                                        ) }
                                         Destination.TOOLS -> ToolsPage(openPdf, onTool)
-                                        Destination.SETTINGS -> SettingsPage(appearance.value, debug, version, session.reader, onTool) {
+                                        Destination.SETTINGS -> SettingsPage(appearance.value, debug, version) {
                                             route = navigation.open(it).route
                                         }
                                     }
@@ -475,5 +484,19 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 }
             }
         }
+    }
+}
+
+/** Never retain the outgoing composition or delay focus, input or authentication. */
+@Composable
+private fun Modifier.panelArrival(panel: Panel?, reduced: Boolean): Modifier {
+    if (panel == null || reduced || !ValueAnimator.areAnimatorsEnabled()) return this
+    val progress = remember(panel) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(progress) {
+        progress.animateTo(1f, androidx.compose.animation.core.tween(155))
+    }
+    return graphicsLayer {
+        alpha = .9f + .1f * progress.value
+        translationY = 6f * density * (1f - progress.value)
     }
 }

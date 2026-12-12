@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.scanner
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -32,7 +33,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun ScanDialog(title: String, close: () -> Unit, confirm: String?, enabled: Boolean = true,
     apply: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
-    AlertDialog(onDismissRequest = close, title = { Text(title) },
+    HerbDialog(onDismissRequest = close, title = { Text(title) },
         text = { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(7.dp), content = content) },
         confirmButton = {

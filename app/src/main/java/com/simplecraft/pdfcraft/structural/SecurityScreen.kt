@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import com.simplecraft.pdfcraft.ui.theme.*
 import com.simplecraft.pdfcraft.ui.components.*
 import com.simplecraft.pdfcraft.ui.shell.ShellIcon
@@ -35,6 +36,7 @@ import java.io.File
 @Suppress("DEPRECATION")
 @Composable
 internal fun DeviceGate(label: String, success: () -> Unit) {
+    com.simplecraft.pdfcraft.ProtectScreen()
     val manager = LocalContext.current.getSystemService(KeyguardManager::class.java)
     var waiting by remember { mutableStateOf(false) }
     var cancelled by remember { mutableStateOf(false) }
@@ -77,6 +79,7 @@ internal fun DeviceGate(label: String, success: () -> Unit) {
 
 @Composable
 internal fun SecurityScreen(tool: String, close: () -> Unit) {
+    com.simplecraft.pdfcraft.ProtectScreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("") }
@@ -208,7 +211,7 @@ private fun VaultScreen(ready: Boolean, runTask: (suspend () -> String) -> Unit,
         }
     }
     deleting?.let { file ->
-        AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Delete this vault copy permanently?") },
+        HerbDialog(properties = androidx.compose.ui.window.DialogProperties(securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn), onDismissRequest = { deleting = null }, title = { Text("Delete this vault copy permanently?") },
             confirmButton = { TextButton(onClick = {
                 deleting = null
                 runTask {

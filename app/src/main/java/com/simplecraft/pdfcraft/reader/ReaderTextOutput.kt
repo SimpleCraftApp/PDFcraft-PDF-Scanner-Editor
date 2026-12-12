@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.reader
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -99,7 +100,7 @@ internal fun rememberTextExport(session: ReaderSession): (IntRange) -> Unit {
     DisposableEffect(session) {
         onDispose { job?.cancel(); file?.delete() }
     }
-    if (busy != null) AlertDialog(onDismissRequest = { job?.cancel() }, title = { Text("Export PDF text") },
+    if (busy != null) HerbDialog(onDismissRequest = { job?.cancel() }, title = { Text("Export PDF text") },
         text = { Text(busy.orEmpty()) }, confirmButton = { TextButton(onClick = { job?.cancel() }) { Text("Cancel") } })
     status?.let { TextNotice(it) { status = null } }
     return start@{ range ->

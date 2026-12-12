@@ -20,31 +20,45 @@ import com.simplecraft.pdfcraft.ui.theme.PdfcraftTheme
 import com.simplecraft.pdfcraft.ui.theme.rememberAppearanceStore
 
 class MainActivity : ComponentActivity() {
+    private val capture by lazy { CapturePolicy(window) }
     private var unlocked by androidx.compose.runtime.mutableStateOf(false)
     private val documents by lazy { ViewModelProvider(this)[DocumentSession::class.java] }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        if (BuildConfig.STRUCTURAL_TOOLS) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        capture.foreground(false)
         enableEdgeToEdge()
         if (savedInstanceState == null) deliverDocument(intent)
         setContent {
             val store = rememberAppearanceStore(this)
-            PdfcraftTheme(store.value) {
-                val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.45f
-                SideEffect {
-                    val style = if (darkSurface) SystemBarStyle.dark(Color.TRANSPARENT)
-                    else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                    enableEdgeToEdge(style, style)
-                    window.isNavigationBarContrastEnforced = false
+            androidx.compose.runtime.CompositionLocalProvider(LocalCapturePolicy provides capture) {
+                PdfcraftTheme(store.value) {
+                    val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.45f
+                    SideEffect {
+                        capture.preference(store.value.privateScreens)
+                        val style = if (darkSurface) SystemBarStyle.dark(Color.TRANSPARENT)
+                        else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        enableEdgeToEdge(style, style)
+                        window.isNavigationBarContrastEnforced = false
+                    }
+                    if (BuildConfig.STRUCTURAL_TOOLS && !unlocked &&
+                        getSharedPreferences("security", MODE_PRIVATE).getBoolean("locked", false)) {
+                        com.simplecraft.pdfcraft.structural.DeviceGate("Unlock PDFcraft") { unlocked = true }
+                    } else AppShell(store, BuildConfig.DEBUG, BuildConfig.VERSION_NAME, documents)
                 }
-                if (BuildConfig.STRUCTURAL_TOOLS && !unlocked &&
-                    getSharedPreferences("security", MODE_PRIVATE).getBoolean("locked", false)) {
-                    com.simplecraft.pdfcraft.structural.DeviceGate("Unlock PDFcraft") { unlocked = true }
-                } else AppShell(store, BuildConfig.DEBUG, BuildConfig.VERSION_NAME, documents)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        capture.foreground(true)
+    }
+
+    override fun onPause() {
+        capture.foreground(false)
+        super.onPause()
     }
 
     override fun onStart() {

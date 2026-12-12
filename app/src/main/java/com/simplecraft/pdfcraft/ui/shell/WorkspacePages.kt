@@ -33,7 +33,7 @@ internal fun ToolsPage(openPdf: () -> Unit, onTool: (PdfTool) -> Unit = {}) {
     var pins by remember { mutableStateOf(prefs.getStringSet("pins", emptySet()).orEmpty().toSet()) }
     var recent by remember { mutableStateOf(prefs.getString("recent", "").orEmpty().split(",").filter(String::isNotEmpty)) }
     var query by rememberSaveable { mutableStateOf("") }
-    var notices by rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(query.isNotEmpty()) { query = "" }
     val matches = remember(query) { discoverTools(query) }
     val launches = remember(prefs) { mutableStateMapOf<String, Int>() }
     val groups = remember(matches, pins, recent, launches.toMap()) {
@@ -48,51 +48,49 @@ internal fun ToolsPage(openPdf: () -> Unit, onTool: (PdfTool) -> Unit = {}) {
             putAll(matches.groupBy { it.category.label })
         }.filterValues { it.isNotEmpty() }
     }
-    BoxWithConstraints(Modifier.widthIn(max = 840.dp).fillMaxSize().padding(horizontal = Space.screen)) {
-        val columns = toolColumns(maxWidth.value, LocalDensity.current.fontScale)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.compact),
-            contentPadding = PaddingValues(vertical = Space.item)) {
-            item("search") {
-                OutlinedTextField(query, { query = it.take(80) }, Modifier.fillMaxWidth(),
-                    singleLine = true, label = { Text("Search tools") })
-                if (query.isBlank()) Text("Touch and hold a tool to pin it.",
-                    Modifier.padding(top = 4.dp), style = Type.metadata,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (matches.isEmpty()) item("empty") { StateMessage("No matching tools", "Try a different name or category.") }
-            groups.forEach { (title, group) ->
-                item("title-$title") { SectionHeading(title) }
-                items(group.chunked(columns), key = { "$title-${it.first().id}" }) { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        row.forEach { tool ->
-                            key(tool.id) {
-                                ToolTile(tool, tool.id in pins, Modifier.weight(1f), pin = {
-                                    pins = if (tool.id in pins) pins - tool.id else pins + tool.id
-                                    prefs.edit().putStringSet("pins", pins).apply()
-                                }) {
-                                    if (!tool.rememberUsage) {
-                                        onTool(tool)
-                                        return@ToolTile
+    Column(Modifier.widthIn(max = 840.dp).fillMaxSize().padding(horizontal = Space.screen)) {
+        Spacer(Modifier.height(Space.item))
+        HerbSearch(query, "Search tools") { query = it.take(80) }
+        Spacer(Modifier.height(Space.compact))
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val columns = toolColumns(maxWidth.value, LocalDensity.current.fontScale)
+            val browse = androidx.compose.foundation.lazy.rememberLazyListState()
+            val results = androidx.compose.foundation.lazy.rememberLazyListState()
+            LaunchedEffect(query) { if (query.isNotBlank()) results.scrollToItem(0) }
+            LazyColumn(state = if (query.isBlank()) browse else results, verticalArrangement = Arrangement.spacedBy(Space.compact),
+                contentPadding = PaddingValues(vertical = Space.item)) {
+                if (query.isBlank()) item("hint") { Text("Touch and hold a tool to pin it.", style = Type.metadata) }
+                if (matches.isEmpty()) item("empty") { StateMessage("No matching tools", "Try a different name or category.") }
+                groups.forEach { (title, group) ->
+                    item("title-$title") { SectionHeading(title) }
+                    items(group.chunked(columns), key = { "$title-${it.first().id}" }) { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            row.forEach { tool ->
+                                key(tool.id) {
+                                    ToolTile(tool, tool.id in pins, Modifier.weight(1f), pin = {
+                                        pins = if (tool.id in pins) pins - tool.id else pins + tool.id
+                                        prefs.edit().putStringSet("pins", pins).apply()
+                                    }) {
+                                        if (!tool.rememberUsage) {
+                                            onTool(tool)
+                                            return@ToolTile
+                                        }
+                                        recent = (listOf(tool.id) + recent).distinct().take(4)
+                                        val count = prefs.getInt(tool.id, 0) + 1
+                                        launches[tool.id] = count
+                                        prefs.edit().putString("recent", recent.joinToString(","))
+                                            .putInt(tool.id, count).apply()
+                                        if (tool.capability == ToolCapability.SELECT_PDF) openPdf() else onTool(tool)
                                     }
-                                    recent = (listOf(tool.id) + recent).distinct().take(4)
-                                    val count = prefs.getInt(tool.id, 0) + 1
-                                    launches[tool.id] = count
-                                    prefs.edit().putString("recent", recent.joinToString(","))
-                                        .putInt(tool.id, count).apply()
-                                    if (tool.capability == ToolCapability.SELECT_PDF) openPdf() else onTool(tool)
                                 }
                             }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
-            if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) item("notices") {
-                TextButton(onClick = { notices = true }) { Text("Third-party software notices") }
-            }
         }
     }
-    if (notices) StructuralNotices { notices = false }
 }
 
 @Composable
@@ -127,32 +125,6 @@ private fun ToolTile(tool: PdfTool, pinned: Boolean, modifier: Modifier, pin: ()
         }
         Text(tool.label, style = Type.caption, textAlign = TextAlign.Center, color = colors.onSurface)
     }
-}
-
-@Composable
-internal fun StructuralNotices(close: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val notices = listOf("QPDF-LICENSE.txt", "QPDF-NOTICE.txt", "zlib-LICENSE.txt", "libjpeg-turbo-LICENSE.txt",
-        "IJG-README.txt", "NDK-NOTICE.txt", "NDK-toolchain-NOTICE.txt")
-    var name by remember { mutableStateOf<String?>(null) }
-    val text by produceState<List<String>?>(null, name) {
-        val selected = name ?: return@produceState
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { context.assets.open(selected).bufferedReader().use { reader ->
-                reader.lineSequence().chunked(24).map { it.joinToString("\n") }.toList()
-            } }.getOrDefault(listOf("This notice could not be opened."))
-        }
-    }
-    AlertDialog(onDismissRequest = close, title = { Text(name ?: "Third-party software notices") },
-        text = {
-            LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                if (name == null) items(notices) { item -> TextButton(onClick = { name = item }) { Text(item) } }
-                else items(text.orEmpty()) { Text(it, style = MaterialTheme.typography.bodySmall) }
-            }
-        },
-        confirmButton = { TextButton(onClick = { if (name == null) close() else name = null }) {
-            Text(if (name == null) "Close" else "Back")
-        } })
 }
 
 @Composable

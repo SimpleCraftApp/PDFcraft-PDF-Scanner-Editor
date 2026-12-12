@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.scanner
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.Manifest
 import android.app.Activity
 import android.content.ClipData
@@ -285,7 +286,7 @@ internal fun ScanScreen(jobs: ScanJobs, open: (String) -> Unit, organise: ((Stri
             "Save JPEG to folder" to { output = PickFolder.JPEG; close(); folder.launch(null) },
             "Save PNG to folder" to { output = PickFolder.PNG; close(); folder.launch(null) },
         ))
-        ScanSheet.DISCARD -> AlertDialog(onDismissRequest = close, title = { Text("Discard this scan draft?") },
+        ScanSheet.DISCARD -> HerbDialog(onDismissRequest = close, title = { Text("Discard this scan draft?") },
             text = { Text("The draft and its private originals will be removed. Saved PDFs remain in Files.") },
             confirmButton = { TextButton({ jobs.discard(); close() }) { Text("Discard") } },
             dismissButton = { TextButton(close) { Text("Keep draft") } })

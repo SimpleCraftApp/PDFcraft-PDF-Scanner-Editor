@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.reader
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -653,7 +654,7 @@ private fun PageJump(page: Int, count: Int, dismiss: () -> Unit, navigate: (Int)
     var input by remember { mutableStateOf((page + 1).toString()) }
     val number = input.toIntOrNull()?.takeIf { it in 1..count }
     fun submit() { if (number != null) navigate(number - 1) }
-    AlertDialog(onDismissRequest = dismiss, title = { Text("Go to page") }, text = {
+    HerbDialog(onDismissRequest = dismiss, title = { Text("Go to page") }, text = {
         OutlinedTextField(input, { if (it.length <= count.toString().length && it.all(Char::isDigit)) input = it },
             label = { Text("Page number") }, singleLine = true, supportingText = { Text("1–$count") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
@@ -665,8 +666,15 @@ private fun PageJump(page: Int, count: Int, dismiss: () -> Unit, navigate: (Int)
 @Composable
 internal fun ReaderSettings(value: ReaderPreferences, capabilities: PdfCapabilities?, dismiss: () -> Unit,
     onChange: (ReaderPreferences) -> Unit) {
-    AlertDialog(onDismissRequest = dismiss, title = { Text("Reader preferences") }, text = {
-        LazyColumn(Modifier.heightIn(max = 440.dp)) {
+    HerbDialog(onDismissRequest = dismiss, title = { Text("Reader preferences") }, text = {
+        ReaderChoices(value, capabilities, Modifier.heightIn(max = 440.dp), onChange)
+    }, confirmButton = { TextButton(onClick = dismiss) { Text("Done") } })
+}
+
+@Composable
+internal fun ReaderChoices(value: ReaderPreferences, capabilities: PdfCapabilities?, modifier: Modifier,
+    onChange: (ReaderPreferences) -> Unit) {
+        LazyColumn(modifier) {
             item { PreferenceChoice("Canvas", ReaderCanvas.entries.map { it.label }, value.canvas.ordinal) {
                 onChange(value.copy(canvas = ReaderCanvas.entries[it]))
             } }
@@ -683,7 +691,6 @@ internal fun ReaderSettings(value: ReaderPreferences, capabilities: PdfCapabilit
                     Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
             }
         }
-    }, confirmButton = { TextButton(onClick = dismiss) { Text("Done") } })
 }
 
 @Composable

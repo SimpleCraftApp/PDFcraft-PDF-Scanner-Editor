@@ -13,7 +13,12 @@ internal enum class Destination(val route: String, val label: String) {
 internal val primaryDestinations = Destination.entries.filterNot { it == Destination.SETTINGS }
 
 internal enum class Panel(val route: String, val parent: Destination, val title: String, val showsNavigation: Boolean = true) {
-    SEARCH("files/search", Destination.FILES, "Search files"),
+    SEARCH("files/search", Destination.FILES, "Search files", false),
+    READER("settings/reader", Destination.SETTINGS, "Reader preferences"),
+    STORAGE("settings/storage", Destination.SETTINGS, "Storage & data"),
+    PRIVACY("settings/privacy", Destination.SETTINGS, "Privacy & security"),
+    ABOUT("settings/about", Destination.SETTINGS, "About PDFcraft"),
+    LICENCES("settings/about/licences", Destination.SETTINGS, "Open-source licences"),
     APPEARANCE("settings/appearance", Destination.SETTINGS, "Appearance"),
     CATALOGUE("settings/catalogue", Destination.SETTINGS, "Component catalogue", showsNavigation = false),
 }
@@ -30,6 +35,7 @@ internal data class ShellNavigation(
     fun open(panel: Panel) = ShellNavigation(panel.parent, panel)
 
     fun back(): ShellNavigation? = when {
+        panel == Panel.LICENCES -> ShellNavigation(Destination.SETTINGS, Panel.ABOUT)
         panel != null -> ShellNavigation(destination)
         destination != Destination.FILES -> ShellNavigation()
         else -> null

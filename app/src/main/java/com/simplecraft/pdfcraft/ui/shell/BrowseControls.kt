@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.ui.shell
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -60,15 +61,12 @@ internal fun AnnotatedLabel(label: String, remove: () -> Unit) {
 
 @Composable
 internal fun FilterDialog(current: DocumentFilter, dismiss: () -> Unit, apply: (DocumentFilter) -> Unit) {
-    var value by remember { mutableStateOf(current) }
+    var value by androidx.compose.runtime.saveable.rememberSaveable(stateSaver = filterSaver) { mutableStateOf(current) }
     val now = remember { System.currentTimeMillis() }
     val week = now - 7L * 24 * 60 * 60 * 1000
     fun recency(value: Long?): String = if (value == null) "Any time" else "Past 7 days"
-    AlertDialog(
-        onDismissRequest = dismiss,
-        title = { Text("Filter PDFs") },
-        text = {
-            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+    ChoiceSheet("Filter PDFs", dismiss) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 FilterChoice("Minimum file size", when (value.minimumBytes) {
                     null -> "Any size"
                     LARGE_PDF_BYTES -> "10 MiB"
@@ -99,10 +97,23 @@ internal fun FilterDialog(current: DocumentFilter, dismiss: () -> Unit, apply: (
                 }
                 TextButton(onClick = { value = DocumentFilter() }) { Text("Reset filters") }
             }
-        },
-        confirmButton = { TextButton(onClick = { apply(value) }) { Text("Apply") } },
-        dismissButton = { TextButton(onClick = dismiss) { Text("Cancel") } },
-    )
+        Button(onClick = { apply(value) }, modifier = Modifier.fillMaxWidth()) { Text("Apply filters") }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ChoiceSheet(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(onDismissRequest = dismiss, containerColor = MaterialTheme.colorScheme.surface,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f), style = Type.screenTitle)
+                TextButton(onClick = dismiss) { Text("Cancel") }
+            }
+            content()
+        }
+    }
 }
 
 private val dateChoices = listOf("Any time", "Past 7 days")
@@ -111,7 +122,7 @@ private val dateChoices = listOf("Any time", "Past 7 days")
 internal fun JumpPageDialog(current: Int, totalPages: Int, dismiss: () -> Unit, jump: (Int) -> Unit) {
     var page by remember { mutableStateOf((current + 1).toString()) }
     val number = page.toIntOrNull()
-    AlertDialog(onDismissRequest = dismiss, title = { Text("Jump to page") },
+    HerbDialog(onDismissRequest = dismiss, title = { Text("Jump to page") },
         text = { OutlinedTextField(page, { page = it.filter(Char::isDigit).take(8) },
             label = { Text("Page 1 through $totalPages") }, singleLine = true,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)) },

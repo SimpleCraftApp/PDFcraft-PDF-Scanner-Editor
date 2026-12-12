@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.reader
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -81,7 +82,7 @@ internal fun ReaderBookmarks(session: ReaderSession, page: Int, count: Int,
         }
     }
     naming?.let { id ->
-        AlertDialog(onDismissRequest = { naming = null },
+        HerbDialog(onDismissRequest = { naming = null },
             title = { Text(if (id == -1L) "Bookmark page ${page + 1}" else "Rename bookmark") },
             text = { OutlinedTextField(label, { if (it.length <= 80) label = it }, label = { Text("Label (optional)") }, singleLine = true) },
             confirmButton = { TextButton(onClick = {
@@ -98,7 +99,7 @@ internal fun ReaderBookmarks(session: ReaderSession, page: Int, count: Int,
             }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { naming = null }) { Text("Cancel") } })
     }
-    if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false },
+    if (confirmDelete) HerbDialog(onDismissRequest = { confirmDelete = false },
         title = { Text("Delete selected bookmarks?") },
         confirmButton = { TextButton(onClick = {
             val ids = selected
@@ -138,7 +139,7 @@ internal fun ReaderLinks(session: ReaderSession, page: Int, dismiss: () -> Unit,
         }
     }
     external?.let { url ->
-        AlertDialog(onDismissRequest = { external = null }, title = { Text("Open web link?") },
+        HerbDialog(onDismissRequest = { external = null }, title = { Text("Open web link?") },
             text = { Text(url) },
             confirmButton = { TextButton(onClick = {
                 external = null

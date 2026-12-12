@@ -7,6 +7,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ShellTest {
+    @Test fun captureOwnersCannotBeOverridden() {
+        for (owners in 0..3) for (paused in listOf(true, false)) for (choice in listOf(true, false)) {
+            assertEquals(owners > 0 || paused || choice,
+                com.simplecraft.pdfcraft.requiresProtection(paused, choice, owners))
+        }
+    }
+
+    @Test fun licenceBackChainAndSearchIsolation() {
+        val licences = ShellNavigation().open(Panel.LICENCES)
+        assertEquals(Panel.ABOUT, licences.back()?.panel)
+        assertEquals(ShellNavigation(Destination.SETTINGS), licences.back()?.back())
+        assertFalse(Panel.SEARCH.showsNavigation)
+        assertEquals(discoverTools(""), discoverTools("  "))
+        assertTrue(discoverTools("no such tool here").isEmpty())
+    }
+
     @Test fun toolGridAdaptsToWidthAndFontScale() {
         assertEquals(4, toolColumns(320f, 1f))
         assertEquals(3, toolColumns(280f, 1f))
@@ -49,7 +65,7 @@ class ShellTest {
         Panel.entries.forEach { panel ->
             val route = ShellNavigation().open(panel)
             assertEquals(route, ShellNavigation.restore(route.route, debug = true))
-            assertEquals(ShellNavigation(panel.parent), route.back())
+            assertEquals(ShellNavigation(panel.parent, Panel.ABOUT.takeIf { panel == Panel.LICENCES }), route.back())
         }
         assertEquals(ShellNavigation(), ShellNavigation.restore("unrecognised", debug = false))
         assertEquals(ShellNavigation(Destination.SETTINGS), ShellNavigation.restore(Panel.CATALOGUE.route, debug = false))
