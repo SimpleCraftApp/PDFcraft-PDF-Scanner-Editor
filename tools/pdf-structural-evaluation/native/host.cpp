@@ -35,7 +35,7 @@ structural::Result execute(int argc, char** argv)
 {
     if (argc < 6 || argc - 5 > structural::max_inputs) return {Code::invalid_request};
     int mode = integer(argv[1]);
-    if (mode < 0 || mode > 9) return {Code::invalid_request};
+    if (mode < 0 || mode > 10) return {Code::invalid_request};
     std::vector<int> mapping;
     std::string_view raw(argv[4]);
     while (!raw.empty()) {

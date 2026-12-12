@@ -68,7 +68,7 @@ Java_com_simplecraft_pdfcraft_structural_NativeBridge_nativeRun(
     JNIEnv* env, jclass, jint mode, jintArray descriptors, jint output, jintArray mapping, jint angle, jbyteArray password)
 {
     try {
-        if (mode < 0 || mode > 9 || !descriptors || !mapping || !password)
+        if (mode < 0 || mode > 10 || !descriptors || !mapping || !password)
             return wire(env, {Code::invalid_request});
         int count = env->GetArrayLength(descriptors);
         int length = env->GetArrayLength(mapping);

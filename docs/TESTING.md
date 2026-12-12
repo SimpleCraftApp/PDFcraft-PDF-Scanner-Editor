@@ -177,3 +177,9 @@ Run the ocr instrumentation suite against the consolidated build. Use the indepe
 ## Stage 9 editing qualification
 
 Run the content instrumentation alongside the regression suites and verify saved copies with the host fixture lab. [Qualification procedure](PDF_EDITING_QUALIFICATION.md)
+
+## Stage 10 qualification
+
+Run DocumentAccessInstrumentation with suite security on the combined debug profile. See the evidence and independent verification procedures below.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

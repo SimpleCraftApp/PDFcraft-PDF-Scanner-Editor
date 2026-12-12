@@ -1,0 +1,86 @@
+{
+  "host": [
+    {
+      "action": 0,
+      "code": 0,
+      "elapsedMs": 53.68,
+      "peakBytes": 7462912
+    },
+    {
+      "action": 2,
+      "code": 6,
+      "elapsedMs": 31.32,
+      "peakBytes": 7102464
+    },
+    {
+      "action": 2,
+      "code": 5,
+      "elapsedMs": 16.98,
+      "peakBytes": 6483968
+    },
+    {
+      "action": 0,
+      "code": 7,
+      "elapsedMs": 12.26,
+      "peakBytes": 6430720
+    },
+    {
+      "action": 1,
+      "code": 0,
+      "elapsedMs": 59.85,
+      "peakBytes": 7475200
+    },
+    {
+      "action": 2,
+      "code": 0,
+      "elapsedMs": 26.96,
+      "peakBytes": 7241728
+    }
+  ],
+  "certificate": "08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+  "alignment": "16 KiB ZIP and ELF passed",
+  "authentication": "test wrapping key only",
+  "security": "INSTRUMENTATION_RESULT: stream=SECURITY passwordRoundTripMs=1862 rasterMs=1508 vaultTestKeyMs=399",
+  "abi": "x86_64",
+  "independent": "pypdf and Pillow synthetic raster comparison passed",
+  "api": 35,
+  "benchmark": "INSTRUMENTATION_CODE: -1",
+  "baseline": "f7b92f70526477734200e6417b4510247c356792",
+  "pageBytes": 16384,
+  "regression": [
+    "run-compression",
+    "run-content",
+    "run-conversion",
+    "run-documents",
+    "run-editing",
+    "run-ocr",
+    "run-office",
+    "run-organiser",
+    "run-reader",
+    "run-scanner-corpus",
+    "run-scanner",
+    "run-structural"
+  ],
+  "artifacts": [
+    {
+      "bytes": 50956310,
+      "sha256": "C730BD79A1EB019CCBF852411098DBEBBC2D7B164D2F7B0009E0E4B119D7B382",
+      "file": "debug.apk"
+    },
+    {
+      "bytes": 2559109,
+      "sha256": "D2BC50C46230DEEBEBB4DE6A868837E92623F1BE25ECCC01EBE275D15B12401C",
+      "file": "instrumentation.apk"
+    },
+    {
+      "bytes": 15536865,
+      "sha256": "B6B369ACE4752CC974625CDFADB2AAB9EE5D4389F8C41C62B3FB900F6088532E",
+      "file": "pdfcraft-stage10-arm64-signed.apk"
+    },
+    {
+      "bytes": 25797790,
+      "sha256": "83E1CFDAAE45188684FC4B9F86267F57EEDC644CD5625BBE010797C870359CBC",
+      "file": "pdfcraft-stage10-universal-signed.apk"
+    }
+  ]
+}

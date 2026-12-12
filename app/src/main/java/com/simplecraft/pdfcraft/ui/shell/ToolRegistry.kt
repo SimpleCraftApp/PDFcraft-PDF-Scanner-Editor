@@ -16,7 +16,7 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR, CONTENT }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR, CONTENT, SECURITY }
 
 internal data class PdfTool(
     val id: String,
@@ -75,6 +75,10 @@ internal object ToolRegistry {
     private val blank = PdfTool("create-blank", "Create blank PDF", ToolCategory.CREATE)
     val homeActions = listOf(scan.copy(label = "Scan document"), openPdf, blank.copy(label = "Create PDF"))
 
+    private fun security(id: String, label: String) = PdfTool(id, label, ToolCategory.SECURITY,
+        if (BuildConfig.STRUCTURAL_TOOLS) ToolCapability.SECURITY else ToolCapability.PLANNED,
+        requiresQualification = true)
+
     val all = listOf(
         scan, openPdf, blank,
         convert("image-to-pdf", "Images to PDF", ToolCategory.CREATE),
@@ -104,11 +108,14 @@ internal object ToolRegistry {
         review("fill", "Fill forms"),
         review("sign", "Signature Studio"),
         PdfTool("compare", "Compare documents", ToolCategory.REVIEW),
-        PdfTool("protect", "Password protection", ToolCategory.SECURITY),
-        PdfTool("remove-password", "Remove authorised passwords", ToolCategory.SECURITY),
-        PdfTool("redact", "Permanent redaction", ToolCategory.SECURITY),
-        PdfTool("sanitise", "Document sanitisation", ToolCategory.SECURITY),
-        PdfTool("vault", "Private vault", ToolCategory.SECURITY),
+        security("inspect", "Inspect PDF security"),
+        security("protect", "Password protection"),
+        security("change", "Change passwords"),
+        security("lock", "Application lock"),
+        security("remove-password", "Remove authorised passwords"),
+        security("redact", "Permanent redaction"),
+        security("sanitise", "Document sanitisation"),
+        security("vault", "Private vault"),
         ocr("ocr", "Recognise text offline"),
         ocr("searchable", "Create a searchable PDF"),
         PdfTool("repair", "PDF repair", ToolCategory.PROFESSIONAL),

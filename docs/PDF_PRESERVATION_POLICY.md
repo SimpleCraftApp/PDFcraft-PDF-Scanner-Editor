@@ -36,3 +36,9 @@ Add an OCR layer only on qualified image-only pages. Keep existing page streams 
 ## Content edits
 
 Stage 9 uses copy-on-write resources and verifies intended operator changes in a new output. Signed, encrypted and other unqualified documents are declined. [Content preservation policy](PDF_EDITING_PRESERVATION_POLICY.md)
+
+## Stage 10 qualification
+
+Signed inputs are declined for security rewrites. Raster reconstruction requires explicit consent to lose interactive and searchable content.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

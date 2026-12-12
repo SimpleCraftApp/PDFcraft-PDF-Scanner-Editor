@@ -6,7 +6,7 @@
 #include <span>
 
 namespace structural {
-enum class Mode { inspect, select, rotate, assemble, compress, compression_info, extract_images, edit, ocr_overlay, content_edit };
+enum class Mode { inspect, select, rotate, assemble, compress, compression_info, extract_images, edit, ocr_overlay, content_edit, security };
 constexpr int max_edit_wire = 24'000;
 constexpr int max_ocr_wire = 72'000;
 constexpr int max_content_wire = 9'000;

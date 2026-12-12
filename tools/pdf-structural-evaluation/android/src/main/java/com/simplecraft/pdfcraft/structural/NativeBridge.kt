@@ -18,7 +18,7 @@ internal object NativeBridge {
     fun run(mode: Int, sources: IntArray, output: Int, pairs: IntArray, angle: Int, password: ByteArray): IntArray {
         val stride = when (mode) { 3 -> ASSEMBLY_STRIDE; 7, 8, 9 -> 1; else -> 2 }
         val maxWire = when (mode) { 7 -> MAX_EDIT_WIRE; 8 -> MAX_OCR_WIRE; 9 -> MAX_CONTENT_WIRE; else -> MAX_PAGES * stride }
-        if (mode !in 0..9 || sources.size !in 1..MAX_INPUTS || sources.any { it < 0 } ||
+        if (mode !in 0..10 || sources.size !in 1..MAX_INPUTS || sources.any { it < 0 } ||
             (mode == 4 && (pairs.size != 4 || sources.size != 1)) || (mode == 5 && pairs.isNotEmpty()) ||
             (mode == 6 && (pairs.size !in 4..514 || sources.size != 1 || password.isNotEmpty())) ||
             (mode == 7 && (pairs.size !in 8..MAX_EDIT_WIRE || sources.size != 1 || password.isNotEmpty())) ||

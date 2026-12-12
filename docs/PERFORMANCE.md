@@ -164,3 +164,9 @@ OCR uses bounded rasters and sequential work. [OCR benchmarks](OCR_BENCHMARKS.md
 ## Content editing measurements
 
 Stage 9 reports independent Windows saves, peak working set and Android preview and save latency for controlled fixtures. [Editing benchmarks](PDF_EDITING_BENCHMARKS.md)
+
+## Stage 10 qualification
+
+See [Stage 10 timings and sizes](DOCUMENT_SECURITY_BENCHMARKS.md) for the two-page sample.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

@@ -47,3 +47,19 @@ The Stage 4B brief reports that some previous features may fail. It gives no aff
 | PDFC-041 | Visible text and process recovery | Subset restriction | Try an embedded subset, multilingual visible text, paragraph reflow or force-stop an unsaved draft | Standard ASCII runs and in-process Activity recreation are supported. Shaping, reflow and process-death draft recovery need separate work | Broader editing qualification |
 | PDFC-042 | Image and vector content | Subset restriction | Try a nested Form XObject, nonorthogonal placement, arbitrary paths, image clipping or mixed-layer reordering | Direct rectangular placements and simple RGB rectangles qualify. Reordering requires independent groups across the entire page | Broader editing qualification |
 | PDFC-043 | Editing runtime, physical devices and providers | Release gate | Use a large mixed document, TalkBack, touch and stylus on a physical ARM device, or interrupt a remote provider | Controlled save, preview and cancellation evidence is available. Broader corpus, physical PSS and thermal testing remain open | Consolidated release audit |
+
+## Stage 10 qualification
+
+### Stage 13A handoff
+
+| Severity and target | Expected behaviour and reproduction | Current limitation and required work |
+| --- | --- | --- |
+| Blocker before release | Enable lock, use system pickers and resume from recents or external intents | Stopping can dispose the shell and lose pending results. Qualify a protected state handoff, screen capture, multi-window, process death and locked intent handling on enrolled devices. |
+| Blocker before release | Import then change device credentials or interrupt export | Test key covers file format only. Exercise real Keystore invalidation, biometric policy, provider cancellation, low space, crash cleanup and stale ciphertext on physical ARM64. No recovery by design. |
+| Blocker before release | Redact rotated, shared, layered or repeated content and inspect hidden objects | Single synthetic comparison only. Expand independent adversarial corpus, including OCR and render omissions. Verify signatures, attachments and unsupported formats fail safely. |
+| High before release | Exchange encrypted PDFs with external readers | Only host R6 fixture checked independently. Qualify older encryption, unusual permissions, long and international passwords, signed files and complex forms. No platform double-check on encrypted mutations. |
+| Medium Stage 13A | Inspect security settings and manage passwords | Feature flags only, ASCII writer and two permissions. Add granular policy reporting and password UX after interoperability tests. |
+| Medium Stage 13A | Preserve selectable text or remove only chosen metadata | Every page becomes pixels. Add resource-aware stream rewriting, selective cleanup, cross-page matches and better review controls after verification. |
+| Medium Stage 13A | Organise, search and process private documents | PDF preview and export only. No private OCR index, thumbnails, general tool integration, named folders, independent PIN or separate biometric configuration. Require authenticated metadata and bounded private sessions first. |
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

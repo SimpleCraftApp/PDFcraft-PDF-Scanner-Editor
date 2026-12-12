@@ -61,3 +61,9 @@ Model data comes from the pinned catalogue. Compressed user images go through An
 ## Stage 9 content edits
 
 Content processing uses bounded commands and isolated input handling. Signed and encrypted files are blocked. Secure redaction requires a separate reachability and historical-content policy. [Editing preservation policy](PDF_EDITING_PRESERVATION_POLICY.md)
+
+## Stage 10 qualification
+
+Device authentication and private storage remain qualification-only. Keep independent originals.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)
