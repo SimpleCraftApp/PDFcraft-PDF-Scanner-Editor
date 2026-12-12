@@ -34,3 +34,9 @@ Duplicate checking runs on request. It groups accessible records by known file s
 ## Remaining verification
 
 Provider behaviour and physical-device results are recorded separately from host measurements. Reader rendering, PDF content search, thumbnails, editing and PDF processing remain outside Stage 2B. Stage 3A evaluates engines before any is integrated.
+
+## Stage 10 qualification
+
+Vault imports retain originals and use opaque IDs outside the ordinary library. Export creates a separate unsealed file.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

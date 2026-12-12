@@ -23,7 +23,7 @@ AMOLED uses black behind #101510 sheets. System follows Android. PdfcraftTheme m
 - FilesPage pages the existing index. Its illustrated document marks use deterministic ink variation. They contain no PDF data. Recent groups default list results by local day. Added is the index timestamp. Saved lists PDFs with reading bookmarks separately from favourites and collections. Choosing a PDF in Bookmarks requests the reader’s page-level manager when the document is ready.
 - ToolRegistry remains authoritative. Search matches label, category or identifier. Long press pins a tool. The private tool_usage preferences contain tool IDs and counts only. Frequent starts at two launches. The grid adapts to available width and font scale. Use local 24-unit vectors with rounded 1.75-unit strokes and keep the launcher independent.
 - DocumentSpacing defines 48 dp controls, 14 dp corners and 1 dp rules. Management actions open in a draggable sheet. Confirmations remain separate. OptionsPanel keeps expanded settings in the originating screen. WorkflowNote announces status changes politely.
-- Motion uses 0.97 scale over 65 ms and a spring with damping ratio 0.9 and stiffness 650. The destination track retargets on selection. Option panel resizing uses 220 ms. App reduced motion skips custom scaling, track travel, panel resizing and scanner item placement. Platform controls retain system animation settings. Native feedback uses the view's haptic policy plus the app preference for tab changes, settings switches, document long press and manual shutter input. Capture feedback indicates the press only.
+- Motion uses 0.97 scale over 55 ms and a spring with damping ratio 0.9 and stiffness 650. The destination track retargets on selection. Option panels and chevrons share the settling spring. App reduced motion skips custom scaling, track travel, panel resizing and scanner item placement. Platform controls retain system animation settings. Native feedback uses the view's haptic policy plus the app preference for tab changes, settings switches, document long press and manual shutter input. Capture feedback indicates the press only.
 
 ## Qualification
 
@@ -42,7 +42,7 @@ Set the two variables to verified local inputs. Compare the signer SHA-256 with 
 
 ## Integration
 
-Stage 10 is absent. Reconcile its lock and vault entry routes, secure surfaces, biometric challenges, recovery, re-lock events and sensitive file lifecycle before merging. Keep vault IDs, thumbnails, reading history, bookmarks and tool usage outside the public index and preferences. Review concurrent changes to AppShell, ToolRegistry, SettingsPages and document queries. No Pro destination or legal links should be added until configured.
+PR 21 incorporates main at b7aa552 (Stage 10). Security tools use the existing structural capability gate. Lock and vault also appear in Settings. Security launches bypass the recent and frequent preferences. Explicit pins store only tool IDs. Public document queries still use the public database. Never insert decrypted previews, titles, paths or vault IDs there.
 
 ## Stage 10.5R refinement
 
@@ -63,3 +63,13 @@ The shared disclosure applies to conversion filenames and structural compression
 - **ToolRegistry**: Resolve authorisation and capability gates before emitting tools or launch events for protected files. Keep protected tool history separate.
 - **Settings**: Reuse the row hierarchy for lock and vault entries. Keep appearance, reduced motion and haptics independent of authentication state.
 - **Protected surfaces**: Review reader, sheet, scanner, thumbnails, previews, recents and pending results for visibility and lifecycle. The generic press, disclosure and disclosure-state components require no document data.
+
+## Herbarium local integration
+
+### Integration conventions for Stages 11 and 12
+
+Use one serif screen title and sans labels. Use the existing surface and on-surface pairs, 24-unit rounded vectors, a minimum 48 dp actionable area and stable outer bounds. Keep tools behind registry gates. Use a whole-row control for a single choice, a disclosure for secondary settings and a persistent explanation before irreversible work. Announce asynchronous results using WorkflowNote.
+
+Selection changes immediately. The track mirrors in RTL and the selected symbol lifts 2 dp with damping 0.85 and stiffness 850. The disclosure rotates 180 degrees. Read these animated values in the graphics layer and redirect the spring on reversal. Never transform a PDF viewport or shift hit testing for decorative feedback. Reduced motion snaps these transitions. Emit a single policy-controlled tick for a disclosure or committed manual mask and long-press feedback for pinning. Do not signal successful authentication before Android returns success.
+
+The app gate uses a centred, scrollable prompt. Credential entry stays with Android. A cancelled challenge has a retry state. Vault screens retain recovery warnings and secure windows. Keep the existing Stage 10 qualification restrictions. Phone layout uses bottom destinations and wide windows use the rail. Settings returns to its caller. The security screen handles its own back action.

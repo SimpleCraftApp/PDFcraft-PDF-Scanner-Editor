@@ -59,7 +59,8 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     var editUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var editPage by remember { mutableIntStateOf(0) }
     val contentDraft = if (BuildConfig.STRUCTURAL_TOOLS) session.contentDraft else null
-    val contentOpen = contentDraft != null
+    var security by remember { mutableStateOf<PdfTool?>(null) }
+    val contentOpen = contentDraft != null || security != null
     var ocrOpen by remember { mutableStateOf(false) }
     var ocrSource by remember { mutableStateOf<OcrSource?>(null) }
     var ocrPage by remember { mutableStateOf<Int?>(null) }
@@ -157,6 +158,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
     val onTool: (PdfTool) -> Unit = { candidate ->
         if (candidate.capability == ToolCapability.SCAN) scannerOpen = true
         else if (candidate.capability == ToolCapability.OCR) startOcr()
+        else if (candidate.capability == ToolCapability.SECURITY) security = candidate
         else if (candidate.capability == ToolCapability.CONTENT) startContent()
         else if (candidate.capability == ToolCapability.REVIEW) ToolRegistry.editing(candidate.id)?.let { startEditing(it) }
         else if (candidate.capability == ToolCapability.CONVERT) ToolRegistry.conversion(candidate.id)?.let { startConversion(it) }
@@ -319,7 +321,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (scannerOpen || readerId == null || details != null) Toolbar(
                         title = when {
-                            contentOpen -> "Edit PDF content"
+                            contentOpen -> security?.label ?: "Edit PDF content"
                             ocrOpen -> "Offline OCR"
                             editing != null -> editing?.label ?: "Review PDF"
                             scannerOpen -> "Document scanner"
@@ -335,9 +337,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                             route = Destination.SETTINGS.route
                         }) else null,
                         multi = if (showNav && search != null && !selecting && selection.isEmpty()) ({ selecting = true }) else null,
-                        up = if (navigation.destination == Destination.SETTINGS || !contentOpen && !ocrOpen && editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selecting || selection.isNotEmpty())) navigateBack else null,
+                        up = if (navigation.destination == Destination.SETTINGS && !contentOpen || !contentOpen && !ocrOpen && editing == null && (scannerOpen || readerId != null || details != null || toolState.tool != null || conversionState.route != null || navigation.panel != null || folderBack || selecting || selection.isNotEmpty())) navigateBack else null,
                         search = search.takeIf { !selecting && selection.isEmpty() && !contentOpen && !ocrOpen && editing == null && !scannerOpen && toolState.tool == null && conversionState.route == null },
-                        wordmark = !scannerOpen && readerId == null && details == null && navigation.destination == Destination.FILES,
+                        wordmark = showNav && !scannerOpen && readerId == null && details == null && navigation.destination == Destination.FILES,
                     )
                     if (intakeBusy) {
                         Row(
@@ -354,7 +356,9 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                         val currentDetails = details
                         val currentReader = readerId
                         val currentEditor = editing
-                        if (contentDraft != null) {
+                        if (BuildConfig.STRUCTURAL_TOOLS && security != null) {
+                            com.simplecraft.pdfcraft.structural.SecurityScreen(checkNotNull(security).id) { security = null }
+                        } else if (contentDraft != null) {
                             ContentEditingScreen(contentDraft) { session.contentDraft = null }
                         } else if (ocrOpen) {
                             OcrScreen(ocrSource, ocrPage, session.reader) { ocrOpen = false; ocrSource = null; ocrPage = null }
@@ -459,7 +463,7 @@ internal fun AppShell(appearance: AppearanceStore, debug: Boolean, version: Stri
                                             scan = { scannerOpen = true },
                                         )
                                         Destination.TOOLS -> ToolsPage(openPdf, onTool)
-                                        Destination.SETTINGS -> SettingsPage(appearance.value, debug, version, session.reader) {
+                                        Destination.SETTINGS -> SettingsPage(appearance.value, debug, version, session.reader, onTool) {
                                             route = navigation.open(it).route
                                         }
                                     }

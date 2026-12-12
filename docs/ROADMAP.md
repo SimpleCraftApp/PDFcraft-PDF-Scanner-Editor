@@ -57,9 +57,15 @@ The qualified editor supplies reusable occurrence identification, bounded stream
 
 ## Stage 10.5 and Stage 13 handoff
 
-[Herbarium](HERBARIUM.md) is pending native inspection and Stage 10 reconciliation. Keep this branch separate until functional integration and approval.
+[Herbarium](HERBARIUM.md) integrates Stage 10 on PR 21. Await device review and approval.
 
 - 13A covers real library previews, page-level Saved navigation and additional supported settings.
 - 13B covers frame timing, thumbnail memory and release size comparisons.
 - 13C covers typography at large scales, icon consistency and transition tuning after native review.
 - 13D covers camera hardware, accessibility, signing, encrypted isolation, lock transitions and regression qualification on devices.
+
+## Stage 10 qualification
+
+Security remains under qualification. Resolve the blockers in KNOWN_ISSUES before production exposure.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

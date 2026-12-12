@@ -51,3 +51,9 @@ The consolidated qualification build enables OCR with -PstructuralTools=true and
 ## Stage 9 content editing
 
 The structural qualification build can edit supported PDF text, image occurrences and rectangles, and correct words in PDFcraft searchable scans. Open the editor from Tools or the reader menu and save a verified copy. [Content editing guide](docs/PDF_CONTENT_EDITING.md)
+
+## Stage 10 qualification
+
+The local Stage 10 qualification build includes document protection, image-only removal and encrypted PDF storage.
+
+[Security qualification](docs/DOCUMENT_SECURITY_QUALIFICATION.md)

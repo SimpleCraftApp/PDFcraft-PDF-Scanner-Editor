@@ -28,7 +28,11 @@ class ShellTest {
 
     @Test fun discoveryRespectsEngineGatesAndCategorySearch() {
         assertTrue(discoverTools(" SCAN ").any { it.id == "scan" })
-        assertTrue(discoverTools("vault").isEmpty())
+        assertEquals(com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS, discoverTools("vault").any { it.id == "vault" })
+        val privateTools = ToolRegistry.all.filter { it.category == ToolCategory.SECURITY }
+        assertEquals(8, privateTools.size)
+        assertFalse(privateTools.any { it.rememberUsage })
+        assertTrue(ToolRegistry.openPdf.rememberUsage)
         assertFalse(discoverTools("").any { it.capability == ToolCapability.PLANNED })
         assertEquals(com.simplecraft.pdfcraft.BuildConfig.OCR_TOOLS, discoverTools("ocr").any { it.id == "ocr" })
     }

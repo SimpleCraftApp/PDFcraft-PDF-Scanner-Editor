@@ -3,6 +3,7 @@
 #include "editing.h"
 #include "ocr_overlay.h"
 #include "content_edit.h"
+#include <cstring>
 
 #include <qpdf/Pipeline.hh>
 #include <qpdf/QPDF.hh>
@@ -273,6 +274,37 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
 {
     Result result;
     try {
+        const bool security = mode == Mode::security;
+        struct Secrets {
+            char bytes[max_password + 1]{};
+            ~Secrets() { erase(bytes, sizeof(bytes)); }
+        } secrets;
+        const char* user = "";
+        const char* owner = "";
+        bool protect = false, printing = false, copying = false;
+        if (security) {
+            if (pairs.size() != 2 || pairs[0] < 0 || pairs[0] > 2 || pairs[1] < 0 || pairs[1] > 3 ||
+                !password || std::strlen(password) > max_password) throw Code::invalid_request;
+            std::strcpy(secrets.bytes, password);
+            auto first = std::strchr(secrets.bytes, 31);
+            auto second = first ? std::strchr(first + 1, 31) : nullptr;
+            if (!second) throw Code::invalid_request;
+            *first = *second = 0;
+            password = secrets.bytes;
+            user = first + 1;
+            owner = second + 1;
+            protect = pairs[0] != 2;
+            printing = pairs[1] & 1;
+            copying = pairs[1] & 2;
+            auto valid = [](const char* value) {
+                size_t length = std::strlen(value);
+                return length >= 12 && length <= 80 &&
+                    std::all_of(value, value + length, [](unsigned char c) { return c >= 33 && c <= 126; });
+            };
+            if ((pairs[0] == 0) != (*password == 0) || std::strlen(password) > 80 ||
+                (protect && (!valid(user) || !valid(owner) || !std::strcmp(user, owner) ||
+                    !std::strcmp(user, password) || !std::strcmp(owner, password)))) throw Code::invalid_request;
+        }
         const bool assembling = mode == Mode::assemble;
         const bool selecting = mode == Mode::select || assembling;
         const bool compressing = mode == Mode::compress;
@@ -361,6 +393,12 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         std::vector<EditCheck> edits;
         std::vector<OcrOverlay> overlays;
         std::vector<ContentRewrite> rewrites;
+        if (security) {
+            if (destination->isEncrypted() != (pairs[0] != 0) ||
+                (destination->isEncrypted() && !destination->ownerPasswordMatched())) throw Code::unsupported_security;
+            expected_streams = page_content_digests(pages.front());
+            for (auto& page : pages.front()) expected_shapes.push_back(shape(page));
+        }
         if (editing || overlaying || content_editing) {
             expected_streams = page_content_digests(pages.front());
             for (auto& page : pages.front()) expected_shapes.push_back(shape(page));
@@ -375,7 +413,7 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             optimize(*destination, pages.front(), *compression, result);
             result.optimize_ms = elapsed(start);
         }
-        for (size_t i = 0; !compressing && !editing && !overlaying && !content_editing && i < pairs.size(); i += stride) {
+        for (size_t i = 0; !compressing && !editing && !overlaying && !content_editing && !security && i < pairs.size(); i += stride) {
             int doc = pairs[i];
             int page = pairs[i + 1];
             if (assembling && doc == -1) {
@@ -416,7 +454,9 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         writer.setOutputPipeline(&sink);
         writer.setStreamDataMode(qpdf_s_preserve);
         writer.setDecodeLevel(qpdf_dl_none);
-        writer.setPreserveEncryption(true);
+        writer.setPreserveEncryption(!security);
+        if (protect) writer.setR6EncryptionParameters(user, owner, true, copying, false, false, false, false,
+            printing ? qpdf_r3p_full : qpdf_r3p_none, true);
         if (compression) compression_writer(writer, *compression);
         for (auto& source : sources) writer.setMinimumPDFVersion(source->getPDFVersion(), source->getExtensionLevel());
         writer.write();
@@ -429,7 +469,26 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
         start = Clock::now();
         try {
             QPDF verify;
-            open_pdf(verify, output, password);
+            if (security) {
+                result.features &= ~encrypted;
+                if (protect) {
+                    result.features |= encrypted;
+                    QPDF admin;
+                    open_pdf(admin, output, owner);
+                    if (!admin.ownerPasswordMatched()) throw Code::invalid_output;
+                    QPDF refused;
+                    try {
+                        open_pdf(refused, output, password);
+                        throw Code::invalid_output;
+                    } catch (const QPDFExc& error) {
+                        if (error.getErrorCode() != qpdf_e_password) throw;
+                    }
+                }
+            }
+            open_pdf(verify, output, security ? user : password);
+            if (protect && (!verify.userPasswordMatched() || verify.allowExtractAll() != copying ||
+                verify.allowPrintHighRes() != printing || verify.allowModifyOther() ||
+                verify.getTrailer().getKey("/Encrypt").getKey("/R").getIntValue() != 6)) throw Code::invalid_output;
             auto verified = checked_pages(verify);
             if (static_cast<int>(verified.size()) != expected ||
                 verify.isEncrypted() != bool(result.features & encrypted)) throw Code::invalid_output;
@@ -444,10 +503,10 @@ Result run(Mode mode, std::span<FILE* const> input, FILE* output,
             }
             if (overlaying) verify_ocr_layers(verified, overlays);
             if (content_editing) verify_content(verify, verified, rewrites);
-            if ((compression || editing || overlaying || content_editing) && page_content_digests(verified) != expected_streams)
+            if ((security || compression || editing || overlaying || content_editing) && page_content_digests(verified) != expected_streams)
                 throw Code::invalid_output;
             if (editing) verify_edits(verify, verified, edits);
-            if (verify.isEncrypted()) {
+            if (!security && verify.isEncrypted()) {
                 auto encryption = [](QPDF& pdf) {
                     int r = 0, p = 0, v = 0;
                     QPDF::encryption_method_e stream{}, string{}, file{};

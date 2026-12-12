@@ -183,3 +183,15 @@ Run the content instrumentation alongside the regression suites and verify saved
 Follow [build and signing instructions](HERBARIUM.md). Check Files first launch, scroll each tab independently, rotate, recreate, cancel predictive back and return from Settings. Verify that Search and multi-select clear safely, including after folder changes. Test adding and removing a bookmark without favouriting the PDF. Check that pinning and launching tools survives restart and unavailable capabilities stay absent. Repeat with reduced motion, haptics off, wallpaper and custom colours, 200% text, TalkBack, RTL and landscape rail. Inspect camera, reader, verified output, cancellation and unsaved edits on a qualification device.
 
 The Stage 10.5 Cloud run compiled standard debug Kotlin, passed all 91 JVM tests and packaged the standard debug APK. The synthetic host index benchmark ran through 10,000 rows. The minimum foreground/background ratio among default ink, supporting ink and accent on the three base backgrounds was 6.21 to 1. ADB reported no attached devices. The pinned QPDF arm64-v8a library and OCR inputs were unavailable, so device, screenshot and consolidated qualification results are pending.
+
+## Stage 10 qualification
+
+Run DocumentAccessInstrumentation with suite security on the combined debug profile. See the evidence and independent verification procedures below.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)
+
+## Herbarium local integration
+
+Local Windows integration supersedes the cloud-only build limitations above. Default and structural plus OCR builds passed 91 tests each and lint with seven warnings. The API 35 x86_64 16 KiB emulator passed security, documents, reader, content, editing, OCR, organiser, structural, compression, conversion, office, scanner and scanner-corpus instrumentation. Vault encryption checks still use an injected test key.
+
+Standard debug captures cover Files, Recent, Saved, Tools, Settings, reader, light, dark, AMOLED and a 2000 by 1450 rail. Verified AMOLED persistence across restart and restored system mode. The optimised combined build exposed eight security results, password and redaction picker routes, and denied vault and app lock access without screen lock. No secure screenshots were taken. No physical credential, camera, TalkBack or Poco F6 performance claim. See tools/pdf-structural-evaluation/evidence/stage-10-5-android.json.

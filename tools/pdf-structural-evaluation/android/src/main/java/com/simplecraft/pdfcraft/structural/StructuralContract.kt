@@ -61,8 +61,9 @@ internal data class AssemblyPage(val ref: PageRef?, val rotation: Int = 0, val c
 
 internal data class PagePlan(val pages: List<PageRef>, val rotation: Int = 0, val assembly: List<AssemblyPage>? = null,
     val compression: CompressionSettings? = null, val edits: List<PdfEdit>? = null, val layers: List<OcrLayer>? = null,
-    val content: List<ContentChange>? = null) {
+    val content: List<ContentChange>? = null, val security: Operation.Security? = null) {
     val mode get() = when {
+        security != null -> 10
         content != null -> 9
         layers != null -> 8
         edits != null -> 7
@@ -72,7 +73,7 @@ internal data class PagePlan(val pages: List<PageRef>, val rotation: Int = 0, va
         else -> 1
     }
     val outputCount get() = assembly?.size ?: pages.size
-    fun wire() = content?.let(::contentWire) ?: layers?.let(::ocrLayerWire) ?: edits?.let(::editWire) ?: compression?.wire() ?: IntArray(pages.size * 2).apply {
+    fun wire() = security?.let { intArrayOf(it.action, it.permissions) } ?: content?.let(::contentWire) ?: layers?.let(::ocrLayerWire) ?: edits?.let(::editWire) ?: compression?.wire() ?: IntArray(pages.size * 2).apply {
         pages.forEachIndexed { index, ref ->
             this[index * 2] = ref.document
             this[index * 2 + 1] = ref.page
@@ -98,6 +99,7 @@ internal sealed interface Operation {
     data class Compress(val request: CompressionRequest) : Operation
     data class Edit(val changes: List<PdfEdit>) : Operation
     data class AddOcrLayer(val layers: List<OcrLayer>) : Operation
+    data class Security(val action: Int, val permissions: Int) : Operation
     data class EditContent(val changes: List<ContentChange>, val importedImage: Boolean = false) : Operation
 }
 
@@ -109,6 +111,10 @@ internal fun Operation.plan(counts: List<Int>): List<PagePlan> {
     fun valid(pages: List<Int>) = pages.size in 1..MAX_PAGES && pages.all { it in 0 until total }
     fun pagePlan(pages: List<Int>, angle: Int = 0) = PagePlan(pages.map { PageRef(0, it) }, angle)
     return when (this) {
+        is Operation.Security -> {
+            check(action in 0..2 && permissions in 0..3)
+            listOf(PagePlan((0 until total).map { PageRef(0, it) }, security = this))
+        }
         is Operation.EditContent -> {
             check(if (importedImage) counts.size == 2 && counts[1] == 1 else counts.size == 1)
             check(changes.all { it.page in 0 until total })

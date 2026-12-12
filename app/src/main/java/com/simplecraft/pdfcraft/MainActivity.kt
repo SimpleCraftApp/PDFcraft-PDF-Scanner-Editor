@@ -1,6 +1,8 @@
 package com.simplecraft.pdfcraft
 
 import android.graphics.Color
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -18,11 +20,13 @@ import com.simplecraft.pdfcraft.ui.theme.PdfcraftTheme
 import com.simplecraft.pdfcraft.ui.theme.rememberAppearanceStore
 
 class MainActivity : ComponentActivity() {
+    private var unlocked by androidx.compose.runtime.mutableStateOf(false)
     private val documents by lazy { ViewModelProvider(this)[DocumentSession::class.java] }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (BuildConfig.STRUCTURAL_TOOLS) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         if (savedInstanceState == null) deliverDocument(intent)
         setContent {
@@ -35,7 +39,10 @@ class MainActivity : ComponentActivity() {
                     enableEdgeToEdge(style, style)
                     window.isNavigationBarContrastEnforced = false
                 }
-                AppShell(store, BuildConfig.DEBUG, BuildConfig.VERSION_NAME, documents)
+                if (BuildConfig.STRUCTURAL_TOOLS && !unlocked &&
+                    getSharedPreferences("security", MODE_PRIVATE).getBoolean("locked", false)) {
+                    com.simplecraft.pdfcraft.structural.DeviceGate("Unlock PDFcraft") { unlocked = true }
+                } else AppShell(store, BuildConfig.DEBUG, BuildConfig.VERSION_NAME, documents)
             }
         }
     }
@@ -46,6 +53,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        unlocked = false
         documents.stop(retainReader = isChangingConfigurations)
         super.onStop()
     }

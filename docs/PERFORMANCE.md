@@ -170,3 +170,13 @@ Stage 9 reports independent Windows saves, peak working set and Android preview 
 Measure cold Files launch, rapid tab changes, grid scrolling and scan insertion on the same build profile and device. Compare frame timing and allocations with f7b92f7. Covers draw simple rules without opening documents. Recent groups only the current bounded page. Tool history holds four IDs and counts per registered tool. Verify future thumbnail work against the renderer cache budget.
 
 The standard Cloud debug APK measured 28,630,718 bytes compared with 28,523,424 bytes for a fresh f7b92f7 build using the same SDK and debug signer. The difference was 107,294 bytes (0.38%). Neither build includes qualification engines. This comparison does not measure release size or runtime performance.
+
+## Stage 10 qualification
+
+See [Stage 10 timings and sizes](DOCUMENT_SECURITY_BENCHMARKS.md) for the two-page sample.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)
+
+## Herbarium local integration
+
+Optimised combined universal APK, API 35 emulator with 16 KiB pages, cold activity launch 813 ms. After resetting gfxinfo, nine scripted destination taps produced 65 frames, 3 janky (4.62%), p50 16 ms, p90 17 ms, p95 24 ms and p99 77 ms. This short run includes first visits. Repeat with physical FrameTimeline traces before judging high-refresh performance. Signed ARM64 increased 62,616 bytes and universal increased 62,616 bytes over Stage 10.

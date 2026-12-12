@@ -22,7 +22,7 @@ import com.simplecraft.pdfcraft.ui.theme.*
 
 
 @Composable
-internal fun SettingsPage(appearance: Appearance, debug: Boolean, version: String, reader: com.simplecraft.pdfcraft.reader.ReaderSession, open: (Panel) -> Unit) {
+internal fun SettingsPage(appearance: Appearance, debug: Boolean, version: String, reader: com.simplecraft.pdfcraft.reader.ReaderSession, security: (PdfTool) -> Unit, open: (Panel) -> Unit) {
     SettingsContent {
         SectionHeading("Personalisation")
         SettingsEntry("Appearance", appearanceSummary(appearance), R.drawable.ic_herb_leaf) {
@@ -41,6 +41,14 @@ internal fun SettingsPage(appearance: Appearance, debug: Boolean, version: Strin
             }
         }
         SectionDivider()
+        if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) {
+            SectionHeading("Privacy")
+            ToolRegistry.all.filter { it.id == "lock" || it.id == "vault" }.forEach { tool ->
+                SettingsEntry(tool.label, if (tool.id == "lock") "Device authentication" else "Encrypted PDF copies",
+                    tool.icon) { security(tool) }
+            }
+            SectionDivider()
+        }
         SectionHeading("About PDFcraft")
         if (com.simplecraft.pdfcraft.BuildConfig.STRUCTURAL_TOOLS) {
             TextButton(onClick = { notices = true }) { Text("Third-party software notices") }

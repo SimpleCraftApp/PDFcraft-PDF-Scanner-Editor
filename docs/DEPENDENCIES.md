@@ -61,3 +61,9 @@ Only the OCR qualification build adds Tesseract4Android 4.9.0 Standard and one b
 ## Stage 9 dependencies
 
 Content editing reuses QPDF 12.4.3, existing Android rendering and image decoding, and standard PDF fonts. There are no new runtime libraries or models. [Engine and licence assessment](PDF_EDITING_ENGINE_EVALUATION.md)
+
+## Stage 10 qualification
+
+Stage 10 reuses Apache-2.0 QPDF and platform crypto. No additional packaged dependency or licence was introduced. Python verification stays on the host.
+
+[Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)

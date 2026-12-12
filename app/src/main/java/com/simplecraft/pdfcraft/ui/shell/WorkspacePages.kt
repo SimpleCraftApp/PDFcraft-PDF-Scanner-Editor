@@ -40,9 +40,9 @@ internal fun ToolsPage(openPdf: () -> Unit, onTool: (PdfTool) -> Unit = {}) {
         buildMap<String, List<PdfTool>> {
             if (query.isBlank()) {
                 put("Pinned", matches.filter { it.id in pins })
-                put("Recent", recent.mapNotNull { id -> matches.find { it.id == id } })
+                put("Recent", recent.mapNotNull { id -> matches.find { it.id == id && it.rememberUsage } })
                 fun uses(tool: PdfTool) = launches[tool.id] ?: prefs.getInt(tool.id, 0)
-                put("Frequent", matches.filter { uses(it) >= 2 }
+                put("Frequent", matches.filter { it.rememberUsage && uses(it) >= 2 }
                     .sortedByDescending(::uses).take(4))
             }
             putAll(matches.groupBy { it.category.label })
@@ -70,6 +70,10 @@ internal fun ToolsPage(openPdf: () -> Unit, onTool: (PdfTool) -> Unit = {}) {
                                     pins = if (tool.id in pins) pins - tool.id else pins + tool.id
                                     prefs.edit().putStringSet("pins", pins).apply()
                                 }) {
+                                    if (!tool.rememberUsage) {
+                                        onTool(tool)
+                                        return@ToolTile
+                                    }
                                     recent = (listOf(tool.id) + recent).distinct().take(4)
                                     val count = prefs.getInt(tool.id, 0) + 1
                                     launches[tool.id] = count
@@ -96,6 +100,7 @@ internal fun ToolsPage(openPdf: () -> Unit, onTool: (PdfTool) -> Unit = {}) {
 private fun ToolTile(tool: PdfTool, pinned: Boolean, modifier: Modifier, pin: () -> Unit, open: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
+    val pulse = com.simplecraft.pdfcraft.ui.theme.feedback()
     val tint = when (tool.category) {
         ToolCategory.CREATE, ToolCategory.EDIT -> colors.primary
         ToolCategory.CONVERT, ToolCategory.PROFESSIONAL -> colors.tertiary
@@ -108,7 +113,7 @@ private fun ToolTile(tool: PdfTool, pinned: Boolean, modifier: Modifier, pin: ()
         else -> colors.surfaceVariant
     }
     Column(modifier.combinedClickable(interactionSource = source, indication = LocalIndication.current,
-        role = Role.Button, onLongClickLabel = if (pinned) "Unpin tool" else "Pin tool", onLongClick = pin, onClick = open)
+        role = Role.Button, onLongClickLabel = if (pinned) "Unpin tool" else "Pin tool", onLongClick = { pulse(android.view.HapticFeedbackConstants.LONG_PRESS); pin() }, onClick = open)
         .semantics { if (pinned) stateDescription = "Pinned" }
         .padding(horizontal = 2.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {

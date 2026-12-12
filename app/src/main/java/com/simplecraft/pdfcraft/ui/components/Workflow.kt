@@ -1,6 +1,7 @@
 package com.simplecraft.pdfcraft.ui.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -21,6 +22,10 @@ import com.simplecraft.pdfcraft.ui.theme.*
 
 @Composable
 internal fun OptionsPanel(label: String, expanded: Boolean, toggle: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val feedback = feedback()
+    val rotation = androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f,
+        if (LocalReducedMotion.current) androidx.compose.animation.core.snap() else Motion.settle(),
+        label = "Disclosure")
     val motion = if (LocalReducedMotion.current) Modifier else Modifier.animateContentSize(Motion.settle())
     val source = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
@@ -30,14 +35,16 @@ internal fun OptionsPanel(label: String, expanded: Boolean, toggle: () -> Unit, 
             Row(
                 Modifier.fillMaxWidth().heightIn(min = DocumentSpacing.touchTarget)
                     .clickable(interactionSource = source, indication = LocalIndication.current,
-                        role = Role.Button, onClick = toggle)
+                        role = Role.Button, onClick = { feedback(android.view.HapticFeedbackConstants.CLOCK_TICK); toggle() })
                     .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
                     .padding(horizontal = DocumentSpacing.item, vertical = DocumentSpacing.compact),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(label.replaceFirstChar { it.titlecase() }, Modifier.weight(1f), style = DocumentTypography.label)
-                Text(if (expanded) "−" else "+", Modifier.clearAndSetSemantics {}.press(source).padding(start = 8.dp),
-                    style = DocumentTypography.screenTitle, color = colors.primary)
+                Box(Modifier.press(source).graphicsLayer { rotationZ = rotation.value }) {
+                    com.simplecraft.pdfcraft.ui.shell.ShellIcon(com.simplecraft.pdfcraft.R.drawable.ic_herb_chevron,
+                        tint = colors.primary)
+                }
             }
             if (expanded) {
                 HorizontalDivider(color = colors.outlineVariant)

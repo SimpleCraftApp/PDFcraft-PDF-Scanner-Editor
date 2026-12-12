@@ -83,10 +83,12 @@ internal fun PrimaryNavigation(selected: Destination, rail: Boolean, onSelect: (
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
                 val width = maxWidth / primaryDestinations.size
+                val direction = if (androidx.compose.ui.platform.LocalLayoutDirection.current ==
+                    androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
                 val offset = animateDpAsState(width * primaryDestinations.indexOf(selected).coerceAtLeast(0),
                     if (LocalReducedMotion.current) snap() else Motion.settle(), label = "Destination")
                 Box(Modifier.matchParentSize()) {
-                    Box(Modifier.graphicsLayer { translationX = offset.value.toPx() }
+                    Box(Modifier.graphicsLayer { translationX = direction * offset.value.toPx() }
                         .width(width).fillMaxHeight().padding(4.dp)
                         .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(Space.corner)))
                 }
@@ -112,6 +114,9 @@ private fun NavigationItem(destination: Destination, selected: Boolean, modifier
     }
     val source = remember { MutableInteractionSource() }
     val haptic = feedback()
+    val lift = animateDpAsState(if (selected) (-2).dp else 0.dp,
+        if (LocalReducedMotion.current) snap() else androidx.compose.animation.core.spring(dampingRatio = .85f, stiffness = 850f),
+        label = "Selected tab")
     Column(
         modifier.heightIn(min = Space.navigation)
             .selectable(selected, interactionSource = source, indication = LocalIndication.current, role = Role.Tab) {
@@ -123,7 +128,7 @@ private fun NavigationItem(destination: Destination, selected: Boolean, modifier
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
     ) {
         Box(
-            Modifier.press(source).background(
+            Modifier.graphicsLayer { translationY = lift.value.toPx() }.press(source).background(
                 if (selected && rail) colors.secondaryContainer else Color.Transparent,
                 RoundedCornerShape(Space.corner),
             ).padding(horizontal = Space.compact, vertical = 3.dp),

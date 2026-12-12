@@ -16,10 +16,17 @@ internal enum class ToolCategory(val label: String, @get:DrawableRes val icon: I
     PROFESSIONAL("Professional utilities", R.drawable.ic_shell_tools),
 }
 
-internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR, CONTENT }
+internal enum class ToolCapability { PLANNED, SELECT_PDF, MANIPULATE, SCAN, CONVERT, REVIEW, OCR, CONTENT, SECURITY }
 
 @DrawableRes
 private fun toolIcon(id: String, category: ToolCategory): Int = when (id) {
+    "inspect" -> R.drawable.ic_herb_inspect
+    "vault" -> R.drawable.ic_herb_vault
+    "redact" -> R.drawable.ic_herb_redact
+    "sanitise" -> R.drawable.ic_herb_sanitise
+    "change" -> R.drawable.ic_herb_change
+    "remove-password" -> R.drawable.ic_herb_unlock
+    "protect" -> R.drawable.ic_herb_protect
     "merge" -> R.drawable.ic_herb_merge
     "split" -> R.drawable.ic_herb_split
     "rotate" -> R.drawable.ic_herb_rotate
@@ -43,6 +50,9 @@ internal data class PdfTool(
     @get:DrawableRes val icon: Int = toolIcon(id, category),
     val requiresQualification: Boolean = false,
 )
+
+internal val PdfTool.rememberUsage: Boolean
+    get() = category != ToolCategory.SECURITY && capability != ToolCapability.PLANNED
 
 internal object ToolRegistry {
     fun editing(id: String): EditEntry? = if (!BuildConfig.STRUCTURAL_TOOLS) null else when (id) {
@@ -91,6 +101,10 @@ internal object ToolRegistry {
     private val scan = PdfTool("scan", "Scan to PDF", ToolCategory.CREATE, ToolCapability.SCAN, icon = R.drawable.ic_shell_scan)
     private val blank = PdfTool("create-blank", "Create blank PDF", ToolCategory.CREATE)
 
+    private fun security(id: String, label: String) = PdfTool(id, label, ToolCategory.SECURITY,
+        if (BuildConfig.STRUCTURAL_TOOLS) ToolCapability.SECURITY else ToolCapability.PLANNED,
+        requiresQualification = true)
+
     val all = listOf(
         scan, openPdf, blank,
         convert("image-to-pdf", "Images to PDF", ToolCategory.CREATE),
@@ -120,11 +134,14 @@ internal object ToolRegistry {
         review("fill", "Fill forms"),
         review("sign", "Signature Studio"),
         PdfTool("compare", "Compare documents", ToolCategory.REVIEW),
-        PdfTool("protect", "Password protection", ToolCategory.SECURITY),
-        PdfTool("remove-password", "Remove authorised passwords", ToolCategory.SECURITY),
-        PdfTool("redact", "Permanent redaction", ToolCategory.SECURITY),
-        PdfTool("sanitise", "Document sanitisation", ToolCategory.SECURITY),
-        PdfTool("vault", "Private vault", ToolCategory.SECURITY),
+        security("inspect", "Inspect PDF security"),
+        security("protect", "Password protection"),
+        security("change", "Change passwords"),
+        security("lock", "Application lock"),
+        security("remove-password", "Remove authorised passwords"),
+        security("redact", "Permanent redaction"),
+        security("sanitise", "Document sanitisation"),
+        security("vault", "Private vault"),
         ocr("ocr", "Recognise text offline"),
         ocr("searchable", "Create a searchable PDF"),
         PdfTool("repair", "PDF repair", ToolCategory.PROFESSIONAL),
