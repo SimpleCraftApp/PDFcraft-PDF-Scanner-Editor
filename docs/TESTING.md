@@ -66,7 +66,7 @@ Check for the success marker from each suite. The [benchmark script](PDF_ENGINE_
 
 | Device exercise | Expected outcome |
 | --- | --- |
-| Home picker, Files, Android Open with and Share with a read grant | Show real pages and add recent history only after parser success. Confirm file details and actions remain accessible. |
+| Files picker, Files, Android Open with and Share with a read grant | Show real pages and add recent history only after parser success. Confirm file details and actions remain accessible. |
 | Change pages rapidly, rotate, background and return, back out and reopen | Visible page follows the current request. Saved page survives recreation where the grant survives. |
 | Use no password, a wrong password, then the known synthetic password | Enhanced paths handle retry. Classic provides a limitation. Password is requested again after a background reopen. |
 | Cancel pipe acquisition, revoke a grant, detach removable storage | Stream is bounded and incomplete files are removed. Show an accurate recovery path for access errors. |
@@ -178,8 +178,26 @@ Run the ocr instrumentation suite against the consolidated build. Use the indepe
 
 Run the content instrumentation alongside the regression suites and verify saved copies with the host fixture lab. [Qualification procedure](PDF_EDITING_QUALIFICATION.md)
 
+## Herbarium review
+
+Follow [build and signing instructions](HERBARIUM.md). Check Files first launch, scroll each tab independently, rotate, recreate, cancel predictive back and return from Settings. Verify that Search and multi-select clear safely, including after folder changes. Test adding and removing a bookmark without favouriting the PDF. Check that pinning and launching tools survives restart and unavailable capabilities stay absent. Repeat with reduced motion, haptics off, wallpaper and custom colours, 200% text, TalkBack, RTL and landscape rail. Inspect camera, reader, verified output, cancellation and unsaved edits on a qualification device.
+
+The Stage 10.5 Cloud run compiled standard debug Kotlin, passed all 91 JVM tests and packaged the standard debug APK. The synthetic host index benchmark ran through 10,000 rows. The minimum foreground/background ratio among default ink, supporting ink and accent on the three base backgrounds was 6.21 to 1. ADB reported no attached devices. The pinned QPDF arm64-v8a library and OCR inputs were unavailable, so device, screenshot and consolidated qualification results are pending.
+
 ## Stage 10 qualification
 
 Run DocumentAccessInstrumentation with suite security on the combined debug profile. See the evidence and independent verification procedures below.
 
 [Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)
+
+## Herbarium local integration
+
+Local Windows integration supersedes the cloud-only build limitations above. Default and structural plus OCR builds passed 91 tests each and lint with seven warnings. The API 35 x86_64 16 KiB emulator passed security, documents, reader, content, editing, OCR, organiser, structural, compression, conversion, office, scanner and scanner-corpus instrumentation. Vault encryption checks still use an injected test key.
+
+Standard debug captures cover Files, Recent, Saved, Tools, Settings, reader, light, dark, AMOLED and a 2000 by 1450 rail. Verified AMOLED persistence across restart and restored system mode. The optimised combined build exposed eight security results, password and redaction picker routes, and denied vault and app lock access without screen lock. No secure screenshots were taken. No physical credential, camera, TalkBack or Poco F6 performance claim. See tools/pdf-structural-evaluation/evidence/stage-10-5-android.json.
+
+## Stage 10.5.1 on API 35
+
+Use the combined structural and OCR profile for screenshot checks. The old signed APK returned black even on Files. The new signed universal build captured public library, search, Tools, Settings, reader and sheet surfaces. Password, lock, vault and opt-in capture returned black. Leaving the vault restored visible Privacy content. A synthetic emulator without credentials cannot qualify an enrolled unlock or authenticated preview.
+
+Inspected dark and AMOLED, tool search, document results, toolbar return from licence text, reader choices, sorting, filtering, selection, rename and copy cancellation. The history confirmation was cancelled to preserve data. Checked the final model size label after correcting encoding. Local Gradle runs passed both profiles with 93 JVM tests each and seven lint warnings. All 13 instrumentation suites passed before the last string-only correction. See tools/pdf-structural-evaluation/evidence/stage-10-5-1-android.json. User visual review remains open.

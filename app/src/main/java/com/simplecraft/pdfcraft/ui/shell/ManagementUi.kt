@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.ui.shell
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -334,11 +335,17 @@ internal fun rememberManagementUi(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ActionSheet(title: String, dismiss: () -> Unit, items: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
-    AlertDialog(onDismissRequest = dismiss, title = { Text(title) }, text = {
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = items)
-    }, confirmButton = { TextButton(onClick = dismiss) { Text("Close") } })
+    ModalBottomSheet(onDismissRequest = dismiss, containerColor = MaterialTheme.colorScheme.surface,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp)) {
+            com.simplecraft.pdfcraft.ui.components.SectionHeading(title)
+            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth(), content = items)
+            TextButton(onClick = dismiss) { Text("Close") }
+        }
+    }
 }
 
 @Composable
@@ -358,15 +365,15 @@ private fun trashUri(record: DocumentRecord): Uri? {
 
 @Composable
 private fun Confirm(title: String, message: String, action: String, dismiss: () -> Unit, confirm: () -> Unit) {
-    AlertDialog(onDismissRequest = dismiss, title = { Text(title) }, text = { Text(message) },
-        confirmButton = { TextButton(onClick = confirm) { Text(action) } },
+    HerbDialog(onDismissRequest = dismiss, title = { Text(title, style = com.simplecraft.pdfcraft.ui.theme.DocumentTypography.screenTitle) }, text = { Text(message) },
+        confirmButton = { Button(onClick = confirm) { Text(action) } },
         dismissButton = { TextButton(onClick = dismiss) { Text("Cancel") } })
 }
 
 @Composable
 private fun SingleInput(title: String, label: String, initial: String, action: String, dismiss: () -> Unit, confirm: (String) -> Unit) {
     var text by rememberSaveable(initial) { mutableStateOf(initial) }
-    AlertDialog(onDismissRequest = dismiss, title = { Text(title) }, text = {
+    HerbDialog(onDismissRequest = dismiss, title = { Text(title, style = com.simplecraft.pdfcraft.ui.theme.DocumentTypography.screenTitle) }, text = {
         OutlinedTextField(text, { text = it.take(256) }, label = { Text(label) }, singleLine = true)
     }, confirmButton = { TextButton(onClick = { confirm(text.trim()) }, enabled = text.isNotBlank()) { Text(action) } },
         dismissButton = { TextButton(onClick = dismiss) { Text("Cancel") } })
@@ -386,7 +393,7 @@ private fun RenameDialog(records: List<DocumentRecord>, onDismiss: () -> Unit, s
         document.location.parent to indexText(name)
     }.toSet().size != preview.size
     val valid = preview.all(::validPdfName) && (!duplicates || keep)
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Rename ${records.size} PDF(s)") }, text = {
+    HerbDialog(onDismissRequest = onDismiss, title = { Text("Rename ${records.size} PDF(s)") }, text = {
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.compact)) {
             if (records.size == 1) OutlinedTextField(single, { single = it.take(256) }, label = { Text("Filename") }, singleLine = true)
             else {
@@ -416,7 +423,7 @@ private fun TransferDialog(repository: DocumentRepository, type: FileOperation, 
     val root = parent?.id.orEmpty()
     val results by collectResult(remember(root, page) { repository.folders(root, page * PAGE_SIZE) })
     val folders = results?.getOrNull()
-    AlertDialog(onDismissRequest = dismiss, title = { Text("${type.label} to folder") }, text = {
+    HerbDialog(onDismissRequest = dismiss, title = { Text("${type.label} to folder") }, text = {
         LazyColumn(Modifier.heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(Space.compact)) {
             item {
                 Text(parent?.name ?: "Authorised locations")

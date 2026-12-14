@@ -67,3 +67,9 @@ Content processing uses bounded commands and isolated input handling. Signed and
 Device authentication and private storage remain qualification-only. Keep independent originals.
 
 [Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)
+
+## Stage 10.5.1
+
+The structural build switch no longer controls capture. The activity starts protected. Pausing, opting into full protection or any active sensitive composition requires FLAG_SECURE. Disposal schedules a two-frame delay before clearing, cancelled on any new protection request. Android password dialogs and vault deletion use SecureOn explicitly. The reader carries successful password challenges into Ready state. All security tools conservatively request protection, including redaction review. Ordinary processing, Files, search, Tools and Settings allow screenshots by default.
+
+Do not treat this mechanism as a guarantee against cameras, a modified OS or credential theft. Verify Android task snapshots and device-specific transition timing on real hardware. Keep new credential prompts protected independently of parent-window inheritance.

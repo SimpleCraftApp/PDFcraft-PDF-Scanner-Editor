@@ -6,9 +6,9 @@ Separate presentation from document and storage contracts, with boundaries for r
 
 ## Application shell
 
-`MainActivity` owns the Android window and the Compose theme. The single-module shell in `ui/shell` selects Home, Files, Tools or Settings using stable internal route IDs. Saveable state preserves the active route, folder stack and selected document across recreation. Back closes document details or search, moves up a folder, returns a primary destination to Home, then delegates to Android at Home. Gesture feedback observes both motion settings. Wider windows use a navigation rail. Standalone details hide primary navigation, which provides a model for future viewer and editor routes.
+`MainActivity` owns the Android window and the Compose theme. The single-module shell in `ui/shell` selects Files, Recent, Saved or Tools and opens Settings from the toolbar using stable internal route IDs. Saveable state preserves the active route, folder stack and selected document across recreation. Back closes document details or search, moves up a folder, returns a primary destination to Files, then delegates to Android at Files. Gesture feedback observes both motion settings. Wider windows use a navigation rail. Standalone details hide primary navigation, which provides a model for future viewer and editor routes.
 
-Home uses the repository’s recent records. Files uses the same index for bounded list/grid pages and folder browsing. The document model can represent favourites, page count, thumbnail and security metadata. Stage 2A supplies only values available without a PDF engine or a document-organisation workflow.
+Recent uses the repository’s opened, added and modified dates. Saved queries favourites, reading_bookmarks membership and collections without schema changes. Files uses the same index for bounded list/grid pages and folder browsing. The document model can represent favourites, page count, thumbnail and security metadata. Stage 2A supplies only values available without a PDF engine or a document-organisation workflow.
 
 `ToolRegistry` defines stable IDs, categories, labels, icons and capabilities. The Tools catalogue generates its sections from this registry. Planned entries expose their status without opening placeholder screens. Open PDF selects a file with Android’s picker and opens the reader.
 
@@ -16,7 +16,7 @@ Settings uses the existing private appearance store and displays the version gen
 
 ## Document access
 
-`DocumentSession` links picker results and external intents to the repository through the activity’s ViewModel. The documents package separates Android providers, repository operations and the SQLite store behind testable interfaces. Discovery and metadata reads run off the main thread. Home and Files observe repository revisions. The [document access guide](DOCUMENT_ACCESS.md) describes scoped storage, grants, provider limits and index reconciliation.
+`DocumentSession` links picker results and external intents to the repository through the activity’s ViewModel. The documents package separates Android providers, repository operations and the SQLite store behind testable interfaces. Discovery and metadata reads run off the main thread. Files, Recent and Saved observe repository revisions. The [document access guide](DOCUMENT_ACCESS.md) describes scoped storage, grants, provider limits and index reconciliation.
 
 Stage 2B adds a versioned migration and a document-management service on the same repository. The SQLite index stores virtual organisation, hidden entries and fingerprints. Provider operations run off the main thread, coordinate with discovery during file mutations and publish refreshed index metadata. Physical operations are serial, with per-item outcomes. Duplicate checks are explicitly initiated and use bounded streams and result sets. See [document management](DOCUMENT_MANAGEMENT.md).
 

@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.reader
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -273,7 +274,7 @@ internal fun ReaderSpeechPanel(session: ReaderSession, page: Int, count: Int, pa
             }
         }
     }
-    if (chooseVoice) AlertDialog(onDismissRequest = { chooseVoice = false }, title = { Text("Installed offline voices") },
+    if (chooseVoice) HerbDialog(onDismissRequest = { chooseVoice = false }, title = { Text("Installed offline voices") },
         text = { LazyColumn(Modifier.heightIn(max = 300.dp)) {
             items(player.voices, key = { it.name }) { option ->
                 TextButton(onClick = { player.pause(); player.voice = option; chooseVoice = false }) {

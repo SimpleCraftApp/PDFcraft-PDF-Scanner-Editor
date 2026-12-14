@@ -9,6 +9,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ManagementTest {
+    @Test fun selectionCannotCrossIntoAnotherDestination() {
+        val visible = setOf("first", "second")
+        val selected = VisibleSelection().toggle("first", visible).toggle("second", visible)
+        assertEquals(visible, selected.ids)
+        assertEquals(emptySet<String>(), selected.visibleOnly(setOf("third")).ids)
+    }
+
     @Test fun selectionCanOnlyContainCurrentPageAndRestoresItsVisibleSubset() {
         val visible = linkedSetOf("a", "b", "c")
         val previous = VisibleSelection(setOf("a", "b", "stale"))

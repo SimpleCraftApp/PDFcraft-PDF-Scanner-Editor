@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.conversion
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
@@ -214,8 +215,7 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
                         }
                     }
                 }
-                TextButton({ advanced = !advanced }) { Text(if (advanced) "Hide filename options" else "Filename options") }
-                if (advanced) {
+                com.simplecraft.pdfcraft.ui.components.OptionsPanel("filename options", advanced, { advanced = !advanced }) {
                     OutlinedTextField(prefix, { prefix = it.take(62) }, label = { Text("Filename prefix") }, enabled = !busy)
                     NumberField(padding, { padding = it }, "Filename number padding", !busy)
                     if (route.engine == ConvertEngine.RASTER) Toggle("Use original page numbers", original, !busy) { original = it }
@@ -264,7 +264,7 @@ internal fun ConversionScreen(jobs: ConversionJobs, state: ConversionQueueState,
     preview?.let { ConversionPreview(it) { preview = null } }
     state.tableReview?.let { OfficeTableReview(it, jobs::cancelTableReview, jobs::saveTableReview) }
     delete?.let { file ->
-        AlertDialog({ delete = null }, title = { Text("Delete this private copy?") }, text = { Text(file.name) },
+        HerbDialog({ delete = null }, title = { Text("Delete this private copy?") }, text = { Text(file.name) },
             confirmButton = { TextButton({ jobs.delete(file); delete = null }) { Text("Delete") } },
             dismissButton = { TextButton({ delete = null }) { Text("Cancel") } })
     }
@@ -287,7 +287,7 @@ private fun OfficeTableReview(review: PdfTableReview, cancel: () -> Unit, save: 
     val chosen = sheets.filterIndexed { index, _ -> index in selected }
     val canSave = chosen.isNotEmpty() && chosen.all { sheet -> sheet.rows.any { row -> row.any { it.text.isNotBlank() } } } &&
         (route != ConversionRoute.PDF_CSV || chosen.size == 1)
-    AlertDialog(onDismissRequest = cancel, title = { Text("Review extracted tables") }, text = {
+    HerbDialog(onDismissRequest = cancel, title = { Text("Review extracted tables") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("${sheets.size} tables from ${review.selectedPages} selected pages. Check column alignment and cell values.")
             OptionRow(listOf(ConversionRoute.PDF_SHEET, ConversionRoute.PDF_CSV), route,
@@ -369,7 +369,7 @@ private fun ConversionPreview(file: ConvertedFile, close: () -> Unit) {
     }
     val sample = bitmap
     DisposableEffect(sample) { onDispose { sample?.recycle() } }
-    AlertDialog(close, title = { Text(file.name) }, text = {
+    HerbDialog(close, title = { Text(file.name) }, text = {
         if (sample != null) Image(sample.asImageBitmap(), "Verified conversion preview", Modifier.heightIn(max = 360.dp))
         else Text(text ?: "Preparing preview…", Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()))
     }, confirmButton = { TextButton(close) { Text("Close") } })

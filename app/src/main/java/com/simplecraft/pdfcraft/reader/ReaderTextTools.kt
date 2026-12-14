@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.reader
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -245,6 +245,6 @@ internal fun SelectionActions(selection: PdfSelection, onCopy: () -> Unit, onSha
 
 @Composable
 internal fun TextNotice(message: String, dismiss: () -> Unit) {
-    AlertDialog(onDismissRequest = dismiss, text = { Text(message, Modifier.widthIn(min = 160.dp)) },
+    HerbDialog(onDismissRequest = dismiss, text = { Text(message, Modifier.widthIn(min = 160.dp)) },
         confirmButton = { TextButton(onClick = dismiss) { Text("OK") } })
 }

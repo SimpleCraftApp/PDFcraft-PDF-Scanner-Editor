@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.ocr
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.net.Uri
 import android.graphics.Bitmap
 import android.provider.OpenableColumns
@@ -174,7 +175,7 @@ internal fun OcrScreen(initial: OcrSource?, firstPage: Int?, reader: ReaderSessi
             LinearProgressIndicator(Modifier.fillMaxWidth())
             TextButton(onClick = { job?.cancel() }) { Text("Cancel") }
         }
-        status?.let { Text(it) }
+        status?.let { com.simplecraft.pdfcraft.ui.components.WorkflowNote(it) }
         sources.forEach { Text(it.name, style = MaterialTheme.typography.bodySmall) }
         if (sources.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -272,7 +273,7 @@ internal fun OcrScreen(initial: OcrSource?, firstPage: Int?, reader: ReaderSessi
         }
     }
     speech?.let { ReaderSpeechPanel(reader, page?.index ?: 0, 1, it) { speech = null } }
-    if (showModels) AlertDialog(onDismissRequest = { showModels = false }, title = { Text("Offline language models") },
+    if (showModels) HerbDialog(onDismissRequest = { showModels = false }, title = { Text("Offline language models") },
         text = {
             Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
                 ocrModels.forEach { model ->
@@ -296,7 +297,7 @@ internal fun OcrScreen(initial: OcrSource?, firstPage: Int?, reader: ReaderSessi
                 }
             }
         }, confirmButton = { TextButton(onClick = { showModels = false }) { Text("Done") } })
-    if (confirmExit) AlertDialog(onDismissRequest = { confirmExit = false }, title = { Text("Close OCR session?") },
+    if (confirmExit) HerbDialog(onDismissRequest = { confirmExit = false }, title = { Text("Close OCR session?") },
         text = { Text("Pending processing and unsaved corrections will be discarded.") },
         confirmButton = { TextButton(onClick = { job?.cancel(); confirmExit = false; onClose() }) { Text("Close") } },
         dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Keep working") } })

@@ -48,6 +48,10 @@ The Stage 4B brief reports that some previous features may fail. It gives no aff
 | PDFC-042 | Image and vector content | Subset restriction | Try a nested Form XObject, nonorthogonal placement, arbitrary paths, image clipping or mixed-layer reordering | Direct rectangular placements and simple RGB rectangles qualify. Reordering requires independent groups across the entire page | Broader editing qualification |
 | PDFC-043 | Editing runtime, physical devices and providers | Release gate | Use a large mixed document, TalkBack, touch and stylus on a physical ARM device, or interrupt a remote provider | Controlled save, preview and cancellation evidence is available. Broader corpus, physical PSS and thermal testing remain open | Consolidated release audit |
 
+## Herbarium branch
+
+The public library indexes PDFs only. Covers are illustrations. Saved groups bookmarks by PDF and uses the reader for individual pages. Create PDF opens image conversion when available. No verified Pro destination exists. The Stage 10 qualification UI is integrated. Native accessibility, adaptive layout and hardware testing remain necessary. See [integration notes](HERBARIUM.md).
+
 ## Stage 10 qualification
 
 ### Stage 13A handoff
@@ -63,3 +67,11 @@ The Stage 4B brief reports that some previous features may fail. It gives no aff
 | Medium Stage 13A | Organise, search and process private documents | PDF preview and export only. No private OCR index, thumbnails, general tool integration, named folders, independent PIN or separate biometric configuration. Require authenticated metadata and bounded private sessions first. |
 
 [Security qualification](DOCUMENT_SECURITY_QUALIFICATION.md)
+
+## Herbarium local integration
+
+Physical review remains open for authentication, haptics, high refresh, camera, large text, TalkBack, live gestures and OEM picker resumption. Emulator navigation had three slow frames in a short sample. Profile cold tab creation on target hardware before release. No dedicated Compose automation suite was added. Stage 10 release blockers remain in effect.
+
+## Stage 10.5.1
+
+Visual acceptance remains with the user. Physical TalkBack, OEM task previews, enrolled authentication, hardware haptics, real encrypted reader workflows and interrupted provider pickers still require manual qualification. The full security tool group remains protected. Tool-specific editing forms and reader overlays continue to use native modal windows where appropriate. Full draft restoration across process death is unverified. Existing Stage 10 release blockers remain open.

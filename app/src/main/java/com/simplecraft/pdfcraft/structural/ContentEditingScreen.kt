@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -238,7 +239,7 @@ internal fun ContentEditingScreen(draft: ContentDraft, onClose: () -> Unit) {
             if (busy) TextButton(onClick = { job?.cancel() }) { Text("Cancel") }
         }
         if (busy || opening) LinearProgressIndicator(Modifier.fillMaxWidth())
-        message?.let { Text(it) }
+        message?.let { com.simplecraft.pdfcraft.ui.components.WorkflowNote(it) }
         source?.let { info ->
             Row {
                 TextButton(enabled = page > 0 && !busy, onClick = { message = null; draft.page-- }) { Text("Previous") }
@@ -400,7 +401,7 @@ internal fun ContentEditingScreen(draft: ContentDraft, onClose: () -> Unit) {
     }
 
     guard?.let { action ->
-        AlertDialog(onDismissRequest = { guard = null }, title = { Text("Discard pending content edits?") },
+        HerbDialog(onDismissRequest = { guard = null }, title = { Text("Discard pending content edits?") },
             text = { Text("Unsaved edits are held in this session.") },
             confirmButton = { TextButton(onClick = { job?.cancel(); guard = null; action() }) { Text("Discard") } },
             dismissButton = { TextButton(onClick = { guard = null }) { Text("Keep editing") } })

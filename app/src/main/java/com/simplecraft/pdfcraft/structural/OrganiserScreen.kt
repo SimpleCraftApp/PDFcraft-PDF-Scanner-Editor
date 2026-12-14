@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -64,7 +65,7 @@ internal fun OrganiserScreen(jobs: ManipulationJobs, state: ToolState, repositor
     Column(Modifier.widthIn(max = 1120.dp).fillMaxSize().padding(horizontal = 16.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
         if (pages.isNotEmpty()) {
-            Text("${pages.size} pages · ${view.selection.size} selected" + if (view.dirty) " · Unsaved changes" else "")
+            com.simplecraft.pdfcraft.ui.components.WorkflowNote("${pages.size} pages · ${view.selection.size} selected" + if (view.dirty) " · Unsaved changes" else "")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 TextButton({ edit { undo() } }, enabled = !busy && view.undo) { Text("Undo") }
                 TextButton({ edit { redo() } }, enabled = !busy && view.redo) { Text("Redo") }
@@ -174,7 +175,7 @@ internal fun OrganiserScreen(jobs: ManipulationJobs, state: ToolState, repositor
         }
     }
     if (view.confirmExit && sheet != Sheet.SAVE) {
-        AlertDialog(onDismissRequest = { jobs.confirmOrganiserExit(false) }, title = { Text("Save your changes?") },
+        HerbDialog(onDismissRequest = { jobs.confirmOrganiserExit(false) }, title = { Text("Save your changes?") },
             text = { Text("Save a new PDF or discard your unsaved edits.") },
             confirmButton = { TextButton({ sheet = Sheet.SAVE }) { Text("Save as new PDF") } },
             dismissButton = { Row {
@@ -287,7 +288,7 @@ private fun OrganiserLibrary(repository: DocumentRepository, close: () -> Unit, 
     var query by rememberSaveable { mutableStateOf("") }
     val entries by remember(query) { repository.documents(DocumentQuery(search = query)) }
         .collectAsState(initial = Result.success(DocumentPage(emptyList(), 0)))
-    AlertDialog(onDismissRequest = close, title = { Text("Choose from Files") }, text = {
+    HerbDialog(onDismissRequest = close, title = { Text("Choose from Files") }, text = {
         Column {
             OutlinedTextField(query, { query = it.take(160) }, label = { Text("Search PDFs") }, singleLine = true)
             LazyColumn(Modifier.heightIn(max = 320.dp)) {

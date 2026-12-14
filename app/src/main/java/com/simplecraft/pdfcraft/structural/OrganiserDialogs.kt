@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -239,7 +240,7 @@ internal fun SaveDialog(initial: String, close: () -> Unit, save: (String) -> Un
 @Composable
 private fun EditorDialog(title: String, close: () -> Unit, confirm: String?, enabled: Boolean = true,
     apply: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
-    AlertDialog(onDismissRequest = close, title = { Text(title) }, text = {
+    HerbDialog(onDismissRequest = close, title = { Text(title) }, text = {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp),
             content = content)
     }, confirmButton = {

@@ -1,10 +1,12 @@
 # Design system
 
-The appearance screen is available under Settings. Theme choices are system, light, dark and AMOLED, with black as the AMOLED background and surface. Accent choices include presets, custom RGB hex and wallpaper colors. Wallpaper colors use Android dynamic Material colors on Android 12 and later. Older versions fall back to blue. Preset and custom accents are adjusted to provide 4.5:1 contrast against the main surface. Private local preferences restore these choices on launch and fall back to defaults for invalid values.
+See [Herbarium](HERBARIUM.md) for the active semantic palette, platform typography and interaction rules.
+
+The appearance screen is available under Settings. Theme choices are system, light, dark and AMOLED, with black behind near-black AMOLED sheets. Accent choices include presets, custom RGB hex and wallpaper colors. Wallpaper colors use Android dynamic Material colors on Android 12 and later. Older versions fall back to blue. Preset and custom accents are adjusted to provide 4.5:1 contrast against the main surface. Private local preferences restore these choices on launch and fall back to defaults for invalid values.
 
 The shell uses a compact toolbar, section dividers, a restrained accent for active navigation and Open PDF, and local stroke vectors. Shared rows, document states, tool items, search, sort and contextual menus use the theme and typography in `ui/theme/DesignTokens.kt`. Navigation uses selected tab semantics. Section headings, labelled controls, wrapping filters, start-relative layout and mirrored directional icons support accessibility. Use Material sheets and dialogs when a live feature needs them.
 
-The predictive back content fade respects `LocalReducedMotion` and the system animation setting. Tabs change immediately. Material control feedback follows the system motion setting.
+The predictive back content fade respects `LocalReducedMotion` and the system animation setting. Tabs change immediately and the tonal track springs to the active tab. Material control feedback follows the system motion setting.
 
 ## Debug catalogue
 

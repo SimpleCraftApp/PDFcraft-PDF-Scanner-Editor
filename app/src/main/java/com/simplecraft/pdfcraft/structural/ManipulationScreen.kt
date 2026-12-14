@@ -1,5 +1,6 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
@@ -136,7 +137,7 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
                     if (state.phase != null) TextButton(onClick = jobs::cancel) { Text("Cancel") }
                 }
                 state.message?.let { details ->
-                    Text(details, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    com.simplecraft.pdfcraft.ui.components.WorkflowNote(details)
                     if (details.contains("destination", ignoreCase = true) && details.contains("interrupted", ignoreCase = true))
                         TextButton(onClick = jobs::acknowledgeExport) { Text("Acknowledge export") }
                 }
@@ -144,7 +145,7 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
         }
         if (result != null) {
             full { Column {
-                Text("${result.outputs.size} verified PDF(s) saved in PDFcraft", style = MaterialTheme.typography.titleMedium)
+                com.simplecraft.pdfcraft.ui.components.WorkflowNote("${result.outputs.size} verified PDF(s) saved in PDFcraft")
                 result.notes.forEach { Text(it) }
             } }
             result.outputs.forEachIndexed { index, output ->
@@ -312,7 +313,7 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
     }
     if (fromFiles) {
         val available by remember(sourceSearch) { repository.documents(DocumentQuery(search = sourceSearch)) }.collectAsState(initial = Result.success(com.simplecraft.pdfcraft.documents.DocumentPage(emptyList(), 0)))
-        AlertDialog(onDismissRequest = { fromFiles = false }, title = { Text("Add from Files") },
+        HerbDialog(onDismissRequest = { fromFiles = false }, title = { Text("Add from Files") },
             text = { Column {
                 OutlinedTextField(sourceSearch, { sourceSearch = it.take(160) }, label = { Text("Search PDFs") }, singleLine = true)
                 LazyColumn(Modifier.heightIn(max = 300.dp)) {
@@ -323,7 +324,8 @@ internal fun ManipulationScreen(jobs: ManipulationJobs, state: ToolState, reposi
             } }, confirmButton = { TextButton(onClick = { fromFiles = false }) { Text("Close") } })
     }
     passwordFor?.let { item ->
-        AlertDialog(onDismissRequest = { passwordFor = null; password = "" }, title = { Text("PDF password") },
+        com.simplecraft.pdfcraft.ProtectScreen()
+        HerbDialog(properties = androidx.compose.ui.window.DialogProperties(securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn), onDismissRequest = { passwordFor = null; password = "" }, title = { Text("PDF password") },
             text = { OutlinedTextField(password, { if (it.length <= MAX_PASSWORD) password = it },
                 label = { Text("Password") }, singleLine = true, visualTransformation = PasswordVisualTransformation()) },
             confirmButton = { TextButton(enabled = password.isNotEmpty(), onClick = {

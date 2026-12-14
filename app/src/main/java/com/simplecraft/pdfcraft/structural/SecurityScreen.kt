@@ -1,5 +1,12 @@
 package com.simplecraft.pdfcraft.structural
 
+import com.simplecraft.pdfcraft.ui.components.HerbDialog
+import com.simplecraft.pdfcraft.ui.theme.*
+import com.simplecraft.pdfcraft.ui.components.*
+import com.simplecraft.pdfcraft.ui.shell.ShellIcon
+import com.simplecraft.pdfcraft.R
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
@@ -29,20 +36,50 @@ import java.io.File
 @Suppress("DEPRECATION")
 @Composable
 internal fun DeviceGate(label: String, success: () -> Unit) {
+    com.simplecraft.pdfcraft.ProtectScreen()
     val manager = LocalContext.current.getSystemService(KeyguardManager::class.java)
+    var waiting by remember { mutableStateOf(false) }
+    var cancelled by remember { mutableStateOf(false) }
+    val source = remember { MutableInteractionSource() }
     val prompt = rememberLauncherForActivityResult(StartActivityForResult()) {
-        if (it.resultCode == Activity.RESULT_OK) success()
+        waiting = false
+        cancelled = it.resultCode != Activity.RESULT_OK
+        if (!cancelled) success()
     }
-    Column(Modifier.safeDrawingPadding().padding(20.dp)) {
-        if (manager.isDeviceSecure) Button(onClick = {
-            manager.createConfirmDeviceCredentialIntent(label, "Verify your screen lock")?.let { prompt.launch(it) }
-        }) { Text(label) }
-        else Text("Set a secure device screen lock to continue.")
+    val appGate = label == "Unlock PDFcraft"
+    val colors = MaterialTheme.colorScheme
+    Surface(if (appGate) Modifier.fillMaxSize() else Modifier.fillMaxWidth(), color = colors.background) {
+        Box(if (appGate) Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()) else Modifier,
+            contentAlignment = Alignment.Center) {
+            Surface(Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(if (appGate) 20.dp else 0.dp),
+                shape = MaterialTheme.shapes.large, color = colors.surfaceVariant) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ShellIcon(if (label.contains("vault")) R.drawable.ic_herb_vault else R.drawable.ic_shell_lock,
+                        tint = colors.primary)
+                    Text(if (appGate) "PDFcraft" else "Device verification", style = DocumentTypography.screenTitle)
+                    Text(when {
+                        !manager.isDeviceSecure -> "Set a screen lock in Android settings to continue."
+                        cancelled -> "Verification cancelled. Your access has not changed."
+                        appGate -> "Verify your identity to return to your documents."
+                        else -> "Use your Android screen lock to continue."
+                    }, style = DocumentTypography.body, color = colors.onSurfaceVariant)
+                    if (manager.isDeviceSecure) Button(enabled = !waiting, interactionSource = source,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick = {
+                            val intent = manager.createConfirmDeviceCredentialIntent(label, "Verify your screen lock")
+                            if (intent == null) cancelled = true else {
+                                waiting = true
+                                prompt.launch(intent)
+                            }
+                        }) { Text(label, Modifier.press(source)) }
+                }
+            }
+        }
     }
 }
 
 @Composable
 internal fun SecurityScreen(tool: String, close: () -> Unit) {
+    com.simplecraft.pdfcraft.ProtectScreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("") }
@@ -59,14 +96,14 @@ internal fun SecurityScreen(tool: String, close: () -> Unit) {
         }
     }
     BackHandler { job?.cancel(); close() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    Column(Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = { job?.cancel(); close() }) { Text("Back") }
         if (job != null) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
             TextButton(onClick = { job?.cancel() }) { Text("Cancel") }
         }
-        if (message.isNotBlank()) Text(message)
+        if (message.isNotBlank()) WorkflowNote(message)
         when (tool) {
             "lock" -> {
                 val prefs = context.getSharedPreferences("security", Context.MODE_PRIVATE)
@@ -112,7 +149,7 @@ private fun VaultScreen(ready: Boolean, runTask: (suspend () -> String) -> Unit,
     LaunchedEffect(unlocked) { if (unlocked) { delay(25000); lock() } }
     val picker = rememberLauncherForActivityResult(OpenDocument()) { pending = it; lock() }
     val directory = rememberLauncherForActivityResult(OpenDocumentTree()) { folder = it; lock() }
-    Text("Vault copies use this device’s lock and Keystore. Losing the key, clearing app data or uninstalling can make them unrecoverable. Keep your originals.")
+    WorkflowNote("Vault copies use this device’s lock and Keystore. Losing the key, clearing app data or uninstalling can make them unrecoverable. Keep your originals.")
     if (!unlocked) {
         DeviceGate("Unlock private vault") {
             unlocked = true
@@ -165,7 +202,8 @@ private fun VaultScreen(ready: Boolean, runTask: (suspend () -> String) -> Unit,
         }
     }
     files.forEach { file ->
-        Text("Document " + file.name.take(8))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text("Document " + file.name.take(8), style = DocumentTypography.section)
         Row {
             TextButton(enabled = ready, onClick = { view(file, 0) }) { Text("View") }
             TextButton(enabled = ready, onClick = { exporting = file; directory.launch(null) }) { Text("Export") }
@@ -173,7 +211,7 @@ private fun VaultScreen(ready: Boolean, runTask: (suspend () -> String) -> Unit,
         }
     }
     deleting?.let { file ->
-        AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Delete this vault copy permanently?") },
+        HerbDialog(properties = androidx.compose.ui.window.DialogProperties(securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn), onDismissRequest = { deleting = null }, title = { Text("Delete this vault copy permanently?") },
             confirmButton = { TextButton(onClick = {
                 deleting = null
                 runTask {
@@ -188,6 +226,7 @@ private fun VaultScreen(ready: Boolean, runTask: (suspend () -> String) -> Unit,
 
 @Composable
 private fun PdfSecurityPanel(tool: String, ready: Boolean, runTask: (suspend () -> String) -> Unit) {
+    val tick = feedback()
     val context = LocalContext.current
     val transaction = remember { StructuralTransaction(context) }
     val content = remember { ContentJobs(context) }
@@ -264,7 +303,7 @@ private fun PdfSecurityPanel(tool: String, ready: Boolean, runTask: (suspend () 
             return
         }
         if (action != 2) {
-            Text("AES-256. Use two different passwords, each 12–80 printable ASCII characters without spaces. Keep the owner password for future changes.")
+            WorkflowNote("AES-256. Use two different passwords, each 12–80 printable ASCII characters without spaces. Keep the owner password for future changes.")
             OutlinedTextField(user, { user = it; confirmed = false }, label = { Text("Opening password") },
                 visualTransformation = transform, singleLine = true, enabled = ready)
             OutlinedTextField(owner, { owner = it; confirmed = false }, label = { Text("Owner password") },
@@ -274,11 +313,11 @@ private fun PdfSecurityPanel(tool: String, ready: Boolean, runTask: (suspend () 
             }
             TextButton(onClick = { visible = !visible }) { Text(if (visible) "Hide passwords" else "Show passwords") }
             Text("Reader-enforced permissions can be ignored by other software. Editing is restricted.")
-            Row { Checkbox(print, { print = it; confirmed = false }, enabled = ready); Text("Allow printing") }
-            Row { Checkbox(copy, { copy = it; confirmed = false }, enabled = ready); Text("Allow copying") }
+            if (ready) SettingRow("Allow printing", "Full print resolution", print) { print = it; confirmed = false }
+            if (ready) SettingRow("Allow copying", "Text and image extraction", copy) { copy = it; confirmed = false }
         }
     } else {
-        Text("Image-only rebuild of every page. Removes searchable text, interactive forms, links, attachments, scripts, metadata and revision history. Visible marks can remain. Resolution is limited to 1800 pixels per page.")
+        WorkflowNote("Image-only rebuild of every page. Removes searchable text, interactive forms, links, attachments, scripts, metadata and revision history. Visible marks can remain. Resolution is limited to 1800 pixels per page.")
         fun load(index: Int) = runTask {
             val uri = sources.single()
             val (hash, report) = content.inspect(uri)
@@ -319,6 +358,7 @@ private fun PdfSecurityPanel(tool: String, ready: Boolean, runTask: (suspend () 
                         val bottom = y(maxOf(start.y, end.y))
                         if (left < right && top < bottom && marks.size < 256) {
                             marks = marks + Removal(page, left, top, right, bottom)
+                            tick(android.view.HapticFeedbackConstants.CLOCK_TICK)
                             confirmed = false
                         }
                     }) { change, _ -> end = change.position; change.consume() }
@@ -363,5 +403,5 @@ private fun PdfSecurityPanel(tool: String, ready: Boolean, runTask: (suspend () 
             else -> "I have saved both passwords and approve these settings."
         })
     }
-    Button(enabled = ready && confirmed && valid, onClick = { save.launch(null) }) { Text("Save new copy") }
+    Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = ready && confirmed && valid, onClick = { save.launch(null) }) { Text("Save new copy") }
 }

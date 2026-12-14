@@ -1,0 +1,50 @@
+{
+  "pageBytes": 16384,
+  "artifacts": [
+    {
+      "file": "debug.apk",
+      "bytes": 51200633,
+      "sha256": "2C89CA1FA0645EA916177F4D635DD5FDD5237CC39A62E841A05149AD88C67010"
+    },
+    {
+      "file": "instrumentation.apk",
+      "bytes": 2559109,
+      "sha256": "2A90952F715F616E8F9D1EA0E646924A5D54C5D1BAC2428530F5D561CD11E1C1"
+    },
+    {
+      "file": "pdfcraft-herbarium-1051-arm64-signed.apk",
+      "bytes": 15615922,
+      "sha256": "6B7FCF2D5DFAD71614DC889F690DC22456E55A70AF740F69E518BF40943C55B9"
+    },
+    {
+      "file": "pdfcraft-herbarium-1051-universal-signed.apk",
+      "bytes": 25876847,
+      "sha256": "E23DB453A4D40C8BA0FBD37D568E065B3C324C98F1CCDEF8D0F6871754D5A525"
+    }
+  ],
+  "certificate": "08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+  "regressionBeforeFinalStringFix": [
+    "final-compression",
+    "final-content",
+    "final-conversion",
+    "final-documents",
+    "final-editing",
+    "final-ocr",
+    "final-office",
+    "final-organiser",
+    "final-reader",
+    "final-scanner-corpus",
+    "final-scanner",
+    "final-security",
+    "final-structural"
+  ],
+  "baseline": "ed87a5a2eeff54bf2a8d88232cb3aed35a82d4e4",
+  "lintWarningsPerProfile": 7,
+  "alignment": "16 KiB ZIP and ELF passed",
+  "launchMs": 1291,
+  "capture": "Files visible, vault black, Privacy visible on return. Opt-in, application lock and password black in earlier combined UI run.",
+  "abi": "x86_64",
+  "authentication": "no credential enrolled, test wrapping key",
+  "unitTestsPerProfile": 93,
+  "api": 35
+}

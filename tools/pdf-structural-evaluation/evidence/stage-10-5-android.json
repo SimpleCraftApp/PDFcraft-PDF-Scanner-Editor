@@ -1,0 +1,59 @@
+{
+  "abi": "x86_64",
+  "security": "INSTRUMENTATION_RESULT: stream=SECURITY passwordRoundTripMs=1723 rasterMs=1276 vaultTestKeyMs=420",
+  "artifacts": [
+    {
+      "sha256": "9654CFB0FF3C45C5D3C59B1318884F10D486350B4DB90D262C0F830616B5301D",
+      "file": "debug.apk",
+      "bytes": 51101544
+    },
+    {
+      "sha256": "2A90952F715F616E8F9D1EA0E646924A5D54C5D1BAC2428530F5D561CD11E1C1",
+      "file": "instrumentation.apk",
+      "bytes": 2559109
+    },
+    {
+      "sha256": "BA8D5490A2B666799F2094092A24406525DA7E8F6B1BFC631DB58A9C89933CF7",
+      "file": "pdfcraft-herbarium-arm64-signed.apk",
+      "bytes": 15599481
+    },
+    {
+      "sha256": "C80436414403D28AC0538591C1C995F42837189C762202ECD1C77EF00C4FA11C",
+      "file": "pdfcraft-herbarium-universal-signed.apk",
+      "bytes": 25860406
+    }
+  ],
+  "launchMs": 813,
+  "unitTestsPerProfile": 91,
+  "regression": [
+    "run-compression",
+    "run-content",
+    "run-conversion",
+    "run-documents",
+    "run-editing",
+    "run-ocr",
+    "run-office",
+    "run-organiser",
+    "run-reader",
+    "run-scanner-corpus",
+    "run-scanner",
+    "run-structural"
+  ],
+  "pageBytes": 16384,
+  "api": 35,
+  "gfx": [
+    "Total frames rendered: 65",
+    "Janky frames: 3 (4.62%)",
+    "Janky frames (legacy): 4 (6.15%)",
+    "50th percentile: 16ms",
+    "90th percentile: 17ms",
+    "95th percentile: 24ms",
+    "99th percentile: 77ms"
+  ],
+  "baseline": "b7aa5523fba234659d1e2424781417bb6067e6c7",
+  "original": "01a3e92778a65546cebbc5ab2c75d3d783ce3857",
+  "certificate": "08abaa5126ff51a219d1ad3bbe10cb0f6500b17091e49afe3c86336c8b7e53a9",
+  "alignment": "16 KiB ZIP and ELF passed",
+  "lintWarnings": 7,
+  "authentication": "no credential enrolled, test wrapping key"
+}
